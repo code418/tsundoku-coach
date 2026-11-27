@@ -1,26 +1,75 @@
 package com.agilepixel.tsundoku
 
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
+import androidx.compose.ui.platform.LocalContext
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.ui.NavDisplay
-import com.agilepixel.tsundoku.ui.main.MainScreen
+import com.agilepixel.tsundoku.auth.AuthState
+import com.agilepixel.tsundoku.auth.AuthUiState
+import com.agilepixel.tsundoku.auth.AuthViewModel
+import com.agilepixel.tsundoku.auth.SignedInUser
+import com.agilepixel.tsundoku.ui.account.AccountScreen
+import com.agilepixel.tsundoku.ui.welcome.WelcomeScreen
 
+/**
+ * The sign-in gate. A reader who is not signed in sees only the welcome screen; everything else in
+ * the app sits behind it.
+ */
 @Composable
-fun MainNavigation() {
-  val backStack = rememberNavBackStack(Main)
+fun AppRoot(viewModel: AuthViewModel = hiltViewModel()) {
+  val state by viewModel.state.collectAsStateWithLifecycle()
+  // The Activity: Google's account sheet needs one to attach to.
+  val context = LocalContext.current
+
+  when (val auth = state.auth) {
+    AuthState.Loading -> Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {}
+    AuthState.SignedOut ->
+      WelcomeScreen(
+        busy = state.busy,
+        message = state.message,
+        onContinueWithGoogle = { viewModel.signIn(context) },
+      )
+    is AuthState.SignedIn ->
+      MainNavigation(
+        user = auth.user,
+        state = state,
+        onSignOut = viewModel::signOut,
+        onDeleteAccount = { viewModel.deleteAccount(context) },
+      )
+  }
+}
+
+/** The signed-in app. Screens are added here as entries as they are built. */
+@Composable
+private fun MainNavigation(
+  user: SignedInUser,
+  state: AuthUiState,
+  onSignOut: () -> Unit,
+  onDeleteAccount: () -> Unit,
+) {
+  val backStack = rememberNavBackStack(Account)
 
   NavDisplay(
     backStack = backStack,
     onBack = { backStack.removeLastOrNull() },
     entryProvider =
       entryProvider {
-        entry<Main> {
-          MainScreen(onItemClick = { navKey -> backStack.add(navKey) })
+        entry<Account> {
+          AccountScreen(
+            user = user,
+            busy = state.busy,
+            message = state.message,
+            onSignOut = onSignOut,
+            onDeleteAccount = onDeleteAccount,
+          )
         }
       },
   )

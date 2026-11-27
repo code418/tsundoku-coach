@@ -1,0 +1,136 @@
+package com.agilepixel.tsundoku.ui.account
+
+import android.content.res.Configuration
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import com.agilepixel.tsundoku.R
+import com.agilepixel.tsundoku.auth.AuthMessage
+import com.agilepixel.tsundoku.auth.SignedInUser
+import com.agilepixel.tsundoku.ui.theme.TsundokuTheme
+import com.agilepixel.tsundoku.ui.welcome.textRes
+
+/**
+ * Who is signed in, with sign-out and account deletion. For now this is also the home screen; it
+ * becomes the "You" tab once the Today screen exists.
+ */
+@Composable
+fun AccountScreen(
+  user: SignedInUser,
+  busy: Boolean,
+  message: AuthMessage?,
+  onSignOut: () -> Unit,
+  onDeleteAccount: () -> Unit,
+  modifier: Modifier = Modifier,
+) {
+  var confirmingDelete by rememberSaveable { mutableStateOf(false) }
+
+  Surface(modifier = modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {
+    Column(
+      modifier = Modifier.fillMaxSize().safeDrawingPadding().verticalScroll(rememberScrollState()).padding(24.dp),
+      verticalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+      Spacer(Modifier.height(24.dp))
+      Text(stringResource(R.string.account_title), style = MaterialTheme.typography.headlineLarge)
+      Text(
+        text = stringResource(R.string.account_signed_in_as, user.displayName ?: user.email ?: ""),
+        style = MaterialTheme.typography.bodyLarge,
+      )
+      Text(
+        text = stringResource(R.string.account_coming_soon),
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+      )
+
+      Spacer(Modifier.weight(1f))
+
+      if (message != null) {
+        Text(
+          text = stringResource(message.textRes()),
+          style = MaterialTheme.typography.bodyMedium,
+          color = MaterialTheme.colorScheme.onSecondaryContainer,
+          modifier =
+            Modifier.fillMaxWidth()
+              .background(MaterialTheme.colorScheme.secondaryContainer, RoundedCornerShape(12.dp))
+              .padding(16.dp),
+        )
+      }
+      OutlinedButton(
+        onClick = onSignOut,
+        enabled = !busy,
+        shape = RoundedCornerShape(12.dp),
+        modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
+      ) {
+        Text(stringResource(R.string.account_sign_out), style = MaterialTheme.typography.labelLarge)
+      }
+      TextButton(
+        onClick = { confirmingDelete = true },
+        enabled = !busy,
+        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+      ) {
+        Text(stringResource(R.string.account_delete), style = MaterialTheme.typography.labelLarge)
+      }
+    }
+  }
+
+  if (confirmingDelete) {
+    AlertDialog(
+      onDismissRequest = { confirmingDelete = false },
+      title = { Text(stringResource(R.string.account_delete_title)) },
+      text = { Text(stringResource(R.string.account_delete_body)) },
+      confirmButton = {
+        TextButton(
+          onClick = {
+            confirmingDelete = false
+            onDeleteAccount()
+          }
+        ) {
+          Text(stringResource(R.string.account_delete_confirm))
+        }
+      },
+      dismissButton = {
+        TextButton(onClick = { confirmingDelete = false }) { Text(stringResource(R.string.action_cancel)) }
+      },
+    )
+  }
+}
+
+@Preview(name = "Account, light", showBackground = true)
+@Preview(name = "Account, dark", showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun AccountPreview() {
+  TsundokuTheme {
+    AccountScreen(
+      user = SignedInUser(uid = "u1", displayName = "Ada Reader", email = "ada@example.com"),
+      busy = false,
+      message = null,
+      onSignOut = {},
+      onDeleteAccount = {},
+    )
+  }
+}

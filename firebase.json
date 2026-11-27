@@ -1,0 +1,13 @@
+{
+  "auth": {
+    "providers": {
+      "googleSignIn": {
+        "oAuthBrandDisplayName": "Tsundoku Coach",
+        "supportEmail": "richard@agilepixel.io",
+        "authorizedRedirectUris": [
+          "https://tsundoku-coach-app.firebaseapp.com/__/auth/handler"
+        ]
+      }
+    }
+  }
+}

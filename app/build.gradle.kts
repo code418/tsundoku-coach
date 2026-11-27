@@ -4,6 +4,7 @@ plugins {
   alias(libs.plugins.kotlin.serialization)
   alias(libs.plugins.ksp)
   alias(libs.plugins.hilt)
+  alias(libs.plugins.google.services)
 }
 
 android {
@@ -34,6 +35,11 @@ android {
     shaders = false
   }
 
+  testOptions {
+    // Lets plain JVM tests hold Android types (such as a Context) they never call.
+    unitTests.isReturnDefaultValues = true
+  }
+
   packaging {
     resources {
       excludes += "/META-INF/{AL2.0,LGPL2.1}"
@@ -56,6 +62,14 @@ dependencies {
   implementation(libs.hilt.android)
   ksp(libs.hilt.compiler)
   implementation(libs.androidx.hilt.lifecycle.viewmodel.compose)
+
+  // Firebase and Google sign-in
+  implementation(platform(libs.firebase.bom))
+  implementation(libs.firebase.auth)
+  implementation(libs.androidx.credentials)
+  implementation(libs.androidx.credentials.play.services.auth)
+  implementation(libs.google.id)
+  implementation(libs.kotlinx.coroutines.play.services)
 
   // Core Android dependencies
   implementation(libs.androidx.core.ktx)

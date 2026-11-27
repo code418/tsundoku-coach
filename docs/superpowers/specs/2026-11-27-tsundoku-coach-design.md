@@ -32,6 +32,17 @@ What this rules in and out for the first version:
   - The app keeps working from its on-device copy: a reader with their shelf cached can still see targets and log sessions, which sync later.
   - A refused request shows a calm "can't reach the library right now, your reading is saved on this phone" state, never an error dump, and is not retried in a loop.
   - Usage graphs in the Firebase console are checked regularly after launch; the move to Blaze with a budget alert happens before a busy day can hit a cap.
+- **Moving to Blaze ends free AI.** Gemini's free tier only applies while the project is on Spark; on Blaze every call is billed, and a budget alert only warns, it does not stop spending. Because the AI picks are called straight from readers' phones, nothing server-side caps them. Requirements that follow:
+  - The AI picks sit behind a remote off-switch (Firebase Remote Config, free) from the first version, so they can be turned off without an app update. With the switch off the app shows the unranked candidates.
+  - The move to Blaze includes moving the AI call behind a Cloud Function with a hard monthly cap (functions become available on Blaze), or leaving the switch off until that is done.
+  - Gemini's per-use prices are checked before that move.
+
+## Firebase project (created 2026-11-27)
+
+- Project ID `tsundoku-coach-app` (`tsundoku-coach` was already taken), display name "Tsundoku Coach", on the Spark plan, owned by Richard's Agile Pixel account.
+- Android app `com.agilepixel.tsundoku` registered, with this machine's debug signing fingerprints. The release and Play signing fingerprints must be added before release or Google sign-in will fail in the published app.
+- Google sign-in enabled through `firebase.json` (`firebase deploy --only auth`). The support email shown on Google's consent screen is the owner's account address, chosen by Richard; it can be changed in the Google Cloud console.
+- Enabling auth made Firebase add a "Default Web App" to the project; it supplies the client ID that Android sign-in needs and should not be deleted.
 
 ## What the public book databases give us (tested 2026-11-27)
 

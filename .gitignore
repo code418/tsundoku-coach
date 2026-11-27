@@ -25,3 +25,9 @@ build/
 # Secrets and signing
 *.jks
 *.keystore
+
+# Firebase app config. Not a secret, but kept out of git; regenerate with:
+#   firebase apps:sdkconfig ANDROID -o app/google-services.json
+app/google-services.json
+.firebase/
+firebase-debug.log

@@ -1,3 +1,28 @@
 <resources>
     <string name="app_name">Tsundoku Coach</string>
+
+    <!-- Welcome and sign-in -->
+    <string name="welcome_title">Read more, a little at a time</string>
+    <string name="welcome_body">Scan the books you own. Each session, Tsundoku Coach tells you how far to read, and it adjusts to whatever you manage.</string>
+    <string name="welcome_points_pace">A clear stopping point for every session</string>
+    <string name="welcome_points_adapts">A pace that adapts to your week</string>
+    <string name="welcome_points_shelf">Your unread shelf, one book at a time</string>
+    <string name="welcome_continue_google">Continue with Google</string>
+    <string name="welcome_why_sign_in">Signing in keeps your books and progress safe if you change phone.</string>
+
+    <!-- Messages: calm, plain, and always with a way forward -->
+    <string name="auth_message_sign_in_failed">Sign-in didn\'t go through. Check your connection and try again.</string>
+    <string name="auth_message_no_google_account">There\'s no Google account on this phone yet. Add one in the phone\'s settings, then come back.</string>
+    <string name="auth_message_delete_failed">Your account wasn\'t deleted. Check your connection and try again.</string>
+
+    <!-- Account (placeholder home until the Today screen is built) -->
+    <string name="account_title">Your account</string>
+    <string name="account_signed_in_as">Signed in as %1$s</string>
+    <string name="account_coming_soon">Your shelf and reading sessions will appear here.</string>
+    <string name="account_sign_out">Sign out</string>
+    <string name="account_delete">Delete account</string>
+    <string name="account_delete_title">Delete your account?</string>
+    <string name="account_delete_body">This removes your account and everything saved with it. Google will ask you to confirm it\'s you. This can\'t be undone.</string>
+    <string name="account_delete_confirm">Delete</string>
+    <string name="action_cancel">Cancel</string>
 </resources>

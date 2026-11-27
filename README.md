@@ -19,7 +19,7 @@ The app never remarks on missed sessions or gaps. It adjusts and carries on.
 
 ## Building
 
-Requirements: JDK 17 and the Android SDK (platform 37.0).
+Requirements: JDK 17 and the Android SDK (platform 37.0). The build also needs the Firebase config file, which is not committed; with the Firebase CLI signed in, run `firebase apps:sdkconfig ANDROID -o app/google-services.json` once.
 
 ```bash
 ./gradlew assembleDebug      # build the debug app

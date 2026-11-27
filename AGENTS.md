@@ -2,7 +2,7 @@
 
 An Android app that trains people to read more, the way a couch-to-5k plan trains a runner. A reader scans a book's barcode, the app learns its page count and chapter page numbers, and each session it says "read up to page X". Session logs build a profile of the reader's ability and future sessions adapt to it.
 
-The full design, including what was decided and why, is in [`docs/superpowers/specs/2026-11-27-tsundoku-coach-design.md`](docs/superpowers/specs/2026-11-27-tsundoku-coach-design.md). Read the relevant section before changing behaviour. Its "Build order" lists the milestones; M0 (scaffold) is done.
+The full design, including what was decided and why, is in [`docs/superpowers/specs/2026-11-27-tsundoku-coach-design.md`](docs/superpowers/specs/2026-11-27-tsundoku-coach-design.md). Read the relevant section before changing behaviour. Its "Build order" lists the milestones; Done so far: M0 (scaffold), the theme from M0.5, and from M2 the Firebase project and the Google sign-in gate. Not yet done in M2: App Check and Firestore rules.
 
 ## Layout
 
@@ -10,7 +10,7 @@ The full design, including what was decided and why, is in [`docs/superpowers/sp
 |---|---|
 | `core/` | Pure Kotlin, no Android. Book rules (ISBN, chapters), pacing, progression. |
 | `app/` | The Android app: Compose UI, view models, repositories, dependency injection. |
-| `firebase/` | Firestore security rules and their tests (arrives in M2). |
+| `firebase.json`, `.firebaserc` | Firebase project and sign-in config. Firestore rules and their tests will join them. |
 | `docs/superpowers/specs/` | Design documents. |
 | `docs/research/` | Research notes, such as the survey of similar apps. |
 | `gradle/libs.versions.toml` | Every dependency version. |
@@ -28,6 +28,16 @@ Application ID and package: `com.agilepixel.tsundoku`. Core logic lives under `c
 ```
 
 Requires JDK 17 and an Android SDK with platform 37.0. `local.properties` (not committed) must point at the SDK.
+
+The build also needs `app/google-services.json`, which is not committed. With the Firebase CLI signed in to an account that can see the project, create it with:
+
+```bash
+firebase apps:sdkconfig ANDROID -o app/google-services.json
+```
+
+## Firebase
+
+Project `tsundoku-coach-app` (see `.firebaserc`), on the free Spark plan. `firebase.json` holds the sign-in provider config; deploy changes with `firebase deploy --only auth`. Google sign-in only works for builds signed with a fingerprint registered on the Firebase Android app (`firebase apps:android:sha:create`); each developer's debug key and the release key need adding.
 
 ## Rules that come from the design
 
@@ -48,6 +58,7 @@ These are product decisions, not style preferences. Do not trade them away for c
 - **Versions live only in `gradle/libs.versions.toml`.** Look up current versions; do not pin from memory.
 - **Compose BOM is held at 2026.09.00 on purpose.** Newer releases need compile SDK 37.1. Raise the BOM and `compileSdk` together.
 - **Use the theme, never literal colours.** Colours come from `MaterialTheme.colorScheme` and text styles from `MaterialTheme.typography` (`app/.../ui/theme/`). The role of each colour is described at the top of `Color.kt`. Dynamic (wallpaper) colour is off on purpose. `ColorContrastTest` must keep passing when a colour changes. Give every screen a light and a dark `@Preview`.
+- **Sign-in goes through `AuthRepository`** (`app/.../auth/`). Screens never touch Firebase directly. Everything behind `AppRoot`'s sign-in gate can assume a signed-in reader.
 - **Dependency injection is Hilt** (with KSP). Repositories are interfaces bound in `app/.../di/`.
 - **Navigation is Navigation 3**; screens are entries in `Navigation.kt`.
 - **User-facing text goes in string resources**, written to the tone rules above.
