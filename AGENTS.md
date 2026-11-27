@@ -2,7 +2,7 @@
 
 An Android app that trains people to read more, the way a couch-to-5k plan trains a runner. A reader scans a book's barcode, the app learns its page count and chapter page numbers, and each session it says "read up to page X". Session logs build a profile of the reader's ability and future sessions adapt to it.
 
-The full design, including what was decided and why, is in [`docs/superpowers/specs/2026-11-27-tsundoku-coach-design.md`](docs/superpowers/specs/2026-11-27-tsundoku-coach-design.md). Read the relevant section before changing behaviour. Its "Build order" lists the milestones; Done so far: M0 (scaffold), the theme from M0.5, and from M2 the Firebase project and the Google sign-in gate. Also from M2: App Check in the app and tested Firestore rules. The Firestore database exists in `europe-west2` (London) with the rules deployed. Not yet done: App Check is not registered or enforced in the console, and the app does not read or write Firestore yet.
+The full design, including what was decided and why, is in [`docs/superpowers/specs/2026-11-27-tsundoku-coach-design.md`](docs/superpowers/specs/2026-11-27-tsundoku-coach-design.md). Read the relevant section before changing behaviour. Its "Build order" lists the milestones; Done so far: M0 (scaffold), the theme from M0.5, and from M2 the Firebase project and the Google sign-in gate. Also from M2: App Check in the app and tested Firestore rules. The Firestore database exists in `europe-west2` (London) with the rules deployed. Also done: M1 (book logic) and M3 (scan or type an ISBN, look it up, add it to the Up next shelf). Not yet done: App Check is not registered or enforced in the console, and nothing has been tried with a real signed-in reader on the live project.
 
 ## Layout
 
@@ -13,6 +13,7 @@ The full design, including what was decided and why, is in [`docs/superpowers/sp
 | `firebase.json`, `.firebaserc` | Firebase project, sign-in and emulator config. |
 | `firestore.rules` | Firestore security rules. The data model they assume is documented at the top of the file. |
 | `firebase/` | Tests for the security rules. |
+| `scripts/device-tests.sh` | Runs the on-device tests against local Firebase emulators. |
 | `docs/superpowers/specs/` | Design documents. |
 | `docs/research/` | Research notes, such as the survey of similar apps. |
 | `gradle/libs.versions.toml` | Every dependency version. |
@@ -36,6 +37,14 @@ cd firebase && npm install && npm test
 ```
 
 If the default `java` is older than 21, point `JAVA_HOME` at a newer one first, for example Android Studio's bundled JDK.
+
+On-device tests (needs a connected Android device or emulator; they use local Firebase emulators and touch nothing live):
+
+```bash
+FIREBASE_JAVA_HOME=/path/to/jdk21-or-newer scripts/device-tests.sh
+```
+
+They run the real Firestore code against the real security rules, and save a light and dark picture of each screen to `app/build/outputs/connected_android_test_additional_output/`. That is the way to look at screens behind sign-in without signing in.
 
 Requires JDK 17 and an Android SDK with platform 37.0. `local.properties` (not committed) must point at the SDK.
 
@@ -72,6 +81,9 @@ These are product decisions, not style preferences. Do not trade them away for c
 - **No lists in shared documents.** Security rules cannot check a list item by item, so list-like values are stored as single validated strings: chapter start pages as `"1,15,32"`, chapter titles one per line, authors as one display string. Convert at the repository boundary.
 - **Shared facts need a proposal.** Page count and chapters on an edition can only be written alongside the reader's own proposal, and corrected only with a second reader's matching proposal. See the "Shared facts" note in `firestore.rules`.
 - **App Check is installed at startup** (`AppCheckInstaller` in `app/src/debug` and `app/src/release`). Debug builds need their debug token registered in the Firebase console.
+- **Books go through `LibraryRepository` and `BookFinder`** (`app/.../books/`). `BookFinder` asks our catalogue first, then Open Library, then Google Books, and stops as soon as title, author and page count are known. When a Firestore document shape changes, update `FirestoreLibraryRepository`, `firestore.rules`, the rules tests and `FirestoreLibraryRepositoryTest` together.
+- **Screens are stateless.** A screen takes its state and callbacks as parameters, with the view model wired up in `Navigation.kt`. This keeps previews and `ScreenshotsTest` simple; add each new screen to `ScreenshotsTest`.
+- **Local addresses need care on Android 17.** Apps targeting SDK 37 cannot reach local-network addresses such as `10.0.2.2` without a runtime permission. On-device tests reach the emulators through `adb reverse` and `127.0.0.1` instead.
 - **Sign-in goes through `AuthRepository`** (`app/.../auth/`). Screens never touch Firebase directly. Everything behind `AppRoot`'s sign-in gate can assume a signed-in reader.
 - **Dependency injection is Hilt** (with KSP). Repositories are interfaces bound in `app/.../di/`.
 - **Navigation is Navigation 3**; screens are entries in `Navigation.kt`.

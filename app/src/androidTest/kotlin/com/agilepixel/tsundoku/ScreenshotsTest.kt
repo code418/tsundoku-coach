@@ -1,0 +1,94 @@
+package com.agilepixel.tsundoku
+
+import android.graphics.Bitmap
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onRoot
+import androidx.test.platform.app.InstrumentationRegistry
+import com.agilepixel.tsundoku.books.FoundBook
+import com.agilepixel.tsundoku.books.ShelfBook
+import com.agilepixel.tsundoku.core.book.BookDetails
+import com.agilepixel.tsundoku.core.book.Isbn
+import com.agilepixel.tsundoku.ui.addbook.AddBookPhase
+import com.agilepixel.tsundoku.ui.addbook.AddBookScreen
+import com.agilepixel.tsundoku.ui.addbook.AddBookUiState
+import com.agilepixel.tsundoku.ui.shelf.ShelfScreen
+import com.agilepixel.tsundoku.ui.theme.TsundokuTheme
+import java.io.File
+import org.junit.Rule
+import org.junit.Test
+
+/**
+ * Renders screens on a real device with sample data and saves a picture of each, in light and
+ * dark. After a run they are in `app/build/outputs/connected_android_test_additional_output/`. A way to look at screens that sit behind sign-in.
+ */
+class ScreenshotsTest {
+  @get:Rule val compose = createComposeRule()
+
+  private val isbn = Isbn.parse("9780141441146")!!
+  private val books =
+    listOf(
+      ShelfBook("9780141441146", "Jane Eyre", "Charlotte Brontë", null, ShelfBook.Status.Reading, 532, true),
+      ShelfBook("9780140328721", "Fantastic Mr. Fox", "Roald Dahl", null, ShelfBook.Status.UpNext, 96, false),
+      ShelfBook("9780261103573", "The Fellowship of the Ring", "J. R. R. Tolkien", null, ShelfBook.Status.UpNext, null, false),
+      ShelfBook("9790000000001", "9790000000001", "", null, ShelfBook.Status.UpNext, null, false),
+    )
+  private val found =
+    AddBookPhase.Found(
+      FoundBook(BookDetails(isbn, title = "Jane Eyre", authors = listOf("Charlotte Brontë"), pageCount = 532), inCatalogue = false),
+      alreadyOnShelf = false,
+    )
+
+  @Test fun shelf() = capture("shelf") { ShelfScreen(books = books, onAddBook = {}, onOpenAccount = {}) }
+
+  @Test fun emptyShelf() = capture("shelf_empty") { ShelfScreen(books = emptyList(), onAddBook = {}, onOpenAccount = {}) }
+
+  @Test fun addBookFound() = capture("add_found") { AddBook(AddBookUiState(phase = found, added = listOf("Fantastic Mr. Fox"))) }
+
+  @Test fun addBookReady() = capture("add_ready") { AddBook(AddBookUiState(typedIsbn = "12345", phase = AddBookPhase.NotAnIsbn)) }
+
+  @Test
+  fun addBookUnknown() =
+    capture("add_unknown") {
+      AddBook(AddBookUiState(phase = AddBookPhase.Found(FoundBook(BookDetails(isbn), inCatalogue = false), alreadyOnShelf = false)))
+    }
+
+  @Test fun addBookOffline() = capture("add_offline") { AddBook(AddBookUiState(phase = AddBookPhase.Offline(isbn))) }
+
+  @Composable
+  private fun AddBook(state: AddBookUiState) {
+    AddBookScreen(
+      state = state,
+      onBack = {},
+      onTypedIsbnChange = {},
+      onSubmitTypedIsbn = {},
+      onAddToShelf = {},
+      onDismiss = {},
+      onRetryLookup = {},
+      camera = { modifier -> Box(modifier.background(MaterialTheme.colorScheme.surfaceContainerHighest)) },
+    )
+  }
+
+  /** Shows [content] in light then dark, saving `<name>_light.png` and `<name>_dark.png`. */
+  private fun capture(name: String, content: @Composable () -> Unit) {
+    val darkState = androidx.compose.runtime.mutableStateOf(false)
+    compose.setContent { TsundokuTheme(darkTheme = darkState.value) { content() } }
+    for (isDark in listOf(false, true)) {
+      darkState.value = isDark
+      compose.waitForIdle()
+      // The build tool collects files from this folder into app/build/outputs after the run.
+      val folder =
+        InstrumentationRegistry.getArguments().getString("additionalTestOutputDir")?.let(::File)
+          ?: InstrumentationRegistry.getInstrumentation().targetContext.getExternalFilesDir("screenshots")!!
+      folder.mkdirs()
+      File(folder, "${name}_${if (isDark) "dark" else "light"}.png").outputStream().use {
+        compose.onRoot().captureToImage().asAndroidBitmap().compress(Bitmap.CompressFormat.PNG, 100, it)
+      }
+    }
+  }
+}

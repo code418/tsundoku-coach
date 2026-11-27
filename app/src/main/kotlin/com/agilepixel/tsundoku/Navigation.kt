@@ -17,6 +17,11 @@ import com.agilepixel.tsundoku.auth.AuthUiState
 import com.agilepixel.tsundoku.auth.AuthViewModel
 import com.agilepixel.tsundoku.auth.SignedInUser
 import com.agilepixel.tsundoku.ui.account.AccountScreen
+import com.agilepixel.tsundoku.ui.addbook.AddBookScreen
+import com.agilepixel.tsundoku.ui.addbook.AddBookViewModel
+import com.agilepixel.tsundoku.ui.addbook.ScannerOrPermission
+import com.agilepixel.tsundoku.ui.shelf.ShelfScreen
+import com.agilepixel.tsundoku.ui.shelf.ShelfViewModel
 import com.agilepixel.tsundoku.ui.welcome.WelcomeScreen
 
 /**
@@ -55,13 +60,32 @@ private fun MainNavigation(
   onSignOut: () -> Unit,
   onDeleteAccount: () -> Unit,
 ) {
-  val backStack = rememberNavBackStack(Account)
+  val backStack = rememberNavBackStack(Shelf)
 
   NavDisplay(
     backStack = backStack,
     onBack = { backStack.removeLastOrNull() },
     entryProvider =
       entryProvider {
+        entry<Shelf> {
+          val viewModel: ShelfViewModel = hiltViewModel()
+          val books by viewModel.books.collectAsStateWithLifecycle()
+          ShelfScreen(books = books, onAddBook = { backStack.add(AddBook) }, onOpenAccount = { backStack.add(Account) })
+        }
+        entry<AddBook> {
+          val viewModel: AddBookViewModel = hiltViewModel()
+          val addState by viewModel.state.collectAsStateWithLifecycle()
+          AddBookScreen(
+            state = addState,
+            onBack = { backStack.removeLastOrNull() },
+            onTypedIsbnChange = viewModel::onTypedIsbnChange,
+            onSubmitTypedIsbn = viewModel::onSubmitTypedIsbn,
+            onAddToShelf = viewModel::onAddToShelf,
+            onDismiss = viewModel::onDismiss,
+            onRetryLookup = viewModel::onRetryLookup,
+            camera = { modifier -> ScannerOrPermission(onBarcode = viewModel::onBarcode, modifier = modifier) },
+          )
+        }
         entry<Account> {
           AccountScreen(
             user = user,

@@ -25,4 +25,45 @@
     <string name="account_delete_body">This removes your account and everything saved with it. Google will ask you to confirm it\'s you. This can\'t be undone.</string>
     <string name="account_delete_confirm">Delete</string>
     <string name="action_cancel">Cancel</string>
+
+    <!-- Shelf -->
+    <string name="shelf_title">Up next</string>
+    <string name="shelf_empty_title">Your shelf starts here</string>
+    <string name="shelf_empty_body">Scan the barcode on a book you own and it will wait here until you are ready for it.</string>
+    <string name="shelf_add_book">Add a book</string>
+    <string name="shelf_account">Your account</string>
+    <string name="shelf_pages">%1$d pages</string>
+    <string name="shelf_needs_page_count">Page count to add</string>
+    <string name="shelf_unidentified">Book to name · ISBN %1$s</string>
+    <string name="shelf_status_reading">Reading</string>
+    <string name="shelf_status_finished">Finished</string>
+
+    <!-- Add a book -->
+    <string name="add_title">Add a book</string>
+    <string name="add_back">Back</string>
+    <string name="add_camera_hint">Point the camera at the barcode on the back of the book.</string>
+    <string name="add_camera_why">To scan barcodes, Tsundoku Coach needs to use the camera. You can also type the number instead.</string>
+    <string name="add_camera_allow">Allow camera</string>
+    <string name="add_isbn_label">Or type the ISBN</string>
+    <string name="add_isbn_look_up">Look up</string>
+    <string name="add_not_an_isbn">That doesn\'t look like an ISBN. It is the 13-digit number under the barcode, starting 978 or 979.</string>
+    <string name="add_looking">Looking this one up…</string>
+    <string name="add_found_question">Is this your book?</string>
+    <string name="add_found_pages">%1$d pages</string>
+    <string name="add_found_no_pages">Page count not known yet</string>
+    <string name="add_found_chapters">Chapters included</string>
+    <string name="add_unknown_title">We couldn\'t find this one</string>
+    <string name="add_unknown_body">ISBN %1$s isn\'t in the book databases yet. Add it anyway and fill in the details when you start it.</string>
+    <string name="add_to_up_next">Add to Up next</string>
+    <string name="add_not_this">Not this one</string>
+    <string name="add_close">Close</string>
+    <string name="add_already_on_shelf">This one is already on your shelf.</string>
+    <string name="add_saving">Adding…</string>
+    <string name="add_save_failed">That didn\'t save. Check your connection and try again.</string>
+    <string name="add_offline_title">Can\'t look books up right now</string>
+    <string name="add_offline_body">Check your connection and try again. Nothing has been lost.</string>
+    <string name="add_try_again">Try again</string>
+    <string name="add_added">Added: %1$s</string>
+    <string name="add_added_count">%1$d added to Up next</string>
+    <string name="book_cover_description">Cover of %1$s</string>
 </resources>

@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
   alias(libs.plugins.android.application)
   alias(libs.plugins.compose.compiler)
@@ -5,6 +7,14 @@ plugins {
   alias(libs.plugins.ksp)
   alias(libs.plugins.hilt)
   alias(libs.plugins.google.services)
+}
+
+fun localProperty(name: String): String {
+  val file = rootProject.file("local.properties")
+  if (!file.exists()) return ""
+  val properties = Properties()
+  file.inputStream().use { properties.load(it) }
+  return properties.getProperty(name, "")
 }
 
 android {
@@ -16,6 +26,11 @@ android {
     targetSdk = 37
     versionCode = 1
     versionName = "1.0"
+    testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
+    // Optional Google Books key for the fallback lookup. Set GOOGLE_BOOKS_API_KEY in
+    // local.properties; with none, only Open Library is used.
+    resValue("string", "google_books_api_key", localProperty("GOOGLE_BOOKS_API_KEY"))
   }
 
   buildTypes {
@@ -32,6 +47,7 @@ android {
     compose = true
     aidl = false
     buildConfig = false
+    resValues = true
     shaders = false
   }
 
@@ -66,6 +82,7 @@ dependencies {
   // Firebase and Google sign-in
   implementation(platform(libs.firebase.bom))
   implementation(libs.firebase.auth)
+  implementation(libs.firebase.firestore)
   // App Check: Play Integrity in release builds, a registered debug token in debug builds.
   releaseImplementation(libs.firebase.appcheck.playintegrity)
   debugImplementation(libs.firebase.appcheck.debug)
@@ -73,6 +90,17 @@ dependencies {
   implementation(libs.androidx.credentials.play.services.auth)
   implementation(libs.google.id)
   implementation(libs.kotlinx.coroutines.play.services)
+
+  // Barcode scanning
+  implementation(libs.androidx.camera.camera2)
+  implementation(libs.androidx.camera.lifecycle)
+  implementation(libs.androidx.camera.view)
+  implementation(libs.androidx.camera.mlkit.vision)
+  implementation(libs.mlkit.barcode.scanning)
+
+  // Book cover images
+  implementation(libs.coil.compose)
+  implementation(libs.coil.network.okhttp)
 
   // Core Android dependencies
   implementation(libs.androidx.core.ktx)
@@ -87,6 +115,7 @@ dependencies {
   implementation(libs.androidx.compose.ui)
   implementation(libs.androidx.compose.ui.tooling.preview)
   implementation(libs.androidx.compose.material3)
+  implementation(libs.androidx.compose.material.icons.core)
   // Tooling
   debugImplementation(libs.androidx.compose.ui.tooling)
   // Instrumented tests
@@ -102,6 +131,7 @@ dependencies {
   androidTestImplementation(libs.androidx.test.ext.junit)
   androidTestImplementation(libs.androidx.test.runner)
   androidTestImplementation(libs.androidx.test.espresso.core)
+  androidTestImplementation(libs.kotlinx.coroutines.test)
 
   // Navigation
   implementation(libs.androidx.navigation3.ui)

@@ -1,6 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
+    <!-- Book lookups and Firebase. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Scanning a book's barcode. The app also works without it, by typing the ISBN. -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
+
     <application
         android:name=".TsundokuApplication"
         android:allowBackup="true"

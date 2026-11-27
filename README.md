@@ -38,6 +38,8 @@ The debug APK is written to `app/build/outputs/apk/debug/`. Opening the folder i
 | `core/` | Reading and pacing logic in plain Kotlin, independent of Android |
 | `docs/superpowers/specs/` | Design documents |
 | `docs/research/` | Research notes |
+| `firestore.rules`, `firebase/` | Database security rules and their tests |
+| `scripts/` | Helper scripts, such as the on-device test runner |
 | `AGENTS.md` | Working guide for AI coding agents and contributors |
 
 ## Technology

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- Debug builds only: lets on-device tests talk to the local Firebase emulators. -->
+    <application android:networkSecurityConfig="@xml/debug_network_security_config" />
+
+</manifest>

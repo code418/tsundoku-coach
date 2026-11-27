@@ -150,6 +150,16 @@ Known limits, to revisit before a wide release:
 - Deleting an account does not yet delete the reader's stored data; the rules allow the app to do it, but the code is not written.
 - Reading plans have no collection yet; it will be added with that feature.
 
+### Scan and lookup as built (2026-11-27)
+
+- **One scanner for one book or many.** The camera stays open. Each recognised barcode is looked up and shown as an "Is this your book?" card; the reader taps "Add to Up next" and the scanner is ready for the next book. This replaces a separate batch mode: a tap per book keeps wrong matches off the shelf. Typing the ISBN is always available.
+- **Lookups stop early.** The catalogue is asked first, then Open Library, then Google Books, stopping once title, author and page count are known.
+- **Google Books is off until it has a key.** It needs an API key in `local.properties` (`GOOGLE_BOOKS_API_KEY`); without one only Open Library is used.
+- **Open Library's data is uneven.** A test lookup of a Penguin Jane Eyre returned a shouting title and a page count of 271. This is what the reader-correction step (M4) is for.
+- **A book nobody recognises** can still be added; it sits on the shelf under its ISBN until the reader names it.
+- **Sharing happens on "Add".** If the catalogue lacks the edition and the lookup identified it, the edition is shared then, with the reader's proposal for its page count and chapters. An edition already in the catalogue is not changed here; filling its gaps is M4.
+- **A book already on the shelf is recognised** and not added again, so reading progress is never overwritten.
+
 ### Pacing: "this session, read up to page X"
 
 Decided with Richard: once a book has its page numbers, the app paces the reader by telling them how far to read in each session, and that distance is set by **a finish date for the book**. Progression comes from **the app suggesting the dates**, each book slightly more ambitious than the last.
