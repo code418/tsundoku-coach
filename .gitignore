@@ -30,4 +30,4 @@ build/
 #   firebase apps:sdkconfig ANDROID -o app/google-services.json
 app/google-services.json
 .firebase/
-firebase-debug.log
+*-debug.log
