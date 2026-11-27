@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -19,15 +20,14 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
@@ -52,7 +52,7 @@ fun ShelfScreen(
   books: List<ShelfBook>,
   onAddBook: () -> Unit,
   onOpenBook: (String) -> Unit,
-  onOpenAccount: () -> Unit,
+  onStartBook: (String) -> Unit,
   modifier: Modifier = Modifier,
 ) {
   Scaffold(
@@ -61,11 +61,6 @@ fun ShelfScreen(
     topBar = {
       TopAppBar(
         title = { Text(stringResource(R.string.shelf_title), style = MaterialTheme.typography.headlineMedium) },
-        actions = {
-          IconButton(onClick = onOpenAccount) {
-            Icon(Icons.Filled.AccountCircle, contentDescription = stringResource(R.string.shelf_account))
-          }
-        },
         colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.surface),
       )
     },
@@ -97,14 +92,14 @@ fun ShelfScreen(
         contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 96.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
       ) {
-        items(books, key = { it.id }) { book -> ShelfRow(book, onClick = { onOpenBook(book.id) }) }
+        items(books, key = { it.id }) { book -> ShelfRow(book, onClick = { onOpenBook(book.id) }, onStart = { onStartBook(book.id) }) }
       }
     }
   }
 }
 
 @Composable
-private fun ShelfRow(book: ShelfBook, onClick: () -> Unit) {
+private fun ShelfRow(book: ShelfBook, onClick: () -> Unit, onStart: () -> Unit) {
   val openLabel = stringResource(R.string.shelf_open_details, if (book.isUnidentified) book.id else book.title)
   Row(
     modifier =
@@ -148,6 +143,12 @@ private fun ShelfRow(book: ShelfBook, onClick: () -> Unit) {
         color = MaterialTheme.colorScheme.onSurfaceVariant,
       )
     }
+    // A waiting book can be begun from here; one already begun is on the Today screen.
+    if (book.status == ShelfBook.Status.UpNext) {
+      TextButton(onClick = onStart, modifier = Modifier.heightIn(min = 48.dp)) {
+        Text(stringResource(R.string.today_start_book), style = MaterialTheme.typography.labelLarge)
+      }
+    }
   }
 }
 
@@ -180,12 +181,12 @@ private val previewBooks =
 @Preview(name = "Shelf, dark", showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES)
 @Composable
 private fun ShelfPreview() {
-  TsundokuTheme { ShelfScreen(books = previewBooks, onAddBook = {}, onOpenBook = {}, onOpenAccount = {}) }
+  TsundokuTheme { ShelfScreen(books = previewBooks, onAddBook = {}, onOpenBook = {}, onStartBook = {}) }
 }
 
 @Preview(name = "Empty shelf, light", showBackground = true)
 @Preview(name = "Empty shelf, dark", showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES)
 @Composable
 private fun EmptyShelfPreview() {
-  TsundokuTheme { ShelfScreen(books = emptyList(), onAddBook = {}, onOpenBook = {}, onOpenAccount = {}) }
+  TsundokuTheme { ShelfScreen(books = emptyList(), onAddBook = {}, onOpenBook = {}, onStartBook = {}) }
 }

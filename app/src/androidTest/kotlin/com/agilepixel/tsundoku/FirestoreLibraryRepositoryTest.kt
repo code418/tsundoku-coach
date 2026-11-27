@@ -235,8 +235,9 @@ class FirestoreLibraryRepositoryTest {
       // The emulators run on the development machine; `adb reverse` forwards these device ports
       // to them. Going through 127.0.0.1 avoids Android 17's local-network permission, which an
       // address such as 10.0.2.2 would need.
-      Firebase.firestore.useEmulator("127.0.0.1", 8080)
-      Firebase.auth.useEmulator("127.0.0.1", 9099)
+      // Ignored if another test class in this run has already pointed Firebase at the emulators.
+      runCatching { Firebase.firestore.useEmulator("127.0.0.1", 8080) }
+      runCatching { Firebase.auth.useEmulator("127.0.0.1", 9099) }
     }
 
     /** A valid ISBN-13 built from a counter: 978 + nine digits + check digit. */

@@ -36,7 +36,7 @@ class TranslationReadinessTest {
   /** Sample data for design-time previews never reaches a reader. */
   private fun isPreviewOrSample(file: File, lineIndex: Int): Boolean {
     val lines = file.readLines()
-    val firstPreview = lines.indexOfFirst { it.contains("@Preview") || it.trimStart().startsWith("private val preview") }
+    val firstPreview = lines.indexOfFirst { it.contains("@Preview") || Regex("""^\s*(private|internal) val preview""").containsMatchIn(it) }
     return firstPreview in 0..lineIndex
   }
 

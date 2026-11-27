@@ -203,4 +203,165 @@
     <string name="edit_saved_for_you">Your shelf is updated.</string>
     <!-- Button that closes the screen after saving. -->
     <string name="edit_done">Done</string>
+
+    <!-- ===== Bottom navigation (the four main areas of the app) ===== -->
+
+    <!-- Today's reading target. -->
+    <string name="nav_today">Today</string>
+    <!-- The reader's books. -->
+    <string name="nav_shelf">Shelf</string>
+    <!-- The longer-term plan and goal. -->
+    <string name="nav_plan">Plan</string>
+    <!-- The reader's account and settings. Short, friendly: "You". -->
+    <string name="nav_account">You</string>
+
+    <!-- A rough reading time, shown after a page count: "about 30 min". "min" is short for minutes. -->
+    <plurals name="about_minutes">
+        <item quantity="one">about <xliff:g id="count" example="1">%1$d</xliff:g> min</item>
+        <item quantity="other">about <xliff:g id="count" example="30">%1$d</xliff:g> min</item>
+    </plurals>
+    <!-- Button that confirms a choice in a dialog. -->
+    <string name="action_ok">OK</string>
+
+    <!-- ===== Today (how far to read this session) ===== -->
+
+    <!-- Screen heading. -->
+    <string name="today_title">Today</string>
+    <!-- Small label above the big page number. Together they read "This session, read up to page 184". -->
+    <string name="today_target_label">This session, read up to</string>
+    <!-- The big number on the target card. Lower-case "page" because it follows the label above. -->
+    <string name="today_target_page">page <xliff:g id="page" example="184">%1$d</xliff:g></string>
+    <!-- Where the target stops, when that is the last page of a chapter. The placeholder is the chapter's position. -->
+    <string name="today_target_chapter_end">The end of chapter <xliff:g id="number" example="14">%1$d</xliff:g></string>
+    <!-- Where the target stops, when that is the last page of the book. -->
+    <string name="today_target_book_end">The end of the book</string>
+    <!-- Under the progress bar, on the left: where the reader currently is. -->
+    <string name="today_position">You are on page <xliff:g id="page" example="162">%1$d</xliff:g></string>
+    <!-- Which chapter the reader is in, out of how many. Both are positions, not counts to pluralise. -->
+    <string name="today_chapter_of" tools:ignore="PluralsCandidate">Chapter <xliff:g id="number" example="14">%1$d</xliff:g> of <xliff:g id="total" example="38">%2$d</xliff:g></string>
+    <!-- Spoken by screen readers for the progress bar. -->
+    <string name="today_progress_description">Page <xliff:g id="page" example="162">%1$d</xliff:g> of <xliff:g id="total" example="532">%2$d</xliff:g>. Today\'s stopping point is page <xliff:g id="target" example="184">%3$d</xliff:g>.</string>
+    <!-- Button. Starts a timed reading session. -->
+    <string name="today_start_session">Start session</string>
+    <!-- Button. Records pages read without using the timer. -->
+    <string name="today_log_pages">Log pages</string>
+    <!-- When the book is on course to be finished. The placeholder is a full date. -->
+    <string name="today_finish_date">On course to finish on <xliff:g id="date" example="Sunday 13 December">%1$s</xliff:g>.</string>
+    <!-- Heading of the small chart of this week\'s reading. -->
+    <string name="today_week_heading">This week</string>
+    <!-- Pages read so far this week. Encouraging, never a shortfall. -->
+    <plurals name="today_week_pages">
+        <item quantity="one"><xliff:g id="count" example="1">%1$d</xliff:g> page so far</item>
+        <item quantity="other"><xliff:g id="count" example="26">%1$d</xliff:g> pages so far</item>
+    </plurals>
+    <!-- Spoken by screen readers for one day of the chart. The first placeholder is a weekday name. -->
+    <plurals name="week_day_read">
+        <item quantity="one"><xliff:g id="day" example="Monday">%2$s</xliff:g>: <xliff:g id="count" example="1">%1$d</xliff:g> page read</item>
+        <item quantity="other"><xliff:g id="day" example="Monday">%2$s</xliff:g>: <xliff:g id="count" example="12">%1$d</xliff:g> pages read</item>
+    </plurals>
+    <plurals name="week_day_planned">
+        <item quantity="one"><xliff:g id="day" example="Saturday">%2$s</xliff:g>: <xliff:g id="count" example="1">%1$d</xliff:g> page planned</item>
+        <item quantity="other"><xliff:g id="day" example="Saturday">%2$s</xliff:g>: <xliff:g id="count" example="40">%1$d</xliff:g> pages planned</item>
+    </plurals>
+    <!-- Encouragement, shown only when the reader\'s usual amount has grown. Never shown when it has fallen. -->
+    <plurals name="today_growth">
+        <item quantity="one">You now average <xliff:g id="now" example="1">%1$d</xliff:g> page a session, up from <xliff:g id="before" example="0">%2$d</xliff:g>.</item>
+        <item quantity="other">You now average <xliff:g id="now" example="24">%1$d</xliff:g> pages a session, up from <xliff:g id="before" example="15">%2$d</xliff:g>.</item>
+    </plurals>
+    <!-- Shown when no book is being read yet: heading, explanation and buttons. Inviting, no pressure. -->
+    <string name="today_idle_title">Ready when you are</string>
+    <string name="today_idle_body">Choose a book to begin and you\'ll get a clear stopping point for every session.</string>
+    <string name="today_idle_no_books">Add a book you own and you\'ll get a clear stopping point for every session.</string>
+    <!-- Heading above books that can be started straight away. -->
+    <string name="today_ready_heading">Ready to start</string>
+    <!-- Button beside a waiting book. Begins reading it. -->
+    <string name="today_start_book">Start</string>
+    <!-- Button. Opens the shelf so the reader can pick or complete a book. -->
+    <string name="today_open_shelf">Open your shelf</string>
+
+    <!-- ===== Start a book (choose reading days and a finish date) ===== -->
+
+    <!-- Screen heading. -->
+    <string name="start_title">Start this book</string>
+    <!-- Question above seven day buttons, and its explanation. -->
+    <string name="start_days_heading">Which days do you read?</string>
+    <string name="start_days_hint">Pick the days you usually have time. You can change them whenever you like.</string>
+    <!-- Question above the same day buttons again, for days with extra time (often weekends). Optional. -->
+    <string name="start_longer_heading">Which of those have more time?</string>
+    <string name="start_longer_hint">Optional. Those days will be given a little more to read.</string>
+    <!-- Box for the page a reader has already reached, and its help text. -->
+    <string name="start_page_label">Page you\'re on</string>
+    <string name="start_page_hint">Leave empty to start from the beginning.</string>
+    <!-- Heading above the finish date. -->
+    <string name="start_finish_heading">Finish by</string>
+    <!-- Under the date: where it came from. -->
+    <string name="start_finish_suggested">Suggested from your pace and the days you chose. It will adjust as you go.</string>
+    <string name="start_finish_own">Your own date. It will adjust as you go.</string>
+    <!-- Buttons: pick a different date, or go back to the app\'s suggestion. -->
+    <string name="start_change_date">Change date</string>
+    <string name="start_use_suggested">Use the suggested date</string>
+    <!-- Main button, and what it says while saving. -->
+    <string name="start_button">Start reading</string>
+    <string name="start_saving">Starting…</string>
+    <!-- Shown when the book\'s length is not known, so it cannot be paced yet. -->
+    <string name="start_needs_pages_title">This book needs its page count first</string>
+    <string name="start_needs_pages_body">Once you\'ve added how many pages it has, the app can work out how far to read each session.</string>
+    <string name="start_add_details">Add details</string>
+    <string name="start_problem_no_days">Pick at least one day to read on.</string>
+    <string name="start_problem_page">That page is the end of the book, or past it.</string>
+    <string name="start_problem_save">That didn\'t save. Check your connection and try again.</string>
+    <string name="start_could_not_load">This book couldn\'t be opened just now. Check your connection and try again.</string>
+
+    <!-- ===== Reading session (timer, then "what page did you reach?", then a summary) ===== -->
+
+    <!-- Screen heading while the timer is running. -->
+    <string name="session_title">Reading</string>
+    <!-- Reminder of the stopping point while reading. -->
+    <string name="session_target">Read up to page <xliff:g id="page" example="184">%1$d</xliff:g></string>
+    <!-- Timer buttons. -->
+    <string name="session_pause">Pause</string>
+    <string name="session_resume">Resume</string>
+    <!-- Button the reader presses when they stop reading. -->
+    <string name="session_finish">I\'ve stopped reading</string>
+    <!-- Spoken by screen readers for the timer, built from the two phrases below: "12 minutes 30 seconds". -->
+    <string name="session_timer_description"><xliff:g id="minutes" example="12 minutes">%1$s</xliff:g> <xliff:g id="seconds" example="30 seconds">%2$s</xliff:g></string>
+    <plurals name="duration_seconds">
+        <item quantity="one"><xliff:g id="count" example="1">%1$d</xliff:g> second</item>
+        <item quantity="other"><xliff:g id="count" example="30">%1$d</xliff:g> seconds</item>
+    </plurals>
+    <!-- Question after reading, the box label, and an optional box for time spent. -->
+    <string name="session_log_heading">What page did you reach?</string>
+    <string name="session_page_label">Page</string>
+    <string name="session_minutes_label">Minutes read (optional)</string>
+    <!-- Reminder of where the session began. -->
+    <string name="session_started_from">You started on page <xliff:g id="page" example="162">%1$d</xliff:g>.</string>
+    <string name="session_save">Save session</string>
+    <string name="session_saving">Saving…</string>
+    <string name="session_problem_forward">Enter the page you reached. It needs to be after page <xliff:g id="page" example="162">%1$d</xliff:g>, where you started.</string>
+    <string name="session_problem_beyond">This book ends on page <xliff:g id="page" example="532">%1$d</xliff:g>.</string>
+    <string name="session_problem_save">That didn\'t save. Check your connection and try again. What you typed is still here.</string>
+    <string name="session_could_not_load">This book couldn\'t be opened just now. Check your connection and try again.</string>
+    <!-- Summary after a session. Always celebrates what was done; never mentions a shortfall. -->
+    <string name="session_summary_title">Nicely done</string>
+    <string name="session_summary_book_title">You finished the book</string>
+    <plurals name="session_summary_pages">
+        <item quantity="one"><xliff:g id="count" example="1">%1$d</xliff:g> page read</item>
+        <item quantity="other"><xliff:g id="count" example="22">%1$d</xliff:g> pages read</item>
+    </plurals>
+    <plurals name="session_summary_minutes">
+        <item quantity="one"><xliff:g id="count" example="1">%1$d</xliff:g> minute</item>
+        <item quantity="other"><xliff:g id="count" example="30">%1$d</xliff:g> minutes</item>
+    </plurals>
+    <!-- Reading speed over the session. -->
+    <plurals name="session_summary_speed">
+        <item quantity="one"><xliff:g id="count" example="1">%1$d</xliff:g> page an hour</item>
+        <item quantity="other"><xliff:g id="count" example="44">%1$d</xliff:g> pages an hour</item>
+    </plurals>
+    <!-- Where the reader now is. -->
+    <string name="session_summary_reached">You\'re on page <xliff:g id="page" example="184">%1$d</xliff:g>.</string>
+    <!-- Shown when the reader stopped at the end of a chapter. The placeholder is its position. -->
+    <string name="session_summary_chapter">Chapter <xliff:g id="number" example="14">%1$d</xliff:g> finished.</string>
+    <!-- Shown when the reader got to the suggested stopping point or beyond. -->
+    <string name="session_summary_target">You reached today\'s stopping point.</string>
+    <string name="session_done">Done</string>
 </resources>

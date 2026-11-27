@@ -1,0 +1,135 @@
+package com.agilepixel.tsundoku
+
+import com.agilepixel.tsundoku.books.FirestoreLibraryRepository
+import com.agilepixel.tsundoku.books.ShelfBook
+import com.agilepixel.tsundoku.core.book.BookDetails
+import com.agilepixel.tsundoku.core.book.Isbn
+import com.agilepixel.tsundoku.core.pace.ReadingSession
+import com.agilepixel.tsundoku.reading.FirestoreReadingRepository
+import com.agilepixel.tsundoku.reading.ReaderProfile
+import com.google.firebase.Firebase
+import com.google.firebase.auth.auth
+import com.google.firebase.firestore.FirebaseFirestoreException
+import com.google.firebase.firestore.Source
+import com.google.firebase.firestore.firestore
+import java.time.DayOfWeek
+import java.time.LocalDate
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.tasks.await
+import kotlinx.coroutines.withTimeout
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Before
+import org.junit.BeforeClass
+import org.junit.Test
+
+/**
+ * Runs the reading storage (sessions, reading days, starting and finishing a book) against the
+ * real security rules in the local emulators. Run with `scripts/device-tests.sh`.
+ */
+class FirestoreReadingRepositoryTest {
+  private val library = FirestoreLibraryRepository(Firebase.firestore)
+  private val reading = FirestoreReadingRepository(Firebase.firestore)
+  private lateinit var uid: String
+  private val isbn = Isbn.parse("9780141441146")!!
+  private val id = isbn.isbn13
+  private val today = LocalDate.of(2026, 11, 27)
+
+  @Before
+  fun signInWithABookOnTheShelf() = runBlocking {
+    Firebase.auth.signOut()
+    uid = Firebase.auth.signInAnonymously().await().user!!.uid
+    // Wait until Firestore is using the new reader's identity; see FirestoreLibraryRepositoryTest.
+    withTimeout(10_000) {
+      while (true) {
+        try {
+          Firebase.firestore.collection("users").document(uid).get(Source.SERVER).await()
+          break
+        } catch (e: FirebaseFirestoreException) {
+          delay(100)
+        }
+      }
+    }
+    library.addToShelf(uid, BookDetails(isbn, title = "Jane Eyre", authors = listOf("Charlotte Brontë"), pageCount = 532), inCatalogue = true, currentPage = 40)
+  }
+
+  private suspend fun book(matching: (ShelfBook) -> Boolean): ShelfBook =
+    withTimeout(10_000) { library.shelf(uid).first { books -> books.any { it.id == id && matching(it) } }.first { it.id == id } }
+
+  @Test
+  fun aBookAddedPartwayThroughKeepsItsPage() = runBlocking {
+    assertEquals(40, book { true }.currentPage)
+  }
+
+  @Test
+  fun startingABookRecordsItsFinishDate() = runBlocking {
+    reading.startBook(uid, id, today.plusDays(30), currentPage = 40)
+
+    val started = book { it.status == ShelfBook.Status.Reading }
+    assertEquals(today.plusDays(30), started.finishBy)
+    assertEquals(40, started.currentPage)
+  }
+
+  @Test
+  fun aSessionMovesTheReadersPlaceAndIsKeptInTheLog() = runBlocking {
+    reading.startBook(uid, id, today.plusDays(30), currentPage = 40)
+
+    reading.logSession(uid, ReadingSession(id, today, 40, 62, minutes = 30), targetPage = 60, finishedBook = false)
+
+    assertEquals(62, book { it.currentPage == 62 }.currentPage)
+    val logged = withTimeout(10_000) { reading.sessions(uid).first { it.isNotEmpty() } }.single()
+    assertEquals(ReadingSession(id, today, 40, 62, 30), logged)
+  }
+
+  @Test
+  fun aSessionWithNoTimeOrTargetIsAccepted() = runBlocking {
+    reading.logSession(uid, ReadingSession(id, today, 40, 55), targetPage = null, finishedBook = false)
+
+    val logged = withTimeout(10_000) { reading.sessions(uid).first { it.isNotEmpty() } }.single()
+    assertNull(logged.minutes)
+    assertEquals("logging pages in a waiting book means it is being read", ShelfBook.Status.Reading, book { it.currentPage == 55 }.status)
+  }
+
+  @Test
+  fun reachingTheLastPageFinishesTheBook() = runBlocking {
+    reading.startBook(uid, id, today.plusDays(30), currentPage = 40)
+
+    reading.logSession(uid, ReadingSession(id, today, 500, 532), targetPage = 532, finishedBook = true)
+
+    assertEquals(ShelfBook.Status.Finished, book { it.status == ShelfBook.Status.Finished }.status)
+  }
+
+  @Test
+  fun theFinishDateCanBeMoved() = runBlocking {
+    reading.startBook(uid, id, today.plusDays(30), currentPage = 40)
+
+    reading.setFinishBy(uid, id, today.plusDays(45))
+
+    assertEquals(today.plusDays(45), book { it.finishBy == today.plusDays(45) }.finishBy)
+  }
+
+  @Test
+  fun readingDaysAndGoalAreSavedAndCanBeChanged() = runBlocking {
+    val weekends = ReaderProfile(goalDaysPerBook = 14, readingDays = setOf(DayOfWeek.MONDAY, DayOfWeek.SATURDAY, DayOfWeek.SUNDAY), longerDays = setOf(DayOfWeek.SATURDAY, DayOfWeek.SUNDAY))
+
+    reading.saveProfile(uid, weekends)
+    assertEquals(weekends, withTimeout(10_000) { reading.profile(uid).first { it == weekends } })
+
+    // A second save updates the existing profile, and clearing the goal removes it.
+    val noGoal = weekends.copy(goalDaysPerBook = null, longerDays = emptySet())
+    reading.saveProfile(uid, noGoal)
+    assertEquals(noGoal, withTimeout(10_000) { reading.profile(uid).first { it == noGoal } })
+  }
+
+  companion object {
+    @JvmStatic
+    @BeforeClass
+    fun useEmulators() {
+      // Ignored if another test class in this run has already pointed Firebase at the emulators.
+      runCatching { Firebase.firestore.useEmulator("127.0.0.1", 8080) }
+      runCatching { Firebase.auth.useEmulator("127.0.0.1", 9099) }
+    }
+  }
+}

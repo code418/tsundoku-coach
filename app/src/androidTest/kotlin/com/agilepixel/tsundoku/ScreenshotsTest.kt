@@ -26,7 +26,17 @@ import com.agilepixel.tsundoku.ui.editbook.EditBookScreen
 import com.agilepixel.tsundoku.ui.editbook.EditBookUiState
 import com.agilepixel.tsundoku.ui.editbook.EditProblem
 import com.agilepixel.tsundoku.ui.editbook.SuggestionState
+import com.agilepixel.tsundoku.ui.session.SessionScreen
+import com.agilepixel.tsundoku.ui.session.previewLogging
+import com.agilepixel.tsundoku.ui.session.previewSummary
+import com.agilepixel.tsundoku.ui.session.previewTiming
 import com.agilepixel.tsundoku.ui.shelf.ShelfScreen
+import com.agilepixel.tsundoku.ui.startbook.StartBookScreen
+import com.agilepixel.tsundoku.ui.startbook.previewStartState
+import com.agilepixel.tsundoku.ui.today.TodayScreen
+import com.agilepixel.tsundoku.ui.today.previewIdleState
+import com.agilepixel.tsundoku.ui.today.previewToday
+import com.agilepixel.tsundoku.ui.today.previewTodayState
 import com.agilepixel.tsundoku.ui.theme.TsundokuTheme
 import java.io.File
 import org.junit.Rule
@@ -53,9 +63,9 @@ class ScreenshotsTest {
       alreadyOnShelf = false,
     )
 
-  @Test fun shelf() = capture("shelf") { ShelfScreen(books = books, onAddBook = {}, onOpenBook = {}, onOpenAccount = {}) }
+  @Test fun shelf() = capture("shelf") { ShelfScreen(books = books, onAddBook = {}, onOpenBook = {}, onStartBook = {}) }
 
-  @Test fun emptyShelf() = capture("shelf_empty") { ShelfScreen(books = emptyList(), onAddBook = {}, onOpenBook = {}, onOpenAccount = {}) }
+  @Test fun emptyShelf() = capture("shelf_empty") { ShelfScreen(books = emptyList(), onAddBook = {}, onOpenBook = {}, onStartBook = {}) }
 
   @Test fun addBookFound() = capture("add_found") { AddBook(AddBookUiState(phase = found, added = listOf("Fantastic Mr. Fox"))) }
 
@@ -106,9 +116,23 @@ class ScreenshotsTest {
     EditBookScreen(state, {}, {}, {}, {}, {}, {}, { _, _ -> }, { _, _ -> }, {}, {})
   }
 
+  @Test fun today() = capture("today") { TodayScreen(previewTodayState, previewToday, {}, {}, {}, {}, {}) }
+
+  @Test fun todayIdle() = capture("today_idle") { TodayScreen(previewIdleState, previewToday, {}, {}, {}, {}, {}) }
+
+  @Test fun startBook() = capture("start") { StartBookScreen(previewStartState, {}, {}, {}, {}, {}, {}, {}, {}) }
+
+  @Test fun sessionTiming() = capture("session_timing") { SessionScreen(previewTiming, {}, {}, {}, {}, {}, {}, {}, {}) }
+
+  @Test fun sessionLogging() = capture("session_logging") { SessionScreen(previewLogging, {}, {}, {}, {}, {}, {}, {}, {}) }
+
+  @Test fun sessionSummary() = capture("session_summary") { SessionScreen(previewSummary, {}, {}, {}, {}, {}, {}, {}, {}) }
+
+  @Test fun todayRightToLeft() = capture("rtl_today") { RightToLeft { TodayScreen(previewTodayState, previewToday, {}, {}, {}, {}, {}) } }
+
   // Right-to-left, as in Arabic or Hebrew: the layout must mirror without anything overlapping.
 
-  @Test fun shelfRightToLeft() = capture("rtl_shelf") { RightToLeft { ShelfScreen(books = books, onAddBook = {}, onOpenBook = {}, onOpenAccount = {}) } }
+  @Test fun shelfRightToLeft() = capture("rtl_shelf") { RightToLeft { ShelfScreen(books = books, onAddBook = {}, onOpenBook = {}, onStartBook = {}) } }
 
   @Test fun addBookRightToLeft() = capture("rtl_add_found") { RightToLeft { AddBook(AddBookUiState(phase = found, added = listOf("Fantastic Mr. Fox"))) } }
 

@@ -6,7 +6,11 @@ import com.agilepixel.tsundoku.auth.AuthRepository
 import com.agilepixel.tsundoku.auth.SignedInUser
 import com.agilepixel.tsundoku.core.book.BookDetails
 import com.agilepixel.tsundoku.core.book.Isbn
+import com.agilepixel.tsundoku.core.pace.ReadingSession
+import com.agilepixel.tsundoku.reading.ReaderProfile
+import com.agilepixel.tsundoku.reading.ReadingRepository
 import java.io.IOException
+import java.time.LocalDate
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 
@@ -77,4 +81,36 @@ class FakeAuth(user: SignedInUser? = SignedInUser("ada", "Ada", "ada@example.com
   }
 
   override suspend fun deleteAccount(activityContext: Context) = AuthOutcome.Success
+}
+
+class FakeReading(profile: ReaderProfile = ReaderProfile(), sessions: List<ReadingSession> = emptyList()) : ReadingRepository {
+  val profileFlow = MutableStateFlow(profile)
+  val sessionsFlow = MutableStateFlow(sessions)
+  var refuse = false
+  val started = mutableListOf<Triple<String, LocalDate, Int>>()
+  val movedDates = mutableListOf<Pair<String, LocalDate>>()
+  val logged = mutableListOf<Triple<ReadingSession, Int?, Boolean>>()
+
+  override fun profile(uid: String): Flow<ReaderProfile> = profileFlow
+
+  override suspend fun saveProfile(uid: String, profile: ReaderProfile) {
+    if (refuse) throw LibraryUnavailableException()
+    profileFlow.value = profile
+  }
+
+  override fun sessions(uid: String): Flow<List<ReadingSession>> = sessionsFlow
+
+  override suspend fun startBook(uid: String, bookId: String, finishBy: LocalDate, currentPage: Int) {
+    if (refuse) throw LibraryUnavailableException()
+    started += Triple(bookId, finishBy, currentPage)
+  }
+
+  override suspend fun setFinishBy(uid: String, bookId: String, finishBy: LocalDate) {
+    movedDates += bookId to finishBy
+  }
+
+  override suspend fun logSession(uid: String, session: ReadingSession, targetPage: Int?, finishedBook: Boolean) {
+    if (refuse) throw LibraryUnavailableException()
+    logged += Triple(session, targetPage, finishedBook)
+  }
 }

@@ -200,6 +200,18 @@ Decided with Richard: once a book has its page numbers, the app paces the reader
   - Reaching the goal pace is celebrated; distance from it is shown only as progress made, never as a shortfall.
 - Timed sessions measure pace (pages per minute), which turns page targets into time estimates.
 
+### Pacing as built (2026-11-27)
+
+- **Adding a book partway through** (Richard's request): an optional "Already started? Page you're on" box when adding, and again when starting, so pacing begins from where the reader is.
+- **Starting a book:** the reader picks reading days, optionally the days with more time, and a finish date. The app suggests the date; the reader can choose their own or return to the suggestion.
+- **Today:** one card per book being read, with the target page, the chapter it ends, pages and estimated minutes, a page-edge progress bar with a bookmark at the target, and a week chart (solid for read, outlined for planned, nothing for a day off).
+- **A session:** "Start session" runs a timer with pause; "Log pages" skips it. Either way the only required entry is the page reached, pre-filled with the target. A summary follows.
+- **Everything is recalculated from where the reader is today**, so there is no stored notion of a missed session. A finish date that has passed, or that would need more than one and a half times the reader's usual amount, is moved and saved without comment.
+- **Targets are capped** at one and a half times what the reader usually manages on that weekday.
+- **Growth** ("You now average 24 pages a session, up from 15") is shown only after eight days of reading and only when the figure has gone up.
+- **Several books at once** each get their own card and target.
+- **Not built:** changing a finish date or reading days after starting (other than by pacing moving the date), and editing or deleting a logged session.
+
 ### Tone and gaps
 
 Decided with Richard: the app is never bullying or judgemental. If a reader cannot read for a period of time, this is generally not remarked upon; the app simply adapts. It understands that some days, such as weekends, allow more reading than others.
