@@ -37,6 +37,7 @@ The debug APK is written to `app/build/outputs/apk/debug/`. Opening the folder i
 | `app/` | The Android app (Kotlin, Jetpack Compose, Material 3, Hilt, Navigation 3) |
 | `core/` | Reading and pacing logic in plain Kotlin, independent of Android |
 | `docs/superpowers/specs/` | Design documents |
+| `docs/research/` | Research notes |
 | `AGENTS.md` | Working guide for AI coding agents and contributors |
 
 ## Technology
@@ -46,4 +47,5 @@ Kotlin and Jetpack Compose on Android (minimum Android 8.0), with Firebase for s
 ## Documentation
 
 - [Design](docs/superpowers/specs/2026-11-27-tsundoku-coach-design.md): what the app does, the decisions behind it, and the build order.
+- [Similar apps](docs/research/2026-11-27-similar-apps.md): what else exists and where this app differs.
 - [AGENTS.md](AGENTS.md): conventions and rules for working in this codebase.

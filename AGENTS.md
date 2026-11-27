@@ -12,6 +12,7 @@ The full design, including what was decided and why, is in [`docs/superpowers/sp
 | `app/` | The Android app: Compose UI, view models, repositories, dependency injection. |
 | `firebase/` | Firestore security rules and their tests (arrives in M2). |
 | `docs/superpowers/specs/` | Design documents. |
+| `docs/research/` | Research notes, such as the survey of similar apps. |
 | `gradle/libs.versions.toml` | Every dependency version. |
 
 Application ID and package: `com.agilepixel.tsundoku`. Core logic lives under `com.agilepixel.tsundoku.core`.
