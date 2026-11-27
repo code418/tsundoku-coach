@@ -9,6 +9,8 @@ import kotlinx.serialization.Serializable
 
 @Serializable data object Shelf : NavKey
 
+@Serializable data object Plan : NavKey
+
 @Serializable data object Account : NavKey
 
 // Screens opened from within an area.
@@ -21,3 +23,6 @@ import kotlinx.serialization.Serializable
 
 /** A reading session. [timed] chooses between the timer and logging pages straight away. */
 @Serializable data class Session(val bookId: String, val timed: Boolean) : NavKey
+
+/** Shown after the last page of a book. */
+@Serializable data class Finished(val bookId: String) : NavKey

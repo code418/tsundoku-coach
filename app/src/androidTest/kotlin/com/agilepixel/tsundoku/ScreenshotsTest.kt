@@ -26,6 +26,10 @@ import com.agilepixel.tsundoku.ui.editbook.EditBookScreen
 import com.agilepixel.tsundoku.ui.editbook.EditBookUiState
 import com.agilepixel.tsundoku.ui.editbook.EditProblem
 import com.agilepixel.tsundoku.ui.editbook.SuggestionState
+import com.agilepixel.tsundoku.ui.finished.FinishedScreen
+import com.agilepixel.tsundoku.ui.finished.previewFinishedState
+import com.agilepixel.tsundoku.ui.plan.PlanScreen
+import com.agilepixel.tsundoku.ui.plan.previewPlanState
 import com.agilepixel.tsundoku.ui.session.SessionScreen
 import com.agilepixel.tsundoku.ui.session.previewLogging
 import com.agilepixel.tsundoku.ui.session.previewSummary
@@ -129,6 +133,10 @@ class ScreenshotsTest {
   @Test fun sessionSummary() = capture("session_summary") { SessionScreen(previewSummary, {}, {}, {}, {}, {}, {}, {}, {}) }
 
   @Test fun todayRightToLeft() = capture("rtl_today") { RightToLeft { TodayScreen(previewTodayState, previewToday, {}, {}, {}, {}, {}) } }
+
+  @Test fun plan() = capture("plan") { PlanScreen(previewPlanState, {}) }
+
+  @Test fun finished() = capture("finished") { FinishedScreen(previewFinishedState, {}, {}, {}) }
 
   // Right-to-left, as in Arabic or Hebrew: the layout must mirror without anything overlapping.
 

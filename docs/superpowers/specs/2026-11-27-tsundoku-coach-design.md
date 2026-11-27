@@ -212,6 +212,16 @@ Decided with Richard: once a book has its page numbers, the app paces the reader
 - **Several books at once** each get their own card and target.
 - **Not built:** changing a finish date or reading days after starting (other than by pacing moving the date), and editing or deleting a logged session.
 
+### Progression and finishing as built (2026-11-27)
+
+- **Goal:** on the Plan screen the reader completes "I'd like to read a book…" with every week, every two weeks or every month. Tapping the chosen one again removes it. The wording says it is a direction, not a deadline.
+- **Current pace** is stated as "about a book every N days", using the average length of the reader's own books, and only once there is a log. Reaching the goal pace is celebrated; being short of it is never mentioned.
+- **What's ahead:** books being read keep their dates; waiting books are lined up shortest first, each starting the day after the one before, with dates stepping 5% quicker per book while the reader is short of their goal.
+- **Finishing a book** opens a screen with the pages and days it took, buttons to the review sites the reader uses (Goodreads, Hardcover, StoryGraph, switchable on the You screen and remembered on the phone), the suggested next read with a date and up to two alternatives, and related links.
+- **Related links come from free sources only for now:** Apple's podcast search and Wikipedia in the reader's language, kept only when they name the book or its author. A live check returned sensible results for three well-known books and nothing for a made-up title.
+- **Different from the original plan:** related links are fetched fresh each time and not stored on the shared edition. Storing them once per book was to save AI cost, and there is no AI step yet.
+- **Not built:** AI picking and describing the best links, its remote off-switch, and "Flag as inaccurate". These need Firebase AI Logic enabled on the project, which is a console step. Until then nothing on screen is AI-written, so there is nothing to flag. The security rules already accept flags.
+
 ### Tone and gaps
 
 Decided with Richard: the app is never bullying or judgemental. If a reader cannot read for a period of time, this is generally not remarked upon; the app simply adapts. It understands that some days, such as weekends, allow more reading than others.

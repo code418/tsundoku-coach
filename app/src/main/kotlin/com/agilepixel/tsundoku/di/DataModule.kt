@@ -1,17 +1,22 @@
 package com.agilepixel.tsundoku.di
 
+import android.content.Context
 import com.agilepixel.tsundoku.BuildConfig
 import com.agilepixel.tsundoku.auth.AuthRepository
 import com.agilepixel.tsundoku.auth.FirebaseAuthRepository
 import com.agilepixel.tsundoku.books.BookSource
 import com.agilepixel.tsundoku.books.ChapterNameSource
 import com.agilepixel.tsundoku.books.FirestoreLibraryRepository
+import com.agilepixel.tsundoku.books.FreeRelatedSource
 import com.agilepixel.tsundoku.books.GoogleBooksSource
 import com.agilepixel.tsundoku.books.LibraryRepository
 import com.agilepixel.tsundoku.books.OpenLibraryChapterNames
 import com.agilepixel.tsundoku.books.OpenLibrarySource
+import com.agilepixel.tsundoku.books.RelatedSource
 import com.agilepixel.tsundoku.reading.FirestoreReadingRepository
 import com.agilepixel.tsundoku.reading.ReadingRepository
+import com.agilepixel.tsundoku.reading.ReviewPreferences
+import com.agilepixel.tsundoku.reading.StoredReviewPreferences
 import com.google.firebase.Firebase
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.auth
@@ -22,6 +27,7 @@ import dagger.Binds
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
+import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import java.time.LocalDate
 import javax.inject.Named
@@ -54,6 +60,12 @@ object BookSourcesModule {
   @Provides fun provideToday(): Today = Today { LocalDate.now() }
 
   @Provides @Singleton fun provideChapterNameSource(): ChapterNameSource = OpenLibraryChapterNames()
+
+  @Provides @Singleton fun provideRelatedSource(): RelatedSource = FreeRelatedSource()
+
+  @Provides
+  @Singleton
+  fun provideReviewPreferences(@ApplicationContext context: Context): ReviewPreferences = StoredReviewPreferences(context)
 
   /** The outside book databases, in the order they are asked. */
   @Provides

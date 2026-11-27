@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.AccountCircle
+import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
@@ -20,6 +21,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -35,6 +37,11 @@ import com.agilepixel.tsundoku.auth.AuthUiState
 import com.agilepixel.tsundoku.auth.AuthViewModel
 import com.agilepixel.tsundoku.auth.SignedInUser
 import com.agilepixel.tsundoku.ui.account.AccountScreen
+import com.agilepixel.tsundoku.ui.account.ReviewSettingsViewModel
+import com.agilepixel.tsundoku.ui.finished.FinishedScreen
+import com.agilepixel.tsundoku.ui.finished.FinishedViewModel
+import com.agilepixel.tsundoku.ui.plan.PlanScreen
+import com.agilepixel.tsundoku.ui.plan.PlanViewModel
 import com.agilepixel.tsundoku.ui.addbook.AddBookScreen
 import com.agilepixel.tsundoku.ui.addbook.AddBookViewModel
 import com.agilepixel.tsundoku.ui.addbook.ScannerOrPermission
@@ -85,6 +92,7 @@ private val areas =
   listOf(
     Area(Today, R.string.nav_today, Icons.Filled.Home),
     Area(Shelf, R.string.nav_shelf, Icons.AutoMirrored.Filled.List),
+    Area(Plan, R.string.nav_plan, Icons.Filled.DateRange),
     Area(Account, R.string.nav_account, Icons.Filled.AccountCircle),
   )
 
@@ -233,11 +241,39 @@ private fun MainNavigation(
               onReachedPageChange = viewModel::onReachedPageChange,
               onMinutesChange = viewModel::onMinutesChange,
               onSave = viewModel::onSave,
-              onDone = { back() },
+              onDone = { finishedBook ->
+                back()
+                if (finishedBook) backStack.add(Finished(key.bookId))
+              },
+            )
+          }
+          entry<Plan> {
+            val viewModel: PlanViewModel = hiltViewModel()
+            val planState by viewModel.state.collectAsStateWithLifecycle()
+            PlanScreen(state = planState, onChooseGoal = viewModel::onChooseGoal)
+          }
+          entry<Finished> { key ->
+            val viewModel: FinishedViewModel = hiltViewModel()
+            LaunchedEffect(key.bookId) { viewModel.load(key.bookId) }
+            val finishedState by viewModel.state.collectAsStateWithLifecycle()
+            val uriHandler = LocalUriHandler.current
+            FinishedScreen(
+              state = finishedState,
+              // A link the phone cannot open is not worth interrupting the reader for.
+              onOpenLink = { url -> runCatching { uriHandler.openUri(url) } },
+              onStartBook = {
+                back()
+                backStack.add(StartBook(it))
+              },
+              onDone = back,
             )
           }
           entry<Account> {
+            val reviewViewModel: ReviewSettingsViewModel = hiltViewModel()
+            val reviewSites by reviewViewModel.enabled.collectAsStateWithLifecycle()
             AccountScreen(
+              reviewSites = reviewSites,
+              onToggleReviewSite = reviewViewModel::onToggle,
               user = user,
               busy = state.busy,
               message = state.message,

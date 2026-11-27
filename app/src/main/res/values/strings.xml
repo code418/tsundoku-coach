@@ -364,4 +364,80 @@
     <!-- Shown when the reader got to the suggested stopping point or beyond. -->
     <string name="session_summary_target">You reached today\'s stopping point.</string>
     <string name="session_done">Done</string>
+
+    <!-- ===== Plan (the reader's goal, current pace and the books ahead) ===== -->
+
+    <!-- Screen heading. -->
+    <string name="plan_title">Plan</string>
+    <!-- Start of a sentence completed by one of the three choices below: "I'd like to read a book… every week". -->
+    <string name="plan_goal_heading">I\'d like to read a book…</string>
+    <string name="plan_goal_week">every week</string>
+    <string name="plan_goal_fortnight">every two weeks</string>
+    <string name="plan_goal_month">every month</string>
+    <!-- Under the choices. The goal is a direction, never a demand. -->
+    <string name="plan_goal_hint">This is where you\'re heading, not a deadline. The app gets you there a little at a time. Tap your choice again to remove it.</string>
+    <!-- The reader\'s current pace. Stated plainly, as a fact, without comparison to the goal. -->
+    <plurals name="plan_current_pace">
+        <item quantity="one">Right now you read about a book every day.</item>
+        <item quantity="other">Right now you read about a book every <xliff:g id="count" example="35">%1$d</xliff:g> days.</item>
+    </plurals>
+    <!-- Shown before there is any reading log to work the pace out from. -->
+    <string name="plan_pace_unknown">Once you\'ve logged a few sessions, your pace will show here.</string>
+    <!-- Shown when the reader\'s pace has reached the goal they set. A celebration. -->
+    <string name="plan_goal_reached">You\'re reading at the pace you set out to reach.</string>
+    <string name="plan_goal_save_failed">That didn\'t save. Check your connection and try again.</string>
+    <!-- Heading above the list of books with their dates. -->
+    <string name="plan_books_heading">What\'s ahead</string>
+    <!-- Beside a book: when it should be finished. The placeholder is a full date. -->
+    <string name="plan_finish_by">Finish by <xliff:g id="date" example="Sunday 13 December">%1$s</xliff:g></string>
+    <!-- Label on the book currently being read. -->
+    <string name="plan_reading_now">Reading now</string>
+    <!-- Beside a book whose length is not known, so no date can be given yet. -->
+    <string name="plan_needs_pages">Add its page count to give it a date</string>
+    <!-- Shown when there are no books to plan. -->
+    <string name="plan_empty">Books you add will line up here, each with a date that suits your pace.</string>
+
+    <!-- ===== Finished a book (celebration, reviewing it, and what next) ===== -->
+
+    <!-- Large heading. The placeholder is the book\'s title. A proud moment. -->
+    <string name="finished_title">You finished <xliff:g id="title" example="Jane Eyre">%1$s</xliff:g></string>
+    <!-- The same, for a book with no known title. -->
+    <string name="finished_title_plain">You finished the book</string>
+    <!-- How long it took from first session to last. -->
+    <plurals name="finished_days">
+        <item quantity="one">in <xliff:g id="count" example="1">%1$d</xliff:g> day</item>
+        <item quantity="other">in <xliff:g id="count" example="14">%1$d</xliff:g> days</item>
+    </plurals>
+    <!-- Heading above links to book-review websites. -->
+    <string name="finished_review_heading">Log and review it</string>
+    <string name="finished_review_hint">Opens the book on the site, where you can mark it read and write a review.</string>
+    <!-- Names of book-review websites. Brand names: do not translate. -->
+    <string name="review_goodreads" translatable="false">Goodreads</string>
+    <string name="review_hardcover" translatable="false">Hardcover</string>
+    <string name="review_storygraph" translatable="false">StoryGraph</string>
+    <!-- Heading above the suggested next book. -->
+    <string name="finished_next_heading">Next up?</string>
+    <!-- Under the first suggestion: why it was picked. -->
+    <string name="finished_next_hint">A good fit for where you are now.</string>
+    <!-- Heading above other waiting books. -->
+    <string name="finished_other_heading">Or one of these</string>
+    <!-- Button beside a suggested book. -->
+    <string name="finished_start">Start</string>
+    <!-- Shown when no books are waiting. -->
+    <string name="finished_no_next">Nothing is waiting on your shelf. Scan your next book whenever you like.</string>
+    <!-- Heading above related podcasts and articles. -->
+    <string name="finished_related_heading">More about this book</string>
+    <string name="finished_related_finding">Looking for podcasts and articles…</string>
+    <!-- Small print: where the suggestions come from. -->
+    <string name="finished_related_note">From Apple Podcasts and Wikipedia. Links open outside the app.</string>
+    <!-- Labels for the two kinds of suggestion. -->
+    <string name="finished_kind_podcast">Podcast</string>
+    <string name="finished_kind_article">Article</string>
+    <!-- Button that closes the screen. -->
+    <string name="finished_done">Back to Today</string>
+
+    <!-- ===== Account: which review sites to offer ===== -->
+
+    <string name="account_review_heading">Review sites</string>
+    <string name="account_review_hint">Shown when you finish a book.</string>
 </resources>

@@ -8,9 +8,12 @@ import com.agilepixel.tsundoku.core.book.OpenLibraryContentsParser
 import com.agilepixel.tsundoku.core.book.OpenLibraryLanguage
 import com.agilepixel.tsundoku.core.book.OpenLibraryParser
 import com.agilepixel.tsundoku.core.book.SuggestedChapter
+import com.agilepixel.tsundoku.core.related.RelatedLink
+import com.agilepixel.tsundoku.core.related.RelatedParsers
 import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URL
+import java.net.URLEncoder
 import java.util.Locale
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -89,5 +92,40 @@ class OpenLibraryChapterNames(
   private companion object {
     /** Enough to cover almost every work without downloading thousands of records for the most reprinted. */
     const val MAX_EDITIONS = 300
+  }
+}
+
+/** Finds podcasts and articles about a book the reader has finished. */
+fun interface RelatedSource {
+  /** Never throws: with nothing reachable it simply finds nothing. */
+  suspend fun find(title: String, author: String?): List<RelatedLink>
+}
+
+/**
+ * Related material from free sources that need no key: Apple's podcast search and Wikipedia.
+ * Fetched when a reader finishes a book. Nothing is invented: every link is one a source returned.
+ */
+class FreeRelatedSource(private val deviceLanguage: () -> String = { Locale.getDefault().language }) : RelatedSource {
+  override suspend fun find(title: String, author: String?): List<RelatedLink> {
+    if (title.isBlank()) return emptyList()
+    val query = URLEncoder.encode(listOfNotNull(title, author).joinToString(" "), "UTF-8")
+    val podcasts = attempt { RelatedParsers.applePodcasts(fetch("https://itunes.apple.com/search?media=podcast&entity=podcastEpisode&limit=12&term=$query")) }
+    // Wikipedia in the reader's language, which for most readers of this app today is English.
+    val wiki = deviceLanguage().lowercase().takeIf { it.matches(Regex("[a-z]{2,3}")) } ?: "en"
+    val articles = attempt { RelatedParsers.wikipedia(fetch("https://$wiki.wikipedia.org/w/api.php?action=opensearch&limit=4&format=json&search=${URLEncoder.encode(title, "UTF-8")}")) }
+    val relevant = RelatedParsers.relevantTo(podcasts + articles, title, author)
+    return relevant.filter { it.kind == RelatedLink.Kind.Article }.take(MAX_ARTICLES) + relevant.filter { it.kind == RelatedLink.Kind.Podcast }.take(MAX_PODCASTS)
+  }
+
+  private suspend fun attempt(block: suspend () -> List<RelatedLink>): List<RelatedLink> =
+    try {
+      block()
+    } catch (e: IOException) {
+      emptyList()
+    }
+
+  private companion object {
+    const val MAX_ARTICLES = 2
+    const val MAX_PODCASTS = 4
   }
 }
