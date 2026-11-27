@@ -30,9 +30,12 @@ class FakeLibrary : LibraryRepository {
     return editions[isbn]
   }
 
-  override suspend fun addToShelf(uid: String, book: BookDetails, inCatalogue: Boolean) {
+  val startPages = mutableListOf<Int>()
+
+  override suspend fun addToShelf(uid: String, book: BookDetails, inCatalogue: Boolean, currentPage: Int) {
     if (refuseSaves) throw LibraryUnavailableException()
     saved += Triple(uid, book, inCatalogue)
+    startPages += currentPage
   }
 
   override fun shelf(uid: String): Flow<List<ShelfBook>> = shelfBooks

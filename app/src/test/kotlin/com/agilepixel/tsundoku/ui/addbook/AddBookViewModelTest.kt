@@ -190,4 +190,54 @@ class AddBookViewModelTest {
     vm.onAddToShelf()
     assertEquals(listOf("Jane Eyre"), vm.state.value.added)
   }
+
+  @Test
+  fun `a book already partway through is added at the page the reader has reached`() = runTest {
+    val vm = viewModel()
+    vm.onBarcode(JANE_EYRE.isbn13)
+    vm.onStartPageChange("p. 162")
+
+    vm.onAddToShelf()
+
+    assertEquals(listOf(162), library.startPages)
+    assertEquals("the box is cleared for the next book", "", vm.state.value.startPage)
+  }
+
+  @Test
+  fun `a book not yet begun starts from page zero`() = runTest {
+    val vm = viewModel()
+    vm.onBarcode(JANE_EYRE.isbn13)
+
+    vm.onAddToShelf()
+
+    assertEquals(listOf(0), library.startPages)
+  }
+
+  @Test
+  fun `a starting page past the end of the book is not accepted`() = runTest {
+    val vm = viewModel()
+    vm.onBarcode(JANE_EYRE.isbn13)
+    vm.onStartPageChange("600")
+
+    vm.onAddToShelf()
+    assertTrue(vm.found.startPageBeyondEnd)
+    assertTrue(library.saved.isEmpty())
+
+    vm.onStartPageChange("60")
+    assertFalse(vm.found.startPageBeyondEnd)
+    vm.onAddToShelf()
+    assertEquals(listOf(60), library.startPages)
+  }
+
+  @Test
+  fun `the starting page does not carry over to a different book`() = runTest {
+    val vm = viewModel()
+    vm.onBarcode(JANE_EYRE.isbn13)
+    vm.onStartPageChange("162")
+    vm.onDismiss()
+
+    vm.onBarcode(MR_FOX.isbn13)
+
+    assertEquals("", vm.state.value.startPage)
+  }
 }

@@ -117,6 +117,10 @@
     <!-- Shown when no book database recognises the barcode: heading and explanation. Keep "ISBN". -->
     <string name="add_unknown_title">We couldn\'t find this one</string>
     <string name="add_unknown_body">ISBN <xliff:g id="isbn" example="9780141441146">%1$s</xliff:g> isn\'t in the book databases yet. Add it anyway and fill in the details when you start it.</string>
+    <!-- Optional box on a found book, for a reader who has already read part of it. -->
+    <string name="add_start_page_label">Already started? Page you\'re on</string>
+    <string name="add_start_page_hint">Leave empty if you haven\'t begun.</string>
+    <string name="add_start_page_beyond_end">That\'s past the last page of this book.</string>
     <!-- Button. Puts the book on the "Up next" shelf; use the same words as the shelf's name. -->
     <string name="add_to_up_next">Add to Up next</string>
     <!-- Button. The reader says the book shown is not the one they scanned. -->

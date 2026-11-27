@@ -336,6 +336,8 @@ describe('a reader\'s private data', () => {
     const db = as('ada');
     await assertFails(setDoc(doc(db, 'users', 'ada'), profile({ goalDaysPerBook: 3 })));
     await assertFails(setDoc(doc(db, 'users', 'ada'), profile({ readingDays: '7,8' })));
+    await assertSucceeds(setDoc(doc(db, 'users', 'ada'), profile({ longerDays: '5,6' })));
+    await assertFails(setDoc(doc(db, 'users', 'ada'), profile({ longerDays: 'weekends' })));
     await assertFails(setDoc(doc(db, 'users', 'ada'), profile({ isAdmin: true })));
   });
 

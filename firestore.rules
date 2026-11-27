@@ -46,6 +46,7 @@ rules_version = '2';
 // Fields:
 //   - goalDaysPerBook: int (optional; 7, 14 or 30) - the aspirational goal
 //   - readingDays: string (optional, e.g. "0,2,4,6"; 0 = Monday)
+//   - longerDays: string (optional, same form) - days the reader usually has more time
 //   - createdAt: timestamp (required, server time) - immutable
 //   - updatedAt: timestamp (required, server time)
 //
@@ -210,11 +211,13 @@ service cloud.firestore {
     }
 
     function isValidUserProfile(data) {
-      return data.keys().hasOnly(['goalDaysPerBook', 'readingDays', 'createdAt', 'updatedAt']) &&
+      return data.keys().hasOnly(['goalDaysPerBook', 'readingDays', 'longerDays', 'createdAt', 'updatedAt']) &&
              data.keys().hasAll(['createdAt', 'updatedAt']) &&
              (!('goalDaysPerBook' in data) || data.goalDaysPerBook in [7, 14, 30]) &&
              (!('readingDays' in data) ||
                (data.readingDays is string && data.readingDays.matches('^[0-6](,[0-6]){0,6}$'))) &&
+             (!('longerDays' in data) ||
+               (data.longerDays is string && data.longerDays.matches('^[0-6](,[0-6]){0,6}$'))) &&
              data.createdAt is timestamp &&
              data.updatedAt == request.time;
     }

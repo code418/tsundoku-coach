@@ -7,12 +7,16 @@ import com.agilepixel.tsundoku.core.book.Contribution
 import com.agilepixel.tsundoku.core.book.FactAction
 import com.agilepixel.tsundoku.core.book.Chapters
 import com.agilepixel.tsundoku.core.book.Isbn
+import com.google.firebase.Timestamp
 import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.FirebaseFirestoreException
 import com.google.firebase.firestore.Query
 import com.google.firebase.firestore.WriteBatch
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneOffset
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlin.coroutines.cancellation.CancellationException
@@ -57,12 +61,12 @@ class FirestoreLibraryRepository @Inject constructor(private val db: FirebaseFir
 
   private fun DocumentSnapshot.chapters() = Chapters.decode(getString("chapterStarts"), getString("chapterTitles"))
 
-  override suspend fun addToShelf(uid: String, book: BookDetails, inCatalogue: Boolean) {
+  override suspend fun addToShelf(uid: String, book: BookDetails, inCatalogue: Boolean, currentPage: Int) {
     val shareEdition = !inCatalogue && book.title != null
     try {
       commit(db.batch().apply {
         if (shareEdition) shareEdition(uid, book)
-        putOnShelf(uid, book)
+        putOnShelf(uid, book, currentPage)
       })
     } catch (e: FirebaseFirestoreException) {
       if (shareEdition && e.code == FirebaseFirestoreException.Code.PERMISSION_DENIED) {
@@ -70,7 +74,7 @@ class FirestoreLibraryRepository @Inject constructor(private val db: FirebaseFir
         // put the book on this reader's shelf.
         Log.i(TAG, "Edition ${book.isbn} could not be shared; saving to the shelf only")
         try {
-          commit(db.batch().apply { putOnShelf(uid, book) })
+          commit(db.batch().apply { putOnShelf(uid, book, currentPage) })
         } catch (e2: FirebaseFirestoreException) {
           throw LibraryUnavailableException(e2)
         }
@@ -109,7 +113,7 @@ class FirestoreLibraryRepository @Inject constructor(private val db: FirebaseFir
     )
   }
 
-  private fun WriteBatch.putOnShelf(uid: String, book: BookDetails) {
+  private fun WriteBatch.putOnShelf(uid: String, book: BookDetails, currentPage: Int) {
     val isbn = book.isbn.isbn13
     set(
       db.collection(USERS).document(uid).collection(BOOKS).document(isbn),
@@ -118,7 +122,7 @@ class FirestoreLibraryRepository @Inject constructor(private val db: FirebaseFir
         put("title", (book.title ?: isbn).take(MAX_TITLE))
         put("authors", book.authors.joinToString("; ").take(MAX_AUTHORS))
         put("status", STATUS_UP_NEXT)
-        put("currentPage", 0)
+        put("currentPage", currentPage.coerceIn(0, book.pageCount ?: MAX_PAGE))
         put("isbn", isbn)
         book.coverUrl?.takeIf { it.startsWith("https://") && it.length <= MAX_URL }?.let { put("coverUrl", it) }
         putAll(factFields(book))
@@ -315,6 +319,10 @@ class FirestoreLibraryRepository @Inject constructor(private val db: FirebaseFir
         },
       pageCount = getLong("pageCount")?.toInt(),
       hasChapters = !getString("chapterStarts").isNullOrEmpty(),
+      currentPage = getLong("currentPage")?.toInt() ?: 0,
+      chapters = chapters(),
+      finishBy = getTimestamp("finishBy")?.toLocalDate(),
+      startedOn = getTimestamp("startedAt")?.toLocalDate(),
     )
 
   private companion object {
@@ -332,9 +340,15 @@ class FirestoreLibraryRepository @Inject constructor(private val db: FirebaseFir
     const val MAX_AUTHORS = 300
     const val MAX_PUBLISHER = 200
     const val MAX_URL = 500
+    const val MAX_PAGE = 20000
 
     /** The rules only accept shared cover links on the book databases the app uses. */
     fun isSharableCover(url: String) =
       url.length <= MAX_URL && (url.startsWith("https://covers.openlibrary.org/") || url.startsWith("https://books.google.com/"))
   }
 }
+
+/** Dates with no time of day (a finish date) are stored as noon UTC, so they read back as the same day anywhere. */
+internal fun LocalDate.toStoredTimestamp(): Timestamp = Timestamp(atTime(12, 0).toEpochSecond(ZoneOffset.UTC), 0)
+
+internal fun Timestamp.toLocalDate(): LocalDate = Instant.ofEpochSecond(seconds).atZone(ZoneOffset.UTC).toLocalDate()

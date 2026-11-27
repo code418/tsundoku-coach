@@ -92,6 +92,7 @@ private fun MainNavigation(
             onBack = { backStack.removeLastOrNull() },
             onTypedIsbnChange = viewModel::onTypedIsbnChange,
             onSubmitTypedIsbn = viewModel::onSubmitTypedIsbn,
+            onStartPageChange = viewModel::onStartPageChange,
             onAddToShelf = viewModel::onAddToShelf,
             onDismiss = viewModel::onDismiss,
             onRetryLookup = viewModel::onRetryLookup,

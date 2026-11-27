@@ -73,6 +73,7 @@ fun AddBookScreen(
   onBack: () -> Unit,
   onTypedIsbnChange: (String) -> Unit,
   onSubmitTypedIsbn: () -> Unit,
+  onStartPageChange: (String) -> Unit,
   onAddToShelf: () -> Unit,
   onDismiss: () -> Unit,
   onRetryLookup: () -> Unit,
@@ -110,7 +111,7 @@ fun AddBookScreen(
             onSubmit = onSubmitTypedIsbn,
           )
         is AddBookPhase.Looking -> Card { Looking() }
-        is AddBookPhase.Found -> Card { FoundBookCard(phase, onAddToShelf, onDismiss) }
+        is AddBookPhase.Found -> Card { FoundBookCard(phase, state.startPage, onStartPageChange, onAddToShelf, onDismiss) }
         is AddBookPhase.Offline -> Card { OfflineCard(onRetryLookup, onDismiss) }
       }
 
@@ -183,7 +184,13 @@ private fun Looking() {
 }
 
 @Composable
-private fun FoundBookCard(phase: AddBookPhase.Found, onAddToShelf: () -> Unit, onDismiss: () -> Unit) {
+private fun FoundBookCard(
+  phase: AddBookPhase.Found,
+  startPage: String,
+  onStartPageChange: (String) -> Unit,
+  onAddToShelf: () -> Unit,
+  onDismiss: () -> Unit,
+) {
   val book = phase.book.details
   Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
     if (book.isEmpty) {
@@ -231,6 +238,19 @@ private fun FoundBookCard(phase: AddBookPhase.Found, onAddToShelf: () -> Unit, o
         Text(stringResource(R.string.add_close), style = MaterialTheme.typography.labelLarge)
       }
     } else {
+      // For a book the reader has already begun, so pacing starts from where they are.
+      OutlinedTextField(
+        value = startPage,
+        onValueChange = onStartPageChange,
+        label = { Text(stringResource(R.string.add_start_page_label)) },
+        supportingText = {
+          Text(stringResource(if (phase.startPageBeyondEnd) R.string.add_start_page_beyond_end else R.string.add_start_page_hint))
+        },
+        isError = phase.startPageBeyondEnd,
+        singleLine = true,
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done),
+        modifier = Modifier.fillMaxWidth(),
+      )
       Button(
         onClick = onAddToShelf,
         enabled = !phase.saving,
@@ -322,6 +342,7 @@ private fun PreviewScreen(state: AddBookUiState) {
       onBack = {},
       onTypedIsbnChange = {},
       onSubmitTypedIsbn = {},
+      onStartPageChange = {},
       onAddToShelf = {},
       onDismiss = {},
       onRetryLookup = {},

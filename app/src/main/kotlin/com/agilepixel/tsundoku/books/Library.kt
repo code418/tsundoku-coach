@@ -4,6 +4,7 @@ import com.agilepixel.tsundoku.core.book.BookDetails
 import com.agilepixel.tsundoku.core.book.Chapter
 import com.agilepixel.tsundoku.core.book.Isbn
 import com.agilepixel.tsundoku.core.book.SuggestedChapter
+import java.time.LocalDate
 import kotlinx.coroutines.flow.Flow
 
 /** A book on the reader's own shelf. */
@@ -15,6 +16,12 @@ data class ShelfBook(
   val status: Status,
   val pageCount: Int?,
   val hasChapters: Boolean,
+  /** The last page the reader has read; 0 before they start. */
+  val currentPage: Int = 0,
+  val chapters: List<Chapter> = emptyList(),
+  /** When the reader aims to finish, once they have started the book. */
+  val finishBy: LocalDate? = null,
+  val startedOn: LocalDate? = null,
 ) {
   enum class Status {
     UpNext,
@@ -94,9 +101,10 @@ interface LibraryRepository {
    * Puts the book on the reader's "Up next" shelf. If the catalogue does not have this edition
    * yet and the lookup found out what it is, the edition is shared for future readers too.
    *
+   * @param currentPage the page the reader has already reached, for a book they are partway through.
    * @throws LibraryUnavailableException when nothing could be saved.
    */
-  suspend fun addToShelf(uid: String, book: BookDetails, inCatalogue: Boolean)
+  suspend fun addToShelf(uid: String, book: BookDetails, inCatalogue: Boolean, currentPage: Int = 0)
 
   /** One book from the reader's shelf, for editing. Null if it is not there. */
   suspend fun shelfBook(uid: String, bookId: String): ShelfBookDetails?

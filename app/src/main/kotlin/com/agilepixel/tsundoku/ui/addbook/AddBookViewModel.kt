@@ -36,6 +36,8 @@ sealed interface AddBookPhase {
     val saving: Boolean = false,
     /** The last attempt to save did not go through; the reader can try again. */
     val saveFailed: Boolean = false,
+    /** The page typed as "already read up to" is past the end of the book. */
+    val startPageBeyondEnd: Boolean = false,
   ) : AddBookPhase
 
   /** What was typed is not a book's ISBN. */
@@ -47,6 +49,8 @@ sealed interface AddBookPhase {
 
 data class AddBookUiState(
   val typedIsbn: String = "",
+  /** For a book the reader is already partway through: the page they have reached. Empty means page 0. */
+  val startPage: String = "",
   val phase: AddBookPhase = AddBookPhase.Ready,
   /** Titles added during this visit, newest first, so a pile can be scanned with confidence. */
   val added: List<String> = emptyList(),
@@ -78,6 +82,13 @@ constructor(
     }
   }
 
+  fun onStartPageChange(text: String) {
+    _state.update { state ->
+      val phase = (state.phase as? AddBookPhase.Found)?.copy(startPageBeyondEnd = false) ?: state.phase
+      state.copy(startPage = text.filter(Char::isDigit).take(5), phase = phase)
+    }
+  }
+
   fun onTypedIsbnChange(text: String) {
     _state.update { it.copy(typedIsbn = text.take(20), phase = if (it.phase == AddBookPhase.NotAnIsbn) AddBookPhase.Ready else it.phase) }
   }
@@ -106,7 +117,7 @@ constructor(
   }
 
   private fun lookUp(isbn: Isbn) {
-    _state.update { it.copy(phase = AddBookPhase.Looking(isbn)) }
+    _state.update { it.copy(phase = AddBookPhase.Looking(isbn), startPage = "") }
     viewModelScope.launch {
       val phase =
         try {
@@ -121,12 +132,18 @@ constructor(
   fun onAddToShelf() {
     val found = _state.value.phase as? AddBookPhase.Found ?: return
     if (found.saving || found.alreadyOnShelf) return
+    val startPage = _state.value.startPage.toIntOrNull() ?: 0
+    val pageCount = found.book.details.pageCount
+    if (pageCount != null && startPage > pageCount) {
+      _state.update { it.copy(phase = found.copy(startPageBeyondEnd = true)) }
+      return
+    }
     _state.update { it.copy(phase = found.copy(saving = true, saveFailed = false)) }
     viewModelScope.launch {
       val saved =
         try {
           val uid = auth.user.filterNotNull().first().uid
-          library.addToShelf(uid, found.book.details, found.book.inCatalogue)
+          library.addToShelf(uid, found.book.details, found.book.inCatalogue, startPage)
           true
         } catch (e: LibraryUnavailableException) {
           false
@@ -135,7 +152,7 @@ constructor(
         val isbn = found.book.details.isbn
         handled += isbn
         _state.update {
-          it.copy(phase = AddBookPhase.Ready, typedIsbn = "", added = listOf(found.book.details.title ?: isbn.isbn13) + it.added)
+          it.copy(phase = AddBookPhase.Ready, typedIsbn = "", startPage = "", added = listOf(found.book.details.title ?: isbn.isbn13) + it.added)
         }
       } else {
         _state.update { it.copy(phase = found.copy(saving = false, saveFailed = true)) }
@@ -150,6 +167,6 @@ constructor(
       is AddBookPhase.Offline -> handled += phase.isbn
       else -> Unit
     }
-    _state.update { it.copy(phase = AddBookPhase.Ready) }
+    _state.update { it.copy(phase = AddBookPhase.Ready, startPage = "") }
   }
 }

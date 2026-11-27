@@ -126,6 +126,7 @@ class ScreenshotsTest {
       onBack = {},
       onTypedIsbnChange = {},
       onSubmitTypedIsbn = {},
+      onStartPageChange = {},
       onAddToShelf = {},
       onDismiss = {},
       onRetryLookup = {},

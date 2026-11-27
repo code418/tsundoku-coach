@@ -10,16 +10,20 @@ import com.agilepixel.tsundoku.books.GoogleBooksSource
 import com.agilepixel.tsundoku.books.LibraryRepository
 import com.agilepixel.tsundoku.books.OpenLibraryChapterNames
 import com.agilepixel.tsundoku.books.OpenLibrarySource
+import com.agilepixel.tsundoku.reading.FirestoreReadingRepository
+import com.agilepixel.tsundoku.reading.ReadingRepository
 import com.google.firebase.Firebase
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.auth
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.firestore
+import com.agilepixel.tsundoku.reading.Today
 import dagger.Binds
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
+import java.time.LocalDate
 import javax.inject.Named
 import javax.inject.Singleton
 
@@ -30,6 +34,8 @@ abstract class DataModule {
   @Binds @Singleton abstract fun bindAuthRepository(impl: FirebaseAuthRepository): AuthRepository
 
   @Binds @Singleton abstract fun bindLibraryRepository(impl: FirestoreLibraryRepository): LibraryRepository
+
+  @Binds @Singleton abstract fun bindReadingRepository(impl: FirestoreReadingRepository): ReadingRepository
 }
 
 /** Hands out the Firebase services the repositories are built on. */
@@ -44,6 +50,9 @@ object FirebaseModule {
 @Module
 @InstallIn(SingletonComponent::class)
 object BookSourcesModule {
+  /** Today's date for the reader, read fresh each time so the app is right after midnight. */
+  @Provides fun provideToday(): Today = Today { LocalDate.now() }
+
   @Provides @Singleton fun provideChapterNameSource(): ChapterNameSource = OpenLibraryChapterNames()
 
   /** The outside book databases, in the order they are asked. */
