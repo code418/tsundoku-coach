@@ -1,11 +1,14 @@
 package com.agilepixel.tsundoku.ui.editbook
 
+import com.agilepixel.tsundoku.books.ChapterNameSource
 import com.agilepixel.tsundoku.books.FakeAuth
 import com.agilepixel.tsundoku.books.FakeLibrary
 import com.agilepixel.tsundoku.books.JANE_EYRE
 import com.agilepixel.tsundoku.books.SaveOutcome
 import com.agilepixel.tsundoku.books.ShelfBookDetails
 import com.agilepixel.tsundoku.core.book.Chapter
+import com.agilepixel.tsundoku.core.book.SuggestedChapter
+import java.io.IOException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -28,7 +31,17 @@ class EditBookViewModelTest {
       details[id] = ShelfBookDetails(id, JANE_EYRE, "JANE EYRE; ED.", "Charlotte Brontë", 271, listOf(Chapter("One", 1), Chapter("Two", 15)))
     }
 
-  private fun loaded() = EditBookViewModel(FakeAuth(), library).apply { load(id) }
+  private var suggestions: List<SuggestedChapter> = emptyList()
+  private var namesUnreachable = false
+  private val names = ChapterNameSource { if (namesUnreachable) throw IOException("unreachable") else suggestions }
+
+  private fun loaded() = EditBookViewModel(FakeAuth(), library, names).apply { load(id) }
+
+  /** The same book with no chapters yet, which is when names can be suggested. */
+  private fun loadedWithoutChapters(): EditBookViewModel {
+    library.details[id] = library.details.getValue(id).copy(chapters = emptyList())
+    return loaded()
+  }
 
   private val EditBookViewModel.s
     get() = state.value
@@ -183,5 +196,85 @@ class EditBookViewModelTest {
     library.refuseSaves = false
     vm.onSave()
     assertEquals(SaveOutcome.Shared, vm.s.outcome)
+  }
+
+  @Test
+  fun `suggested names are filled in with the pages left for the reader`() = runTest {
+    suggestions = listOf(SuggestedChapter("An Unexpected Party"), SuggestedChapter("Roast Mutton"), SuggestedChapter("A Short Rest"))
+    val vm = loadedWithoutChapters()
+    assertTrue(vm.s.canSuggestChapters)
+
+    vm.onSuggestChapters()
+
+    assertEquals(listOf("" to "An Unexpected Party", "" to "Roast Mutton", "" to "A Short Rest"), vm.s.chapters.map { it.startPage to it.title })
+    assertEquals(SuggestionState.Filled(3, withPages = false), vm.s.suggestion)
+    assertTrue("nothing is saved until the reader saves", library.edits.isEmpty())
+  }
+
+  @Test
+  fun `pages come too when they are for the reader's own edition`() = runTest {
+    suggestions = listOf(SuggestedChapter("One", 3), SuggestedChapter("Two", 28), SuggestedChapter("Three", 44))
+    val vm = loadedWithoutChapters()
+
+    vm.onSuggestChapters()
+
+    assertEquals(listOf("3", "28", "44"), vm.s.chapters.map { it.startPage })
+    assertEquals(SuggestionState.Filled(3, withPages = true), vm.s.suggestion)
+  }
+
+  @Test
+  fun `suggested names cannot be saved until each has its page`() = runTest {
+    suggestions = listOf(SuggestedChapter("One"), SuggestedChapter("Two"), SuggestedChapter("Three"))
+    val vm = loadedWithoutChapters()
+    vm.onSuggestChapters()
+
+    vm.onSave()
+
+    assertEquals(EditProblem.ChapterPageNotANumber, vm.s.problem)
+    assertTrue(library.edits.isEmpty())
+  }
+
+  @Test
+  fun `suggestions are not offered once the reader has chapters`() = runTest {
+    suggestions = listOf(SuggestedChapter("One"), SuggestedChapter("Two"), SuggestedChapter("Three"))
+    val vm = loaded()
+    assertFalse(vm.s.canSuggestChapters)
+
+    vm.onSuggestChapters()
+
+    assertEquals("the reader's own chapters are untouched", listOf("One", "Two"), vm.s.chapters.map { it.title })
+  }
+
+  @Test
+  fun `finding nothing says so and leaves the list empty`() = runTest {
+    val vm = loadedWithoutChapters()
+
+    vm.onSuggestChapters()
+
+    assertEquals(SuggestionState.NothingFound, vm.s.suggestion)
+    assertTrue(vm.s.chapters.isEmpty())
+  }
+
+  @Test
+  fun `an unreachable source can be tried again`() = runTest {
+    namesUnreachable = true
+    suggestions = listOf(SuggestedChapter("One"), SuggestedChapter("Two"), SuggestedChapter("Three"))
+    val vm = loadedWithoutChapters()
+
+    vm.onSuggestChapters()
+    assertEquals(SuggestionState.CouldNotReach, vm.s.suggestion)
+    assertTrue(vm.s.canSuggestChapters)
+
+    namesUnreachable = false
+    vm.onSuggestChapters()
+    assertEquals(3, vm.s.chapters.size)
+  }
+
+  @Test
+  fun `a book with no ISBN has nothing to look up`() = runTest {
+    library.details["my-notebook"] = ShelfBookDetails("my-notebook", null, "My Notebook", "", null, emptyList())
+    val vm = EditBookViewModel(FakeAuth(), library, names).apply { load("my-notebook") }
+
+    assertFalse(vm.s.canSuggestChapters)
   }
 }

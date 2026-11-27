@@ -169,6 +169,7 @@ Known limits, to revisit before a wide release:
 - **Chapters are compared by start page.** Different chapter names alone are not a correction. Names can be added to shared chapters that have none; existing names are not replaced unless the start pages change.
 - **Naming a book nobody recognised** shares it with the catalogue at that point.
 - **Clearing a value** only clears the reader's own copy; nothing is ever removed from the shared record.
+- **Suggest chapter names.** When a book has no chapters yet, a button looks them up on Open Library: from the reader's own edition (with pages) if it lists them, otherwise names only from another edition of the same work. Forewords, part headings and back matter are dropped automatically (Richard's decision on forewords); the reader checks the list, removes what is not in their copy and adds pages. Nothing is shared until they save. Details in `docs/research/2026-11-27-chapter-title-sources.md`.
 - **Not built:** the reader cannot yet see what the shared record currently says next to their own version, and there is no notice when their proposal is later accepted.
 
 ### Pacing: "this session, read up to page X"

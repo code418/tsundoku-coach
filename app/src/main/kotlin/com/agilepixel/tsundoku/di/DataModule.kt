@@ -5,9 +5,11 @@ import com.agilepixel.tsundoku.R
 import com.agilepixel.tsundoku.auth.AuthRepository
 import com.agilepixel.tsundoku.auth.FirebaseAuthRepository
 import com.agilepixel.tsundoku.books.BookSource
+import com.agilepixel.tsundoku.books.ChapterNameSource
 import com.agilepixel.tsundoku.books.FirestoreLibraryRepository
 import com.agilepixel.tsundoku.books.GoogleBooksSource
 import com.agilepixel.tsundoku.books.LibraryRepository
+import com.agilepixel.tsundoku.books.OpenLibraryChapterNames
 import com.agilepixel.tsundoku.books.OpenLibrarySource
 import com.google.firebase.Firebase
 import com.google.firebase.auth.FirebaseAuth
@@ -44,6 +46,8 @@ object FirebaseModule {
 @Module
 @InstallIn(SingletonComponent::class)
 object BookSourcesModule {
+  @Provides @Singleton fun provideChapterNameSource(): ChapterNameSource = OpenLibraryChapterNames()
+
   /** The outside book databases, in the order they are asked. */
   @Provides
   @Singleton

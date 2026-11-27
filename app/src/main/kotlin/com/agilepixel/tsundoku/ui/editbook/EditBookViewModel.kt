@@ -4,14 +4,17 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.agilepixel.tsundoku.auth.AuthRepository
 import com.agilepixel.tsundoku.books.BookEdit
+import com.agilepixel.tsundoku.books.ChapterNameSource
 import com.agilepixel.tsundoku.books.LibraryRepository
 import com.agilepixel.tsundoku.books.LibraryUnavailableException
 import com.agilepixel.tsundoku.books.SaveOutcome
 import com.agilepixel.tsundoku.core.book.Chapter
 import com.agilepixel.tsundoku.core.book.ChapterProblem
 import com.agilepixel.tsundoku.core.book.Chapters
+import com.agilepixel.tsundoku.core.book.Isbn
 import com.agilepixel.tsundoku.core.book.PAGE_COUNT_RANGE
 import dagger.hilt.android.lifecycle.HiltViewModel
+import java.io.IOException
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -47,11 +50,37 @@ data class EditBookUiState(
   val saving: Boolean = false,
   /** Set once saved; the screen then says what happened and offers to go back. */
   val outcome: SaveOutcome? = null,
-)
+  val suggestion: SuggestionState = SuggestionState.NotAsked,
+) {
+  /** Chapter names can be suggested for a book with an ISBN whose chapter list is still empty. */
+  val canSuggestChapters: Boolean
+    get() = isbn != null && chapters.none { it.startPage.isNotBlank() || it.title.isNotBlank() } && suggestion != SuggestionState.Looking
+}
+
+/** Where the reader is with asking for chapter names. */
+sealed interface SuggestionState {
+  data object NotAsked : SuggestionState
+
+  data object Looking : SuggestionState
+
+  /** Names were filled in. [withPages] is true when the start pages came too (the reader's own edition). */
+  data class Filled(val count: Int, val withPages: Boolean) : SuggestionState
+
+  /** No names are known for this book. */
+  data object NothingFound : SuggestionState
+
+  data object CouldNotReach : SuggestionState
+}
 
 /** Lets the reader fill in or correct a book's title, author, page count and chapter start pages. */
 @HiltViewModel
-class EditBookViewModel @Inject constructor(private val auth: AuthRepository, private val library: LibraryRepository) : ViewModel() {
+class EditBookViewModel
+@Inject
+constructor(
+  private val auth: AuthRepository,
+  private val library: LibraryRepository,
+  private val chapterNames: ChapterNameSource,
+) : ViewModel() {
 
   private val _state = MutableStateFlow(EditBookUiState())
   val state: StateFlow<EditBookUiState> = _state.asStateFlow()
@@ -99,7 +128,39 @@ class EditBookViewModel @Inject constructor(private val auth: AuthRepository, pr
     edit { copy(chapters = chapters.map { if (it.key == key) it.copy(startPage = text.filter(Char::isDigit).take(5)) else it }) }
 
   fun onChapterTitleChange(key: Long, text: String) =
-    edit { copy(chapters = chapters.map { if (it.key == key) it.copy(title = text.take(45)) else it }) }
+    edit { copy(chapters = chapters.map { if (it.key == key) it.copy(title = text.take(Chapters.MAX_TITLE_LENGTH)) else it }) }
+
+  /**
+   * Looks for this book's chapter names and fills them in for the reader to check. Start pages are
+   * left empty unless they are known for this exact edition. Nothing is saved until the reader saves.
+   */
+  fun onSuggestChapters() {
+    val current = _state.value
+    val isbn = current.isbn?.let(Isbn::parse) ?: return
+    if (!current.canSuggestChapters) return
+    _state.update { it.copy(suggestion = SuggestionState.Looking, problem = null) }
+    viewModelScope.launch {
+      val suggested =
+        try {
+          chapterNames.suggest(isbn)
+        } catch (e: IOException) {
+          _state.update { it.copy(suggestion = SuggestionState.CouldNotReach) }
+          return@launch
+        }
+      _state.update { state ->
+        when {
+          suggested.isEmpty() -> state.copy(suggestion = SuggestionState.NothingFound)
+          // The reader started typing while we were looking. Their work wins.
+          state.chapters.any { it.startPage.isNotBlank() || it.title.isNotBlank() } -> state.copy(suggestion = SuggestionState.NotAsked)
+          else ->
+            state.copy(
+              chapters = suggested.take(Chapters.MAX_CHAPTERS).map { ChapterRow(nextKey++, it.startPage?.toString().orEmpty(), it.title) },
+              suggestion = SuggestionState.Filled(suggested.size.coerceAtMost(Chapters.MAX_CHAPTERS), withPages = suggested.all { it.startPage != null }),
+            )
+        }
+      }
+    }
+  }
 
   /** Any edit clears the last message, since it may no longer apply. */
   private fun edit(change: EditBookUiState.() -> EditBookUiState) = _state.update { it.change().copy(problem = null) }

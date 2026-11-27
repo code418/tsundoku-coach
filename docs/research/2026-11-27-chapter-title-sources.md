@@ -87,7 +87,24 @@ Add a "Suggest chapter names" step to the book details screen, using Open Librar
 
 Cost: free, one or two extra requests per book, made only when the reader asks.
 
-Open questions before building:
+## Built (27 November 2026)
 
-- Whether to drop non-chapter entries (forewords, part headings) automatically or leave them for the reader to remove.
-- How to learn the language of the reader's copy when Open Library does not record it for the scanned edition.
+The recommendation above is implemented as a "Suggest chapter names" button on the book details screen. Decisions and findings from building it:
+
+- **Forewords are dropped automatically** (Richard's decision); the reader can add anything back by hand. The same goes for prefaces, acknowledgements, lists of illustrations, maps, notes, indexes, bibliographies, appendices, credits and "about the author". Introductions, prologues, epilogues and afterwords are kept, since they are read.
+- **Part headings are dropped too** ("Part One", "Book II: ..."). An unmarked heading such as "Part One The Cognitive Revolution" is dropped only when it is the one line without a page number in a list that otherwise has them. Section headings with no such wording (Atomic Habits' "The 1st Law: Make It Obvious") cannot be told apart from chapters and are left for the reader to remove.
+- **Language:** the language Open Library records for the scanned edition is used; when it records none, English is assumed.
+- **Chapter numbers are removed from names** ("1 An Animal of No Significance" becomes "An Animal of No Significance"), since the app numbers chapters itself.
+- **Open Library's records are inconsistent.** One real record (Thinking, Fast and Slow) held chapter names in the label field and page numbers in the title field. The code handles that shape; others may turn up.
+- **Chapter names can now be up to 80 characters** (was 45), after a real Harry Potter chapter name was cut short. Books with more than about 240 chapters get shorter names so the total still fits the stored limit.
+
+Live results from the finished code:
+
+| Book | Result |
+|---|---|
+| The Hobbit | 28 names from another edition, no pages |
+| Harry Potter 1 | 17 names, no pages |
+| Sapiens | 21 names with pages (own edition) |
+| Thinking, Fast and Slow | 40 names with pages (own edition) |
+| Atomic Habits | 32 names from another edition, including some section headings |
+| Jane Eyre, The Catcher in the Rye, an unknown ISBN | nothing found |

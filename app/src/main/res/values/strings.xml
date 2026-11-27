@@ -79,6 +79,18 @@
     <string name="edit_chapter_name">Chapter %1$d name</string>
     <string name="edit_chapter_remove">Remove chapter %1$d</string>
     <string name="edit_chapter_add">Add a chapter</string>
+    <string name="edit_suggest">Suggest chapter names</string>
+    <string name="edit_suggest_looking">Looking for chapter names…</string>
+    <plurals name="edit_suggest_filled">
+        <item quantity="one">%1$d chapter name filled in from another edition of this book. Check it against your contents page, remove anything that isn\'t in your copy, then add the page it starts on.</item>
+        <item quantity="other">%1$d chapter names filled in from another edition of this book. Check them against your contents page, remove any that aren\'t in your copy, then add the page each one starts on.</item>
+    </plurals>
+    <plurals name="edit_suggest_filled_with_pages">
+        <item quantity="one">%1$d chapter filled in, with its page. Check it against your contents page.</item>
+        <item quantity="other">%1$d chapters filled in, with their pages. Check them against your contents page.</item>
+    </plurals>
+    <string name="edit_suggest_nothing">No chapter names were found for this book. You can add them yourself below.</string>
+    <string name="edit_suggest_unreachable">Chapter names couldn\'t be looked up just now. You can try again, or add them yourself.</string>
     <string name="edit_save">Save</string>
     <string name="edit_saving">Saving…</string>
     <string name="edit_shared_note">What you enter also helps other readers with this edition (ISBN %1$s).</string>

@@ -112,6 +112,7 @@ private fun MainNavigation(
             onRemoveChapter = viewModel::onRemoveChapter,
             onChapterPageChange = viewModel::onChapterPageChange,
             onChapterTitleChange = viewModel::onChapterTitleChange,
+            onSuggestChapters = viewModel::onSuggestChapters,
             onSave = viewModel::onSave,
           )
         }

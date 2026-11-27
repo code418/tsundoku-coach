@@ -1,9 +1,12 @@
 package com.agilepixel.tsundoku.books
 
 import com.agilepixel.tsundoku.core.book.BookDetails
+import com.agilepixel.tsundoku.core.book.ChapterSuggestions
 import com.agilepixel.tsundoku.core.book.GoogleBooksParser
 import com.agilepixel.tsundoku.core.book.Isbn
+import com.agilepixel.tsundoku.core.book.OpenLibraryContentsParser
 import com.agilepixel.tsundoku.core.book.OpenLibraryParser
+import com.agilepixel.tsundoku.core.book.SuggestedChapter
 import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URL
@@ -46,5 +49,36 @@ class GoogleBooksSource(private val apiKey: String) : BookSource {
   override suspend fun find(isbn: Isbn): BookDetails? {
     if (apiKey.isBlank()) return null
     return GoogleBooksParser.parse(isbn, fetch("https://www.googleapis.com/books/v1/volumes?q=isbn:${isbn.isbn13}&key=$apiKey"))
+  }
+}
+
+/**
+ * Chapter names from Open Library. The reader's own edition is used when it lists its contents;
+ * otherwise names are borrowed from another edition of the same work, since names are the same
+ * across editions even though page numbers are not. Two requests at most, made only on request.
+ */
+class OpenLibraryChapterNames : ChapterNameSource {
+  override suspend fun suggest(isbn: Isbn): List<SuggestedChapter> {
+    val edition = OpenLibraryContentsParser.parseEdition(fetchOrNullIfMissing("https://openlibrary.org/isbn/${isbn.isbn13}.json") ?: return emptyList()) ?: return emptyList()
+    ChapterSuggestions.fromOwnEdition(edition.contents).takeIf { it.isNotEmpty() }?.let { return it }
+
+    val workKey = edition.workKey ?: return emptyList()
+    val editions = OpenLibraryContentsParser.parseEditions(fetch("https://openlibrary.org$workKey/editions.json?limit=$MAX_EDITIONS"))
+    // The language of the reader's copy, when Open Library records it; otherwise English.
+    val language = edition.contents.languages.firstOrNull() ?: "eng"
+    return ChapterSuggestions.fromOtherEditions(editions, language)
+  }
+
+  /** Open Library answers 404 for an ISBN it does not have, which is "nothing known", not a failure. */
+  private suspend fun fetchOrNullIfMissing(url: String): String? =
+    try {
+      fetch(url)
+    } catch (e: IOException) {
+      if (e.message?.startsWith("HTTP 404") == true) null else throw e
+    }
+
+  private companion object {
+    /** Enough to cover almost every work without downloading thousands of records for the most reprinted. */
+    const val MAX_EDITIONS = 300
   }
 }

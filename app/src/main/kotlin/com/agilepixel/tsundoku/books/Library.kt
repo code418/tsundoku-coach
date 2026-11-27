@@ -3,6 +3,7 @@ package com.agilepixel.tsundoku.books
 import com.agilepixel.tsundoku.core.book.BookDetails
 import com.agilepixel.tsundoku.core.book.Chapter
 import com.agilepixel.tsundoku.core.book.Isbn
+import com.agilepixel.tsundoku.core.book.SuggestedChapter
 import kotlinx.coroutines.flow.Flow
 
 /** A book on the reader's own shelf. */
@@ -68,6 +69,16 @@ class LibraryUnavailableException(cause: Throwable? = null) : Exception(cause)
 fun interface BookSource {
   /** @throws java.io.IOException when the source cannot be reached. */
   suspend fun find(isbn: Isbn): BookDetails?
+}
+
+/** Somewhere chapter names for a book can be found, to save the reader typing them. */
+fun interface ChapterNameSource {
+  /**
+   * @return chapter names, with start pages only when they are for this exact edition. Empty when
+   *   nothing useful is known.
+   * @throws java.io.IOException when the source cannot be reached.
+   */
+  suspend fun suggest(isbn: Isbn): List<SuggestedChapter>
 }
 
 /** The shared catalogue and the reader's shelf, both kept in Firestore. */

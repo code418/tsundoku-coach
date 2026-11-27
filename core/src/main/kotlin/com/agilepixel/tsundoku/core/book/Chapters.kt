@@ -24,7 +24,11 @@ enum class ChapterProblem {
 object Chapters {
   /** Matches the limit in the Firestore security rules. */
   const val MAX_CHAPTERS = 400
-  private const val MAX_TITLE_LENGTH = 45
+  /** The longest chapter name kept. Long enough for real names; see [encodeTitles] for very long lists. */
+  const val MAX_TITLE_LENGTH = 80
+
+  /** The most text the security rules accept for all of a book's chapter names together. */
+  private const val MAX_TITLES_TOTAL = 20000
 
   /** Checks start pages are usable. Returns null when they are. [pageCount] may be unknown. */
   fun problemWith(chapters: List<Chapter>, pageCount: Int?): ChapterProblem? {
@@ -50,7 +54,14 @@ object Chapters {
 
   fun encodeStarts(chapters: List<Chapter>): String = chapters.joinToString(",") { it.startPage.toString() }
 
-  fun encodeTitles(chapters: List<Chapter>): String = chapters.joinToString("\n") { it.title.asStoredTitle() }
+  /**
+   * Names one per line. Each is cut to [MAX_TITLE_LENGTH], or shorter for a book with so many
+   * chapters that full-length names would not fit the stored limit.
+   */
+  fun encodeTitles(chapters: List<Chapter>): String {
+    val perTitle = if (chapters.isEmpty()) MAX_TITLE_LENGTH else minOf(MAX_TITLE_LENGTH, (MAX_TITLES_TOTAL - chapters.size) / chapters.size)
+    return chapters.joinToString("\n") { it.title.asStoredTitle(perTitle) }
+  }
 
   /** Rebuilds chapters from the stored strings. Returns an empty list if [starts] is malformed. */
   fun decode(starts: String?, titles: String?): List<Chapter> {
@@ -60,6 +71,6 @@ object Chapters {
     return pages.mapIndexed { index, page -> Chapter(names.getOrNull(index).orEmpty(), page) }
   }
 
-  /** One line, trimmed, and short enough that 400 of them fit the stored limit. */
-  private fun String.asStoredTitle(): String = replace(Regex("\\s+"), " ").trim().take(MAX_TITLE_LENGTH)
+  /** One line, trimmed and cut to [max] characters. */
+  private fun String.asStoredTitle(max: Int): String = replace(Regex("\\s+"), " ").trim().take(max).trim()
 }

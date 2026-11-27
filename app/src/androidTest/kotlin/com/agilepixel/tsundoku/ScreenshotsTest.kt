@@ -22,6 +22,7 @@ import com.agilepixel.tsundoku.ui.editbook.ChapterRow
 import com.agilepixel.tsundoku.ui.editbook.EditBookScreen
 import com.agilepixel.tsundoku.ui.editbook.EditBookUiState
 import com.agilepixel.tsundoku.ui.editbook.EditProblem
+import com.agilepixel.tsundoku.ui.editbook.SuggestionState
 import com.agilepixel.tsundoku.ui.shelf.ShelfScreen
 import com.agilepixel.tsundoku.ui.theme.TsundokuTheme
 import java.io.File
@@ -77,13 +78,29 @@ class ScreenshotsTest {
 
   @Test fun editBook() = capture("edit") { EditBook(editing) }
 
+  @Test fun editBookNoChapters() = capture("edit_no_chapters") { EditBook(editing.copy(chapters = emptyList())) }
+
+  @Test
+  fun editBookSuggested() =
+    capture("edit_suggested") {
+      EditBook(
+        editing.copy(
+          title = "The Hobbit",
+          authors = "J. R. R. Tolkien",
+          pageCount = "310",
+          chapters = listOf(ChapterRow(0, "", "An Unexpected Party"), ChapterRow(1, "", "Roast Mutton"), ChapterRow(2, "", "A Short Rest")),
+          suggestion = SuggestionState.Filled(3, withPages = false),
+        )
+      )
+    }
+
   @Test fun editBookProblem() = capture("edit_problem") { EditBook(editing.copy(problem = EditProblem.ChaptersOutOfOrder)) }
 
   @Test fun editBookSavedWaiting() = capture("edit_saved_waiting") { EditBook(editing.copy(outcome = SaveOutcome.AwaitingAgreement)) }
 
   @Composable
   private fun EditBook(state: EditBookUiState) {
-    EditBookScreen(state, {}, {}, {}, {}, {}, {}, { _, _ -> }, { _, _ -> }, {})
+    EditBookScreen(state, {}, {}, {}, {}, {}, {}, { _, _ -> }, { _, _ -> }, {}, {})
   }
 
   @Composable

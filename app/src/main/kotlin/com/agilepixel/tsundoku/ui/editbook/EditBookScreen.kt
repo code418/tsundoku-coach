@@ -5,6 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -36,6 +37,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
@@ -62,6 +64,7 @@ fun EditBookScreen(
   onRemoveChapter: (Long) -> Unit,
   onChapterPageChange: (Long, String) -> Unit,
   onChapterTitleChange: (Long, String) -> Unit,
+  onSuggestChapters: () -> Unit,
   onSave: () -> Unit,
   modifier: Modifier = Modifier,
 ) {
@@ -98,6 +101,7 @@ fun EditBookScreen(
           onRemoveChapter,
           onChapterPageChange,
           onChapterTitleChange,
+          onSuggestChapters,
           onSave,
           Modifier.padding(padding),
         )
@@ -115,6 +119,7 @@ private fun Form(
   onRemoveChapter: (Long) -> Unit,
   onChapterPageChange: (Long, String) -> Unit,
   onChapterTitleChange: (Long, String) -> Unit,
+  onSuggestChapters: () -> Unit,
   onSave: () -> Unit,
   modifier: Modifier = Modifier,
 ) {
@@ -160,6 +165,21 @@ private fun Form(
       )
     }
 
+    when (val suggestion = state.suggestion) {
+      SuggestionState.NotAsked -> Unit
+      SuggestionState.Looking -> Note(stringResource(R.string.edit_suggest_looking))
+      is SuggestionState.Filled ->
+        Note(
+          pluralStringResource(
+            if (suggestion.withPages) R.plurals.edit_suggest_filled_with_pages else R.plurals.edit_suggest_filled,
+            suggestion.count,
+            suggestion.count,
+          )
+        )
+      SuggestionState.NothingFound -> Note(stringResource(R.string.edit_suggest_nothing))
+      SuggestionState.CouldNotReach -> Note(stringResource(R.string.edit_suggest_unreachable))
+    }
+
     state.chapters.forEachIndexed { index, row ->
       key(row.key) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -186,9 +206,16 @@ private fun Form(
       }
     }
 
-    OutlinedButton(onClick = onAddChapter, shape = RoundedCornerShape(12.dp), modifier = Modifier.heightIn(min = 48.dp)) {
-      Icon(Icons.Filled.Add, contentDescription = null)
-      Text(stringResource(R.string.edit_chapter_add), style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(start = 8.dp))
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+      OutlinedButton(onClick = onAddChapter, shape = RoundedCornerShape(12.dp), modifier = Modifier.heightIn(min = 48.dp)) {
+        Icon(Icons.Filled.Add, contentDescription = null)
+        Text(stringResource(R.string.edit_chapter_add), style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(start = 8.dp))
+      }
+      if (state.canSuggestChapters && state.suggestion != SuggestionState.NothingFound) {
+        OutlinedButton(onClick = onSuggestChapters, shape = RoundedCornerShape(12.dp), modifier = Modifier.heightIn(min = 48.dp)) {
+          Text(stringResource(R.string.edit_suggest), style = MaterialTheme.typography.labelLarge)
+        }
+      }
     }
 
     state.problem?.let { problem ->
@@ -217,6 +244,17 @@ private fun Form(
       )
     }
   }
+}
+
+/** A quiet line of information about the chapter list. */
+@Composable
+private fun Note(text: String) {
+  Text(
+    text,
+    style = MaterialTheme.typography.bodyMedium,
+    color = MaterialTheme.colorScheme.onPrimaryContainer,
+    modifier = Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.primaryContainer, RoundedCornerShape(12.dp)).padding(16.dp),
+  )
 }
 
 @Composable
@@ -252,7 +290,7 @@ private fun EditProblem.textRes(): Int =
 
 @Composable
 private fun PreviewScreen(state: EditBookUiState) {
-  TsundokuTheme { EditBookScreen(state, {}, {}, {}, {}, {}, {}, { _, _ -> }, { _, _ -> }, {}) }
+  TsundokuTheme { EditBookScreen(state, {}, {}, {}, {}, {}, {}, { _, _ -> }, { _, _ -> }, {}, {}) }
 }
 
 private val previewState =

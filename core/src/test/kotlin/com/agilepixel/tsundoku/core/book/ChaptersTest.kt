@@ -74,7 +74,7 @@ class ChaptersTest {
 
     assertEquals(2, lines.size)
     assertEquals("The Long Way Home", lines[0])
-    assertEquals(45, lines[1].length)
+    assertEquals(80, lines[1].length)
   }
 
   @Test
@@ -82,6 +82,15 @@ class ChaptersTest {
     val worst = (1..400).map { Chapter("x".repeat(500), it) }
     assertTrue(Chapters.encodeTitles(worst).length <= 20000)
     assertTrue(Chapters.encodeStarts((1..400).map { Chapter("", 19000 + it) }).length <= 2400)
+  }
+
+  @Test
+  fun `a book with very many chapters has its names cut shorter so they still fit`() {
+    val many = (1..400).map { Chapter("x".repeat(500), it) }
+    val lines = Chapters.encodeTitles(many).split("\n")
+
+    assertEquals(400, lines.size)
+    assertEquals(49, lines.first().length)
   }
 
   @Test
