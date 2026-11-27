@@ -1,0 +1,414 @@
+rules_version = '2';
+
+// ===============================================================
+// Assumed Data Model
+// ===============================================================
+//
+// Everything requires a signed-in reader. Nothing is public.
+//
+// Lists cannot be checked item by item in security rules, so values that are
+// naturally lists are stored as single strings the rules can fully validate:
+// chapter start pages as "1,15,32", chapter titles one per line, authors as
+// one display string.
+//
+// Collection: editions            (the shared catalogue; one document per edition)
+// Document ID: ISBN-13, digits only, starting 978 or 979
+// Fields:
+//   - title: string (required, 1-300) - immutable after creation
+//   - authors: string (required, 0-300) - display string; may be filled in once if empty
+//   - publisher: string (optional, 0-200) - may be added once
+//   - coverUrl: string (optional, https on an expected cover host, <=500) - may be added once
+//   - pageCount: int (optional, 1-20000) - a shared fact, see below
+//   - pageCountAgreedBy: string (optional, uid) - the second reader who agreed a correction
+//   - chapterStarts: string (optional, "1,15,32", <=2400) - a shared fact, see below
+//   - chapterTitles: string (optional, <=20000, one title per line) - only with chapterStarts
+//   - chaptersAgreedBy: string (optional, uid) - the second reader who agreed a correction
+//   - createdAt: timestamp (required, server time) - immutable
+//   - updatedAt: timestamp (required, server time on every write)
+//
+//   Shared facts (pageCount, chapterStarts). A reader may write one only when the
+//   value matches their own proposal, and either
+//     (a) the fact is currently empty, or
+//     (b) a different reader's existing proposal holds the same value, named in
+//         the matching ...AgreedBy field.
+//   A fact, once set, can be corrected but never removed.
+//
+// Collection: editions/{isbn}/proposals   (what each reader says the facts are)
+// Document ID: the reader's uid
+// Fields:
+//   - pageCount: int (optional, 1-20000)
+//   - chapterStarts: string (optional, as above)
+//   - chapterTitles: string (optional, <=20000) - only with chapterStarts
+//   - updatedAt: timestamp (required, server time)
+//
+// Collection: users               (private to each reader)
+// Document ID: the reader's uid
+// Fields:
+//   - goalDaysPerBook: int (optional; 7, 14 or 30) - the aspirational goal
+//   - readingDays: string (optional, e.g. "0,2,4,6"; 0 = Monday)
+//   - createdAt: timestamp (required, server time) - immutable
+//   - updatedAt: timestamp (required, server time)
+//
+// Collection: users/{uid}/books   (the reader's shelf)
+// Document ID: the ISBN-13, or any id up to 40 characters for a book with no ISBN
+// Fields:
+//   - title: string (required, 1-300)
+//   - authors: string (required, 0-300)
+//   - status: string (required; 'upNext', 'reading' or 'finished')
+//   - currentPage: int (required, 0-20000)
+//   - isbn: string (optional, ISBN-13)
+//   - coverUrl: string (optional, https, <=500)
+//   - pageCount, chapterStarts, chapterTitles: (optional) the reader's own values,
+//     which override the shared edition for them
+//   - finishBy, startedAt, finishedAt: timestamp (optional)
+//   - rating: int (optional, 1-5); note: string (optional, <=2000)
+//   - addedAt: timestamp (required, server time) - immutable
+//   - updatedAt: timestamp (required, server time)
+//
+// Collection: users/{uid}/sessions   (reading sessions; written once, never edited)
+// Document ID: auto
+// Fields:
+//   - bookId: string (required, 1-40)
+//   - startPage: int (required, 0-20000); endPage: int (required, startPage-20000)
+//   - day: string (required, the reader's local date, YYYY-MM-DD)
+//   - minutes: int (optional, 0-1440); targetPage: int (optional, 0-20000)
+//   - loggedAt: timestamp (required, server time)
+//
+// Collection: flags               (a reader marks AI-provided text as inaccurate)
+// Document ID: "{uid}_{isbn}_{itemId}", so one flag per reader per item
+// Fields:
+//   - uid: string (required, the flagging reader) - immutable
+//   - isbn: string (required, ISBN-13) - immutable
+//   - itemId: string (required, 1-64, letters, digits, '-') - immutable
+//   - shownText: string (required, 1-1000) - the text as it was shown - immutable
+//   - reason: string (optional, <=500) - immutable
+//   - createdAt: timestamp (required, server time) - immutable
+//   - status: string (required; 'open' on creation, 'resolved' by an admin)
+//   - resolvedBy: string (uid), resolvedAt: timestamp - set by an admin on resolving
+//
+// Collection: admins              (who may review flags and correct editions)
+// Document ID: the admin's uid
+// Managed only from the Firebase console by the project owner. No client can
+// write here, so no reader can make themselves an admin.
+//
+// ===============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    // Admins are listed in a collection no client can write to.
+    function isAdmin() {
+      return isAuthenticated() &&
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    function isValidIsbn(value) {
+      return value is string && value.matches('^97[89][0-9]{10}$');
+    }
+
+    function isValidPageNumber(value) {
+      return value is int && value >= 0 && value <= 20000;
+    }
+
+    function isValidPageCount(value) {
+      return value is int && value >= 1 && value <= 20000;
+    }
+
+    // "1,15,32": up to 400 page numbers of up to 5 digits each.
+    function isValidChapterStarts(value) {
+      return value is string && value.size() <= 2400 &&
+        value.matches('^[0-9]{1,5}(,[0-9]{1,5})*$');
+    }
+
+    function isValidChapterTitles(value) {
+      return value is string && value.size() <= 20000;
+    }
+
+    function isValidHttpsUrl(value) {
+      return value is string && value.size() <= 500 && value.matches('^https://.+');
+    }
+
+    // Shared cover images may only point at the book databases the app uses.
+    function isValidCoverUrl(value) {
+      return value is string && value.size() <= 500 &&
+        (value.matches('^https://covers\\.openlibrary\\.org/.+') ||
+         value.matches('^https://books\\.google\\.com/.+'));
+    }
+
+    function isOptionalString(data, field, maxLen) {
+      return !(field in data) || (data[field] is string && data[field].size() <= maxLen);
+    }
+
+    function isOptionalTimestamp(data, field) {
+      return !(field in data) || data[field] is timestamp;
+    }
+
+    // The three "fact" fields, which appear on editions, proposals and shelf books.
+    function hasValidFacts(data) {
+      return (!('pageCount' in data) || isValidPageCount(data.pageCount)) &&
+             (!('chapterStarts' in data) || isValidChapterStarts(data.chapterStarts)) &&
+             (!('chapterTitles' in data) ||
+               ('chapterStarts' in data && isValidChapterTitles(data.chapterTitles)));
+    }
+
+    function proposalPath(isbn, uid) {
+      return /databases/$(database)/documents/editions/$(isbn)/proposals/$(uid);
+    }
+
+    // The signed-in reader's own proposal as it will be once this write lands,
+    // so a proposal and the edition can be written together in one batch.
+    function ownProposal(isbn) {
+      return getAfter(proposalPath(isbn, request.auth.uid)).data;
+    }
+
+    // A different reader's proposal, as it already exists, holds the same value.
+    function isAgreedBy(isbn, otherUid, field, value) {
+      return otherUid is string && otherUid.size() > 0 && otherUid.size() <= 128 &&
+             otherUid != request.auth.uid &&
+             get(proposalPath(isbn, otherUid)).data[field] == value;
+    }
+
+    // ===============================================================
+    // Domain Validators (used by both create and update)
+    // ===============================================================
+
+    function isValidEdition(data) {
+      return data.keys().hasOnly(['title', 'authors', 'publisher', 'coverUrl',
+               'pageCount', 'pageCountAgreedBy', 'chapterStarts', 'chapterTitles',
+               'chaptersAgreedBy', 'createdAt', 'updatedAt']) &&
+             data.keys().hasAll(['title', 'authors', 'createdAt', 'updatedAt']) &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 300 &&
+             data.authors is string && data.authors.size() <= 300 &&
+             isOptionalString(data, 'publisher', 200) &&
+             (!('coverUrl' in data) || isValidCoverUrl(data.coverUrl)) &&
+             hasValidFacts(data) &&
+             isOptionalString(data, 'pageCountAgreedBy', 128) &&
+             isOptionalString(data, 'chaptersAgreedBy', 128) &&
+             (!('pageCountAgreedBy' in data) || 'pageCount' in data) &&
+             (!('chaptersAgreedBy' in data) || 'chapterStarts' in data) &&
+             data.createdAt is timestamp &&
+             data.updatedAt == request.time;
+    }
+
+    function isValidProposal(data) {
+      return data.keys().hasOnly(['pageCount', 'chapterStarts', 'chapterTitles', 'updatedAt']) &&
+             data.keys().hasAll(['updatedAt']) &&
+             hasValidFacts(data) &&
+             data.updatedAt == request.time;
+    }
+
+    function isValidUserProfile(data) {
+      return data.keys().hasOnly(['goalDaysPerBook', 'readingDays', 'createdAt', 'updatedAt']) &&
+             data.keys().hasAll(['createdAt', 'updatedAt']) &&
+             (!('goalDaysPerBook' in data) || data.goalDaysPerBook in [7, 14, 30]) &&
+             (!('readingDays' in data) ||
+               (data.readingDays is string && data.readingDays.matches('^[0-6](,[0-6]){0,6}$'))) &&
+             data.createdAt is timestamp &&
+             data.updatedAt == request.time;
+    }
+
+    function isValidShelfBook(data) {
+      return data.keys().hasOnly(['title', 'authors', 'status', 'currentPage', 'isbn',
+               'coverUrl', 'pageCount', 'chapterStarts', 'chapterTitles', 'finishBy',
+               'startedAt', 'finishedAt', 'rating', 'note', 'addedAt', 'updatedAt']) &&
+             data.keys().hasAll(['title', 'authors', 'status', 'currentPage', 'addedAt', 'updatedAt']) &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 300 &&
+             data.authors is string && data.authors.size() <= 300 &&
+             data.status in ['upNext', 'reading', 'finished'] &&
+             isValidPageNumber(data.currentPage) &&
+             (!('isbn' in data) || isValidIsbn(data.isbn)) &&
+             (!('coverUrl' in data) || isValidHttpsUrl(data.coverUrl)) &&
+             hasValidFacts(data) &&
+             isOptionalTimestamp(data, 'finishBy') &&
+             isOptionalTimestamp(data, 'startedAt') &&
+             isOptionalTimestamp(data, 'finishedAt') &&
+             (!('rating' in data) || (data.rating is int && data.rating >= 1 && data.rating <= 5)) &&
+             isOptionalString(data, 'note', 2000) &&
+             data.addedAt is timestamp &&
+             data.updatedAt == request.time;
+    }
+
+    function isValidSession(data) {
+      return data.keys().hasOnly(['bookId', 'startPage', 'endPage', 'day', 'minutes',
+               'targetPage', 'loggedAt']) &&
+             data.keys().hasAll(['bookId', 'startPage', 'endPage', 'day', 'loggedAt']) &&
+             data.bookId is string && data.bookId.size() >= 1 && data.bookId.size() <= 40 &&
+             isValidPageNumber(data.startPage) &&
+             isValidPageNumber(data.endPage) && data.endPage >= data.startPage &&
+             data.day is string && data.day.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$') &&
+             (!('minutes' in data) || (data.minutes is int && data.minutes >= 0 && data.minutes <= 1440)) &&
+             (!('targetPage' in data) || isValidPageNumber(data.targetPage)) &&
+             data.loggedAt == request.time;
+    }
+
+    function isValidFlag(data) {
+      return data.keys().hasOnly(['uid', 'isbn', 'itemId', 'shownText', 'reason', 'createdAt',
+               'status', 'resolvedBy', 'resolvedAt']) &&
+             data.keys().hasAll(['uid', 'isbn', 'itemId', 'shownText', 'createdAt', 'status']) &&
+             data.uid is string && data.uid.size() >= 1 && data.uid.size() <= 128 &&
+             isValidIsbn(data.isbn) &&
+             data.itemId is string && data.itemId.matches('^[A-Za-z0-9-]{1,64}$') &&
+             data.shownText is string && data.shownText.size() >= 1 && data.shownText.size() <= 1000 &&
+             isOptionalString(data, 'reason', 500) &&
+             data.createdAt is timestamp &&
+             data.status in ['open', 'resolved'] &&
+             isOptionalString(data, 'resolvedBy', 128) &&
+             isOptionalTimestamp(data, 'resolvedAt');
+    }
+
+    // ===============================================================
+    // Shared-fact rules for editions
+    // ===============================================================
+
+    // Page count on update: left alone, filled in for the first time, or corrected
+    // with a second reader's agreement.
+    function pageCountChangeAllowed(isbn) {
+      let before = resource.data;
+      let after = request.resource.data;
+      let untouched = before.get('pageCount', null) == after.get('pageCount', null) &&
+                      before.get('pageCountAgreedBy', null) == after.get('pageCountAgreedBy', null);
+      return untouched ||
+        ('pageCount' in after &&
+         before.get('pageCount', null) != after.pageCount &&
+         ownProposal(isbn).pageCount == after.pageCount &&
+         ((!('pageCount' in before) && !('pageCountAgreedBy' in after)) ||
+          ('pageCount' in before &&
+           isAgreedBy(isbn, after.get('pageCountAgreedBy', ''), 'pageCount', after.pageCount))));
+    }
+
+    // Chapters on update. Start pages follow the same rule as page count. Titles
+    // travel with the writer's proposal when the start pages change; otherwise
+    // they can only be filled in while empty.
+    function chaptersChangeAllowed(isbn) {
+      let before = resource.data;
+      let after = request.resource.data;
+      let startsUntouched = before.get('chapterStarts', null) == after.get('chapterStarts', null) &&
+                            before.get('chaptersAgreedBy', null) == after.get('chaptersAgreedBy', null);
+      let titlesUntouched = before.get('chapterTitles', '') == after.get('chapterTitles', '');
+      return (startsUntouched &&
+              (titlesUntouched ||
+               (before.get('chapterTitles', '') == '' &&
+                'chapterStarts' in before &&
+                ownProposal(isbn).get('chapterTitles', '') == after.get('chapterTitles', '')))) ||
+        ('chapterStarts' in after &&
+         before.get('chapterStarts', null) != after.chapterStarts &&
+         ownProposal(isbn).chapterStarts == after.chapterStarts &&
+         ownProposal(isbn).get('chapterTitles', '') == after.get('chapterTitles', '') &&
+         ((!('chapterStarts' in before) && !('chaptersAgreedBy' in after)) ||
+          ('chapterStarts' in before &&
+           isAgreedBy(isbn, after.get('chaptersAgreedBy', ''), 'chapterStarts', after.chapterStarts))));
+    }
+
+    // Identifying details can be completed but not rewritten.
+    function identityChangeAllowed() {
+      let before = resource.data;
+      let after = request.resource.data;
+      return after.title == before.title &&
+             after.createdAt == before.createdAt &&
+             (after.authors == before.authors || before.authors == '') &&
+             (after.get('publisher', null) == before.get('publisher', null) || !('publisher' in before)) &&
+             (after.get('coverUrl', null) == before.get('coverUrl', null) || !('coverUrl' in before));
+    }
+
+    // ===============================================================
+    // Rules
+    // ===============================================================
+
+    match /editions/{isbn} {
+      allow read: if isAuthenticated();
+
+      allow create: if isAuthenticated() &&
+        isValidIsbn(isbn) &&
+        isValidEdition(request.resource.data) &&
+        request.resource.data.createdAt == request.time &&
+        !('pageCountAgreedBy' in request.resource.data) &&
+        !('chaptersAgreedBy' in request.resource.data) &&
+        (!('pageCount' in request.resource.data) ||
+          ownProposal(isbn).pageCount == request.resource.data.pageCount) &&
+        (!('chapterStarts' in request.resource.data) ||
+          (ownProposal(isbn).chapterStarts == request.resource.data.chapterStarts &&
+           ownProposal(isbn).get('chapterTitles', '') == request.resource.data.get('chapterTitles', '')));
+
+      allow update: if isAuthenticated() &&
+        isValidEdition(request.resource.data) &&
+        ((identityChangeAllowed() && pageCountChangeAllowed(isbn) && chaptersChangeAllowed(isbn)) ||
+         (isAdmin() && request.resource.data.createdAt == resource.data.createdAt));
+
+      allow delete: if isAdmin();
+
+      match /proposals/{userId} {
+        // Readable by signed-in readers so the app can find a matching proposal.
+        allow read: if isAuthenticated();
+        allow create, update: if isOwner(userId) && isValidIsbn(isbn) &&
+          isValidProposal(request.resource.data);
+        allow delete: if isOwner(userId);
+      }
+    }
+
+    match /users/{userId} {
+      allow read: if isOwner(userId);
+      allow create: if isOwner(userId) && isValidUserProfile(request.resource.data) &&
+        request.resource.data.createdAt == request.time;
+      allow update: if isOwner(userId) && isValidUserProfile(request.resource.data) &&
+        request.resource.data.createdAt == resource.data.createdAt;
+      allow delete: if isOwner(userId);
+
+      match /books/{bookId} {
+        allow read: if isOwner(userId);
+        allow create: if isOwner(userId) && bookId.size() <= 40 &&
+          isValidShelfBook(request.resource.data) &&
+          request.resource.data.addedAt == request.time;
+        allow update: if isOwner(userId) && isValidShelfBook(request.resource.data) &&
+          request.resource.data.addedAt == resource.data.addedAt;
+        allow delete: if isOwner(userId);
+      }
+
+      match /sessions/{sessionId} {
+        allow read: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidSession(request.resource.data);
+        // Never edited. Deleting is allowed so a reader can remove their data.
+        allow delete: if isOwner(userId);
+      }
+    }
+
+    match /flags/{flagId} {
+      allow read: if isAuthenticated() && (resource.data.uid == request.auth.uid || isAdmin());
+
+      allow create: if isAuthenticated() &&
+        isValidFlag(request.resource.data) &&
+        request.resource.data.uid == request.auth.uid &&
+        flagId == request.auth.uid + '_' + request.resource.data.isbn + '_' + request.resource.data.itemId &&
+        request.resource.data.createdAt == request.time &&
+        request.resource.data.status == 'open' &&
+        !('resolvedBy' in request.resource.data) &&
+        !('resolvedAt' in request.resource.data);
+
+      // Only an admin can resolve a flag, and only the resolution fields may change.
+      allow update: if isAdmin() &&
+        isValidFlag(request.resource.data) &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'resolvedBy', 'resolvedAt']) &&
+        request.resource.data.status == 'resolved' &&
+        request.resource.data.resolvedBy == request.auth.uid &&
+        request.resource.data.resolvedAt == request.time;
+
+      allow delete: if isAuthenticated() && (resource.data.uid == request.auth.uid || isAdmin());
+    }
+
+    match /admins/{userId} {
+      // A reader can check whether they themselves are an admin. Nothing else.
+      allow get: if isOwner(userId);
+    }
+  }
+}

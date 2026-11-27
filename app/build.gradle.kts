@@ -66,6 +66,9 @@ dependencies {
   // Firebase and Google sign-in
   implementation(platform(libs.firebase.bom))
   implementation(libs.firebase.auth)
+  // App Check: Play Integrity in release builds, a registered debug token in debug builds.
+  releaseImplementation(libs.firebase.appcheck.playintegrity)
+  debugImplementation(libs.firebase.appcheck.debug)
   implementation(libs.androidx.credentials)
   implementation(libs.androidx.credentials.play.services.auth)
   implementation(libs.google.id)

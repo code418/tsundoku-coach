@@ -1,0 +1,14 @@
+{
+  "name": "tsundoku-coach-firebase-tests",
+  "private": true,
+  "type": "module",
+  "description": "Tests for the Firestore security rules. Run against the local emulator.",
+  "scripts": {
+    "test": "cd .. && npx -y firebase-tools@latest emulators:exec --only firestore --project demo-tsundoku \"npm --prefix firebase run test:rules\"",
+    "test:rules": "node --test tests/*.test.js"
+  },
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "^6.0.0",
+    "firebase": "^13.4.0"
+  }
+}

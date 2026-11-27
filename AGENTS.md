@@ -2,7 +2,7 @@
 
 An Android app that trains people to read more, the way a couch-to-5k plan trains a runner. A reader scans a book's barcode, the app learns its page count and chapter page numbers, and each session it says "read up to page X". Session logs build a profile of the reader's ability and future sessions adapt to it.
 
-The full design, including what was decided and why, is in [`docs/superpowers/specs/2026-11-27-tsundoku-coach-design.md`](docs/superpowers/specs/2026-11-27-tsundoku-coach-design.md). Read the relevant section before changing behaviour. Its "Build order" lists the milestones; Done so far: M0 (scaffold), the theme from M0.5, and from M2 the Firebase project and the Google sign-in gate. Not yet done in M2: App Check and Firestore rules.
+The full design, including what was decided and why, is in [`docs/superpowers/specs/2026-11-27-tsundoku-coach-design.md`](docs/superpowers/specs/2026-11-27-tsundoku-coach-design.md). Read the relevant section before changing behaviour. Its "Build order" lists the milestones; Done so far: M0 (scaffold), the theme from M0.5, and from M2 the Firebase project and the Google sign-in gate. Also from M2: App Check in the app and tested Firestore rules. Not yet done: the Firestore database itself has not been created, the rules are not deployed, and App Check is not registered or enforced in the console.
 
 ## Layout
 
@@ -10,7 +10,9 @@ The full design, including what was decided and why, is in [`docs/superpowers/sp
 |---|---|
 | `core/` | Pure Kotlin, no Android. Book rules (ISBN, chapters), pacing, progression. |
 | `app/` | The Android app: Compose UI, view models, repositories, dependency injection. |
-| `firebase.json`, `.firebaserc` | Firebase project and sign-in config. Firestore rules and their tests will join them. |
+| `firebase.json`, `.firebaserc` | Firebase project, sign-in and emulator config. |
+| `firestore.rules` | Firestore security rules. The data model they assume is documented at the top of the file. |
+| `firebase/` | Tests for the security rules. |
 | `docs/superpowers/specs/` | Design documents. |
 | `docs/research/` | Research notes, such as the survey of similar apps. |
 | `gradle/libs.versions.toml` | Every dependency version. |
@@ -26,6 +28,14 @@ Application ID and package: `com.agilepixel.tsundoku`. Core logic lives under `c
 ./gradlew assembleDebug         # build the debug APK
 ./gradlew :core:test assembleDebug testDebugUnitTest lintDebug   # everything, before committing
 ```
+
+Security rules tests (needs Node and Java 21 or newer; they run in the local Firestore emulator and touch nothing live):
+
+```bash
+cd firebase && npm install && npm test
+```
+
+If the default `java` is older than 21, point `JAVA_HOME` at a newer one first, for example Android Studio's bundled JDK.
 
 Requires JDK 17 and an Android SDK with platform 37.0. `local.properties` (not committed) must point at the SDK.
 
@@ -58,6 +68,10 @@ These are product decisions, not style preferences. Do not trade them away for c
 - **Versions live only in `gradle/libs.versions.toml`.** Look up current versions; do not pin from memory.
 - **Compose BOM is held at 2026.09.00 on purpose.** Newer releases need compile SDK 37.1. Raise the BOM and `compileSdk` together.
 - **Use the theme, never literal colours.** Colours come from `MaterialTheme.colorScheme` and text styles from `MaterialTheme.typography` (`app/.../ui/theme/`). The role of each colour is described at the top of `Color.kt`. Dynamic (wallpaper) colour is off on purpose. `ColorContrastTest` must keep passing when a colour changes. Give every screen a light and a dark `@Preview`.
+- **The data model lives at the top of `firestore.rules`.** Any new collection or field must be added there, in the validators, and in `firebase/tests/` before the app writes it; anything the rules do not mention is refused. Change the rules and their tests together, and try to break your own change before trusting it.
+- **No lists in shared documents.** Security rules cannot check a list item by item, so list-like values are stored as single validated strings: chapter start pages as `"1,15,32"`, chapter titles one per line, authors as one display string. Convert at the repository boundary.
+- **Shared facts need a proposal.** Page count and chapters on an edition can only be written alongside the reader's own proposal, and corrected only with a second reader's matching proposal. See the "Shared facts" note in `firestore.rules`.
+- **App Check is installed at startup** (`AppCheckInstaller` in `app/src/debug` and `app/src/release`). Debug builds need their debug token registered in the Firebase console.
 - **Sign-in goes through `AuthRepository`** (`app/.../auth/`). Screens never touch Firebase directly. Everything behind `AppRoot`'s sign-in gate can assume a signed-in reader.
 - **Dependency injection is Hilt** (with KSP). Repositories are interfaces bound in `app/.../di/`.
 - **Navigation is Navigation 3**; screens are entries in `Navigation.kt`.

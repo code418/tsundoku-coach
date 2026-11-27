@@ -131,6 +131,24 @@ Reading of the table: because the list is made once per distinct book, every low
 - The reader's own copy (`users/{uid}/books/{isbn}`) stores their overrides, so their correction takes effect for them at once regardless of the shared record.
 - App Check enabled to limit abuse from outside the app.
 
+### Security rules as built (2026-11-27)
+
+`firestore.rules` implements the catalogue, proposals, private reader data, flags and admins described above, with 58 emulator tests in `firebase/tests/`. Points where the build refined the design:
+
+- **List-like values are stored as strings.** Rules cannot inspect a list item by item, so chapter start pages are `"1,15,32"`, chapter titles are one per line, and authors are one display string. This lets the rules validate them fully and keeps documents small.
+- **No fingerprint field.** The rules compare a reader's proposal with the edition directly, so the separate fingerprint in the earlier design is not needed.
+- **Chapter titles** follow whoever sets the start pages; afterwards they can only be filled in while empty, so an agreeing reader cannot rewrite them.
+- **Identifying details** (title, authors, publisher, cover) can be completed but not rewritten by readers. Cover links must point at Open Library or Google Books.
+- **Admins** can correct or delete an edition and resolve flags. The `admins` collection has no client write access at all.
+
+Known limits, to revisit before a wide release:
+
+- The first reader to add an edition sets its title, and readers cannot change it afterwards. A wrong or abusive title needs an admin. There is not yet a way for readers to report one.
+- The rules cannot check that chapter start pages are in ascending order or fall within the page count; the app does that before writing.
+- A reader can create many flags by inventing item ids. App Check is the only brake on this.
+- Deleting an account does not yet delete the reader's stored data; the rules allow the app to do it, but the code is not written.
+- Reading plans have no collection yet; it will be added with that feature.
+
 ### Pacing: "this session, read up to page X"
 
 Decided with Richard: once a book has its page numbers, the app paces the reader by telling them how far to read in each session, and that distance is set by **a finish date for the book**. Progression comes from **the app suggesting the dates**, each book slightly more ambitious than the last.
