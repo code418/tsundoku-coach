@@ -3,7 +3,7 @@
     <!-- Matches DarkColors.surface. -->
     <color name="window_background">#1A1714</color>
 
-    <style name="Theme.TsundokuTrainer" parent="android:Theme.Material.NoActionBar">
+    <style name="Theme.Tsundoku" parent="android:Theme.Material.NoActionBar">
         <item name="android:windowBackground">@color/window_background</item>
     </style>
 </resources>

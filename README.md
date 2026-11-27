@@ -1,10 +1,10 @@
-# Tsundoku Trainer
+# Tsundoku Coach
 
 *Tsundoku* (積ん読): buying books and letting them pile up unread.
 
-Tsundoku Trainer is an Android app for people who want to read more, or who feel guilty about the books they own and have not read. It treats reading like training for a 5k: small, paced sessions that build up over time, with no judgement when life gets in the way.
+Tsundoku Coach is an Android app for people who want to read more, or who feel guilty about the books they own and have not read. It treats reading like training for a 5k: small, paced sessions that build up over time, with no judgement when life gets in the way.
 
-**Status:** early development. The project is scaffolded and builds; features are being added milestone by milestone. "Tsundoku Trainer" is a working title.
+**Status:** early development. The project is scaffolded and builds; features are being added milestone by milestone. The name was chosen from several variations; its availability on Google Play has not been checked yet.
 
 ## How it works
 
@@ -45,5 +45,5 @@ Kotlin and Jetpack Compose on Android (minimum Android 8.0), with Firebase for s
 
 ## Documentation
 
-- [Design](docs/superpowers/specs/2026-11-27-tsundoku-trainer-design.md): what the app does, the decisions behind it, and the build order.
+- [Design](docs/superpowers/specs/2026-11-27-tsundoku-coach-design.md): what the app does, the decisions behind it, and the build order.
 - [AGENTS.md](AGENTS.md): conventions and rules for working in this codebase.

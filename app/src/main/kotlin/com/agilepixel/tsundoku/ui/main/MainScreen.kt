@@ -24,7 +24,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation3.runtime.NavKey
 import com.agilepixel.tsundoku.R
-import com.agilepixel.tsundoku.ui.theme.TsundokuTrainerTheme
+import com.agilepixel.tsundoku.ui.theme.TsundokuTheme
 
 @Composable
 fun MainScreen(
@@ -99,6 +99,6 @@ fun Greeting(name: String, modifier: Modifier = Modifier) {
 @Preview(showBackground = true, showSystemUi = true)
 @Composable
 fun MainScreenPreview() {
-  TsundokuTrainerTheme { MainScreen(listOf("Android")) }
+  TsundokuTheme { MainScreen(listOf("Android")) }
 }
 

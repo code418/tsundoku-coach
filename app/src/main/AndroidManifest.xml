@@ -9,7 +9,7 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:windowSoftInputMode="adjustResize"
-        android:theme="@style/Theme.TsundokuTrainer">
+        android:theme="@style/Theme.Tsundoku">
         <activity
             android:name=".MainActivity"
             android:exported="true">

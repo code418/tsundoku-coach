@@ -1,8 +1,8 @@
-# Tsundoku Trainer: guide for coding agents
+# Tsundoku Coach: guide for coding agents
 
 An Android app that trains people to read more, the way a couch-to-5k plan trains a runner. A reader scans a book's barcode, the app learns its page count and chapter page numbers, and each session it says "read up to page X". Session logs build a profile of the reader's ability and future sessions adapt to it.
 
-The full design, including what was decided and why, is in [`docs/superpowers/specs/2026-11-27-tsundoku-trainer-design.md`](docs/superpowers/specs/2026-11-27-tsundoku-trainer-design.md). Read the relevant section before changing behaviour. Its "Build order" lists the milestones; M0 (scaffold) is done.
+The full design, including what was decided and why, is in [`docs/superpowers/specs/2026-11-27-tsundoku-coach-design.md`](docs/superpowers/specs/2026-11-27-tsundoku-coach-design.md). Read the relevant section before changing behaviour. Its "Build order" lists the milestones; M0 (scaffold) is done.
 
 ## Layout
 

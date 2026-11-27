@@ -1,4 +1,4 @@
-# Tsundoku Trainer: design
+# Tsundoku Coach: design
 
 ## Context
 
@@ -14,7 +14,7 @@ Decided with Richard:
 - **Audience:** public Play Store release with accounts and cloud sync from day one.
 - **Registration:** a reader must register before using the app, through Firebase Authentication, with Google sign-in only to start with.
 - **Build approach:** native Android, Kotlin + Jetpack Compose, Firebase.
-- **Working title:** Tsundoku Trainer (availability not checked).
+- **Name:** Tsundoku Coach, chosen by Richard over the earlier working title "Tsundoku Trainer" as warmer and closer to the no-judgement tone (Play availability not yet checked). Firebase account: the owner's Agile Pixel Google account.
 
 Anti-goal: anything that adds guilt. No broken-streak shaming, no red "behind" warnings.
 
@@ -192,7 +192,7 @@ Decided with Richard: the UI takes reasonable, but not copyright-infringing, inf
 
 ### Technical calls (mine; correct any you disagree with)
 
-- **Application ID** `com.agilepixel.tsundoku` (set by Richard), app name "Tsundoku Trainer". minSdk 26; compile/target the latest stable SDK (36 is installed locally).
+- **Application ID** `com.agilepixel.tsundoku` (set by Richard), app name "Tsundoku Coach". minSdk 26; compile/target the latest stable SDK (36 is installed locally).
 - **UI:** Compose, Material 3, edge-to-edge, Navigation 3, single activity.
 - **Data:** Firestore with its offline cache as the single store, behind repository interfaces. Personal data under `users/{uid}/books`, `/sessions` (append-only), `/plans`.
 - **Accounts:** registration required before use (decided by Richard). Firebase Authentication with Google sign-in only, through Android's Credential Manager; no anonymous or email accounts in the first version, and the sign-in layer is kept separate so other providers can be added later. In-app sign-out and account deletion (a Play requirement). The Google sign-in setup needs the app's signing fingerprints registered in Firebase.
@@ -212,7 +212,7 @@ Decided with Richard: the UI takes reasonable, but not copyright-infringing, inf
 
 Each milestone ends with a passing build and a commit. The main loop comes first.
 
-- **M0. Scaffold.** Install the `android` CLI (not on the path); `android create empty-activity` into the repo root; `.gitignore`, version catalog, `:core` module, Hilt, lint and tests wired; `CLAUDE.md` with build commands; design saved to `docs/superpowers/specs/2026-11-27-tsundoku-trainer-design.md`. First commit on `main` (includes existing `.agents/`, `.claude/`, `.mcp.json`, `skills-lock.json`; excludes `settings.local.json`).
+- **M0. Scaffold.** Install the `android` CLI (not on the path); `android create empty-activity` into the repo root; `.gitignore`, version catalog, `:core` module, Hilt, lint and tests wired; `CLAUDE.md` with build commands; design saved to `docs/superpowers/specs/2026-11-27-tsundoku-coach-design.md`. First commit on `main` (includes existing `.agents/`, `.claude/`, `.mcp.json`, `skills-lock.json`; excludes `settings.local.json`).
 - **M0.5. Visual direction.** Today screen mocked up in three styles for Richard to choose from; then Session summary and Shelf in the chosen style for approval; then the Compose theme and shared components (target card, progress arc, chart, summary card).
 - **M1. Book core.** In `:core`, test-first: ISBN handling, lookup-result merging, chapter validation and interval derivation.
 - **M2. Firebase.** Create the Firebase project and Android app on the free Spark plan (I will confirm project name and account with you first), Google sign-in gate (welcome screen, sign-in, sign-out, delete account), signing fingerprints registered, App Check, Firestore rules with emulator tests.

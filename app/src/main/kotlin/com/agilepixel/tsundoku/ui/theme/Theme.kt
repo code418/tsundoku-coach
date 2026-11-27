@@ -9,7 +9,7 @@ import androidx.compose.runtime.Composable
  * used, so the identity is the same on every phone.
  */
 @Composable
-fun TsundokuTrainerTheme(
+fun TsundokuTheme(
   darkTheme: Boolean = isSystemInDarkTheme(),
   content: @Composable () -> Unit,
 ) {

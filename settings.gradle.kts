@@ -30,7 +30,7 @@ plugins {
   id("org.gradle.toolchains.foojay-resolver-convention") version "1.0.0"
 }
 
-rootProject.name = "Tsundoku Trainer"
+rootProject.name = "Tsundoku Coach"
 
 include(":app")
 include(":core")
