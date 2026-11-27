@@ -1,6 +1,7 @@
 package com.agilepixel.tsundoku.books
 
 import com.agilepixel.tsundoku.core.book.BookDetails
+import com.agilepixel.tsundoku.core.book.Chapter
 import com.agilepixel.tsundoku.core.book.Isbn
 import kotlinx.coroutines.flow.Flow
 
@@ -23,6 +24,41 @@ data class ShelfBook(
   /** True when the lookup could not name the book, so the shelf holds only its ISBN. */
   val isUnidentified: Boolean
     get() = title == id
+}
+
+/** Everything the reader can edit about one of their books. */
+data class ShelfBookDetails(
+  val id: String,
+  /** Null for a book with no ISBN, which is kept private to the reader. */
+  val isbn: Isbn?,
+  /** Blank when the book has not been named yet. */
+  val title: String,
+  val authors: String,
+  val pageCount: Int?,
+  val chapters: List<Chapter>,
+)
+
+/** The reader's edits to a book. */
+data class BookEdit(
+  val title: String,
+  val authors: String,
+  val pageCount: Int?,
+  val chapters: List<Chapter>,
+)
+
+/** What happened to the reader's details beyond their own copy, which is always updated. */
+enum class SaveOutcome {
+  /** Saved for this reader only: the book has no ISBN, or there was nothing to share. */
+  SavedForYou,
+
+  /** The shared record now agrees with what the reader entered. */
+  Shared,
+
+  /**
+   * The shared record holds something different. The reader's version applies to their own copy
+   * now, and replaces the shared one once another reader enters the same.
+   */
+  AwaitingAgreement,
 }
 
 /** The library could not be reached or is refusing requests for now (for example a daily limit). */
@@ -50,6 +86,19 @@ interface LibraryRepository {
    * @throws LibraryUnavailableException when nothing could be saved.
    */
   suspend fun addToShelf(uid: String, book: BookDetails, inCatalogue: Boolean)
+
+  /** One book from the reader's shelf, for editing. Null if it is not there. */
+  suspend fun shelfBook(uid: String, bookId: String): ShelfBookDetails?
+
+  /**
+   * Saves the reader's details for a book. Their own copy always takes the new values. For a
+   * book with an ISBN the details are also offered to the shared catalogue: gaps are filled
+   * straight away, and a different value replaces the shared one only when another reader has
+   * entered the same.
+   *
+   * @throws LibraryUnavailableException when nothing could be saved.
+   */
+  suspend fun saveDetails(uid: String, bookId: String, edit: BookEdit): SaveOutcome
 
   /** The reader's shelf, newest first, kept up to date. */
   fun shelf(uid: String): Flow<List<ShelfBook>>

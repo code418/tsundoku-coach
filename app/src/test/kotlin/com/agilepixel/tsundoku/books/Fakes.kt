@@ -36,6 +36,21 @@ class FakeLibrary : LibraryRepository {
   }
 
   override fun shelf(uid: String): Flow<List<ShelfBook>> = shelfBooks
+
+  val details = mutableMapOf<String, ShelfBookDetails>()
+  val edits = mutableListOf<Pair<String, BookEdit>>()
+  var saveOutcome = SaveOutcome.Shared
+
+  override suspend fun shelfBook(uid: String, bookId: String): ShelfBookDetails? {
+    if (unavailable) throw LibraryUnavailableException()
+    return details[bookId]
+  }
+
+  override suspend fun saveDetails(uid: String, bookId: String, edit: BookEdit): SaveOutcome {
+    if (refuseSaves) throw LibraryUnavailableException()
+    edits += bookId to edit
+    return saveOutcome
+  }
 }
 
 /** A book database that knows some books, or is unreachable. */

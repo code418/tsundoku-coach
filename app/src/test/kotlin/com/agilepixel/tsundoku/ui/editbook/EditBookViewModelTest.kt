@@ -1,0 +1,187 @@
+package com.agilepixel.tsundoku.ui.editbook
+
+import com.agilepixel.tsundoku.books.FakeAuth
+import com.agilepixel.tsundoku.books.FakeLibrary
+import com.agilepixel.tsundoku.books.JANE_EYRE
+import com.agilepixel.tsundoku.books.SaveOutcome
+import com.agilepixel.tsundoku.books.ShelfBookDetails
+import com.agilepixel.tsundoku.core.book.Chapter
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.test.setMain
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+
+@OptIn(ExperimentalCoroutinesApi::class)
+class EditBookViewModelTest {
+  private val id = JANE_EYRE.isbn13
+  private val library =
+    FakeLibrary().apply {
+      details[id] = ShelfBookDetails(id, JANE_EYRE, "JANE EYRE; ED.", "Charlotte Brontë", 271, listOf(Chapter("One", 1), Chapter("Two", 15)))
+    }
+
+  private fun loaded() = EditBookViewModel(FakeAuth(), library).apply { load(id) }
+
+  private val EditBookViewModel.s
+    get() = state.value
+
+  @Before fun setUp() = Dispatchers.setMain(UnconfinedTestDispatcher())
+
+  @After fun tearDown() = Dispatchers.resetMain()
+
+  @Test
+  fun `opens with what is already known`() = runTest {
+    val vm = loaded()
+
+    assertFalse(vm.s.loading)
+    assertEquals("JANE EYRE; ED.", vm.s.title)
+    assertEquals("271", vm.s.pageCount)
+    assertEquals(listOf("1" to "One", "15" to "Two"), vm.s.chapters.map { it.startPage to it.title })
+    assertEquals(id, vm.s.isbn)
+  }
+
+  @Test
+  fun `a book that cannot be loaded says so`() = runTest {
+    library.unavailable = true
+    assertEquals(EditProblem.CouldNotLoad, loaded().s.problem)
+  }
+
+  @Test
+  fun `corrections are saved as typed`() = runTest {
+    val vm = loaded()
+    vm.onTitleChange("Jane Eyre")
+    vm.onPageCountChange("532")
+    vm.onAddChapter()
+    val added = vm.s.chapters.last().key
+    vm.onChapterPageChange(added, "32")
+    vm.onChapterTitleChange(added, "Three")
+
+    vm.onSave()
+
+    val (bookId, edit) = library.edits.single()
+    assertEquals(id, bookId)
+    assertEquals("Jane Eyre", edit.title)
+    assertEquals(532, edit.pageCount)
+    assertEquals(listOf(Chapter("One", 1), Chapter("Two", 15), Chapter("Three", 32)), edit.chapters)
+    assertEquals(SaveOutcome.Shared, vm.s.outcome)
+  }
+
+  @Test
+  fun `the outcome tells the reader when a second reader is needed`() = runTest {
+    library.saveOutcome = SaveOutcome.AwaitingAgreement
+    val vm = loaded()
+    vm.onPageCountChange("532")
+
+    vm.onSave()
+
+    assertEquals(SaveOutcome.AwaitingAgreement, vm.s.outcome)
+  }
+
+  @Test
+  fun `page fields only accept digits`() = runTest {
+    val vm = loaded()
+
+    vm.onPageCountChange("5a3 2pages")
+    vm.onChapterPageChange(vm.s.chapters.first().key, "p. 3")
+
+    assertEquals("532", vm.s.pageCount)
+    assertEquals("3", vm.s.chapters.first().startPage)
+  }
+
+  @Test
+  fun `the page count can be cleared`() = runTest {
+    val vm = loaded()
+    vm.onPageCountChange("")
+    vm.onSave()
+
+    assertNull(library.edits.single().second.pageCount)
+  }
+
+  @Test
+  fun `a page count of zero is not accepted`() = runTest {
+    val vm = loaded()
+    vm.onPageCountChange("0")
+
+    vm.onSave()
+
+    assertEquals(EditProblem.PageCountNotANumber, vm.s.problem)
+    assertTrue(library.edits.isEmpty())
+  }
+
+  @Test
+  fun `chapters must be in page order`() = runTest {
+    val vm = loaded()
+    vm.onChapterPageChange(vm.s.chapters.last().key, "1")
+
+    vm.onSave()
+
+    assertEquals(EditProblem.ChaptersOutOfOrder, vm.s.problem)
+    assertTrue(library.edits.isEmpty())
+  }
+
+  @Test
+  fun `a chapter cannot start after the last page`() = runTest {
+    val vm = loaded()
+    vm.onChapterPageChange(vm.s.chapters.last().key, "300")
+
+    vm.onSave()
+
+    assertEquals(EditProblem.ChapterAfterLastPage, vm.s.problem)
+  }
+
+  @Test
+  fun `a chapter with a title needs a page, but an empty row is ignored`() = runTest {
+    val vm = loaded()
+    vm.onAddChapter()
+    vm.onSave()
+    assertEquals("an untouched extra row is dropped", 2, library.edits.single().second.chapters.size)
+
+    vm.onChapterTitleChange(vm.s.chapters.last().key, "Three")
+    vm.onSave()
+    assertEquals(EditProblem.ChapterPageNotANumber, vm.s.problem)
+  }
+
+  @Test
+  fun `removing a chapter removes only that one`() = runTest {
+    val vm = loaded()
+    vm.onRemoveChapter(vm.s.chapters.first().key)
+    vm.onSave()
+
+    assertEquals(listOf(Chapter("Two", 15)), library.edits.single().second.chapters)
+  }
+
+  @Test
+  fun `a message clears as soon as the reader edits`() = runTest {
+    val vm = loaded()
+    vm.onPageCountChange("0")
+    vm.onSave()
+
+    vm.onPageCountChange("532")
+
+    assertNull(vm.s.problem)
+  }
+
+  @Test
+  fun `a save that does not go through keeps the form to try again`() = runTest {
+    library.refuseSaves = true
+    val vm = loaded()
+    vm.onPageCountChange("532")
+
+    vm.onSave()
+    assertEquals(EditProblem.CouldNotSave, vm.s.problem)
+    assertFalse(vm.s.saving)
+    assertEquals("532", vm.s.pageCount)
+
+    library.refuseSaves = false
+    vm.onSave()
+    assertEquals(SaveOutcome.Shared, vm.s.outcome)
+  }
+}

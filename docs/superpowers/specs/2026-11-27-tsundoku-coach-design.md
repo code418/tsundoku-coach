@@ -160,6 +160,17 @@ Known limits, to revisit before a wide release:
 - **Sharing happens on "Add".** If the catalogue lacks the edition and the lookup identified it, the edition is shared then, with the reader's proposal for its page count and chapters. An edition already in the catalogue is not changed here; filling its gaps is M4.
 - **A book already on the shelf is recognised** and not added again, so reading progress is never overwritten.
 
+### Contributing details as built (2026-11-27)
+
+- **Book details screen.** Tapping a book on the shelf opens its title, author, page count and a list of chapters (start page, optional name). The reader copies the start pages from the contents page.
+- **Checks before saving:** page count from 1 to 20,000; every chapter has a start page; chapters in ascending page order; none after the last page; at most 400. Messages say what to put right, in plain words.
+- **The reader's own copy always takes their values** and is what the app paces them with.
+- **The shared record** is filled where it has gaps. Where it holds something different, the reader's version is recorded as their proposal and the screen says the shared record will change "once another reader enters the same as you". When a second reader does, it changes on their save.
+- **Chapters are compared by start page.** Different chapter names alone are not a correction. Names can be added to shared chapters that have none; existing names are not replaced unless the start pages change.
+- **Naming a book nobody recognised** shares it with the catalogue at that point.
+- **Clearing a value** only clears the reader's own copy; nothing is ever removed from the shared record.
+- **Not built:** the reader cannot yet see what the shared record currently says next to their own version, and there is no notice when their proposal is later accepted.
+
 ### Pacing: "this session, read up to page X"
 
 Decided with Richard: once a book has its page numbers, the app paces the reader by telling them how far to read in each session, and that distance is set by **a finish date for the book**. Progression comes from **the app suggesting the dates**, each book slightly more ambitious than the last.

@@ -2,6 +2,9 @@ package com.agilepixel.tsundoku.books
 
 import android.util.Log
 import com.agilepixel.tsundoku.core.book.BookDetails
+import com.agilepixel.tsundoku.core.book.BookFacts
+import com.agilepixel.tsundoku.core.book.Contribution
+import com.agilepixel.tsundoku.core.book.FactAction
 import com.agilepixel.tsundoku.core.book.Chapters
 import com.agilepixel.tsundoku.core.book.Isbn
 import com.google.firebase.firestore.DocumentSnapshot
@@ -27,15 +30,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 class FirestoreLibraryRepository @Inject constructor(private val db: FirebaseFirestore) : LibraryRepository {
 
   override suspend fun findEdition(isbn: Isbn): BookDetails? {
-    val snapshot =
-      try {
-        // One read. With no connection Firestore answers from its on-device copy after a pause;
-        // if even that takes too long, treat the catalogue as unreachable for now.
-        withTimeoutOrNull(READ_TIMEOUT_MS) { db.collection(EDITIONS).document(isbn.isbn13).get().await() }
-          ?: throw LibraryUnavailableException()
-      } catch (e: FirebaseFirestoreException) {
-        throw LibraryUnavailableException(e)
-      }
+    val snapshot = editionSnapshot(isbn)
     if (!snapshot.exists()) return null
     return BookDetails(
       isbn = isbn,
@@ -44,9 +39,23 @@ class FirestoreLibraryRepository @Inject constructor(private val db: FirebaseFir
       publisher = snapshot.getString("publisher"),
       coverUrl = snapshot.getString("coverUrl"),
       pageCount = snapshot.getLong("pageCount")?.toInt(),
-      chapters = Chapters.decode(snapshot.getString("chapterStarts"), snapshot.getString("chapterTitles")),
+      chapters = snapshot.chapters(),
     )
   }
+
+  /**
+   * One read of the shared edition. With no connection Firestore answers from its on-device copy
+   * after a pause; if even that takes too long, the catalogue is treated as unreachable for now.
+   */
+  private suspend fun editionSnapshot(isbn: Isbn): DocumentSnapshot =
+    try {
+      withTimeoutOrNull(READ_TIMEOUT_MS) { db.collection(EDITIONS).document(isbn.isbn13).get().await() }
+        ?: throw LibraryUnavailableException()
+    } catch (e: FirebaseFirestoreException) {
+      throw LibraryUnavailableException(e)
+    }
+
+  private fun DocumentSnapshot.chapters() = Chapters.decode(getString("chapterStarts"), getString("chapterTitles"))
 
   override suspend fun addToShelf(uid: String, book: BookDetails, inCatalogue: Boolean) {
     val shareEdition = !inCatalogue && book.title != null
@@ -84,7 +93,7 @@ class FirestoreLibraryRepository @Inject constructor(private val db: FirebaseFir
     val edition = db.collection(EDITIONS).document(book.isbn.isbn13)
     val facts = factFields(book)
     if (facts.isNotEmpty()) {
-      set(edition.collection("proposals").document(uid), facts + mapOf("updatedAt" to FieldValue.serverTimestamp()))
+      set(edition.collection(PROPOSALS).document(uid), facts + mapOf("updatedAt" to FieldValue.serverTimestamp()))
     }
     set(
       edition,
@@ -119,13 +128,162 @@ class FirestoreLibraryRepository @Inject constructor(private val db: FirebaseFir
     )
   }
 
-  private fun factFields(book: BookDetails): Map<String, Any> = buildMap {
-    book.pageCount?.let { put("pageCount", it) }
-    if (book.chapters.isNotEmpty() && Chapters.problemWith(book.chapters, book.pageCount) == null) {
-      put("chapterStarts", Chapters.encodeStarts(book.chapters))
-      Chapters.encodeTitles(book.chapters).takeIf { it.isNotBlank() }?.let { put("chapterTitles", it) }
+  private fun factFields(book: BookDetails) = factFields(BookFacts(book.pageCount, book.chapters))
+
+  /** Page count and chapters in their stored form. Chapters that do not make sense are left out. */
+  private fun factFields(facts: BookFacts): Map<String, Any> = buildMap {
+    facts.pageCount?.let { put("pageCount", it) }
+    if (facts.chapters.isNotEmpty() && Chapters.problemWith(facts.chapters, facts.pageCount) == null) {
+      put("chapterStarts", Chapters.encodeStarts(facts.chapters))
+      Chapters.encodeTitles(facts.chapters).takeIf { it.isNotBlank() }?.let { put("chapterTitles", it) }
     }
   }
+
+  override suspend fun shelfBook(uid: String, bookId: String): ShelfBookDetails? {
+    val snapshot =
+      try {
+        withTimeoutOrNull(READ_TIMEOUT_MS) { shelfRef(uid, bookId).get().await() } ?: throw LibraryUnavailableException()
+      } catch (e: FirebaseFirestoreException) {
+        throw LibraryUnavailableException(e)
+      }
+    if (!snapshot.exists()) return null
+    return ShelfBookDetails(
+      id = bookId,
+      isbn = Isbn.parse(bookId),
+      title = snapshot.getString("title").orEmpty().takeUnless { it == bookId }.orEmpty(),
+      authors = snapshot.getString("authors").orEmpty(),
+      pageCount = snapshot.getLong("pageCount")?.toInt(),
+      chapters = snapshot.chapters(),
+    )
+  }
+
+  override suspend fun saveDetails(uid: String, bookId: String, edit: BookEdit): SaveOutcome {
+    val isbn = Isbn.parse(bookId)
+    val mine = BookFacts(edit.pageCount, edit.chapters)
+    val myFacts = factFields(mine)
+
+    // The reader's own copy always takes their values, whatever happens to the shared record.
+    fun WriteBatch.updateOwnCopy() {
+      update(
+        shelfRef(uid, bookId),
+        mapOf(
+          "title" to edit.title.trim().ifEmpty { bookId }.take(MAX_TITLE),
+          "authors" to edit.authors.trim().take(MAX_AUTHORS),
+          "pageCount" to (myFacts["pageCount"] ?: FieldValue.delete()),
+          "chapterStarts" to (myFacts["chapterStarts"] ?: FieldValue.delete()),
+          "chapterTitles" to (myFacts["chapterTitles"] ?: FieldValue.delete()),
+          "updatedAt" to FieldValue.serverTimestamp(),
+        ),
+      )
+    }
+
+    if (isbn == null) {
+      commitOrUnavailable(db.batch().apply { updateOwnCopy() })
+      return SaveOutcome.SavedForYou
+    }
+
+    val edition = db.collection(EDITIONS).document(isbn.isbn13)
+    fun WriteBatch.recordProposal() {
+      set(edition.collection(PROPOSALS).document(uid), myFacts + mapOf("updatedAt" to FieldValue.serverTimestamp()))
+    }
+
+    val snapshot =
+      try {
+        editionSnapshot(isbn)
+      } catch (e: LibraryUnavailableException) {
+        // The catalogue cannot be consulted. Keep the reader's work; it is offered again next time.
+        commitOrUnavailable(db.batch().apply { updateOwnCopy(); recordProposal() })
+        return SaveOutcome.SavedForYou
+      }
+
+    val shared = if (snapshot.exists()) BookFacts(snapshot.getLong("pageCount")?.toInt(), snapshot.chapters()) else null
+    val plan = Contribution.plan(shared, mine)
+    val pageCountAgreedBy = if (plan.pageCount == FactAction.NeedsAgreement) readerAgreeing(isbn, uid, "pageCount", myFacts["pageCount"]) else null
+    val chaptersAgreedBy =
+      if (plan.chapterStarts == FactAction.NeedsAgreement) readerAgreeing(isbn, uid, "chapterStarts", myFacts["chapterStarts"]) else null
+
+    val title = edit.title.trim()
+    var touchesCatalogue = snapshot.exists()
+    val shareWithCatalogue: (WriteBatch.() -> Unit)? =
+      when {
+        !snapshot.exists() && title.isEmpty() -> null
+        !snapshot.exists() -> {
+          touchesCatalogue = true
+          {
+            set(
+              edition,
+              mapOf("title" to title.take(MAX_TITLE), "authors" to edit.authors.trim().take(MAX_AUTHORS)) +
+                myFacts +
+                mapOf("createdAt" to FieldValue.serverTimestamp(), "updatedAt" to FieldValue.serverTimestamp()),
+            )
+          }
+        }
+        else -> {
+          val changes = buildMap<String, Any> {
+            if (snapshot.getString("authors").isNullOrBlank() && edit.authors.isNotBlank()) put("authors", edit.authors.trim().take(MAX_AUTHORS))
+            val setPageCount = plan.pageCount == FactAction.Fill || pageCountAgreedBy != null
+            if (setPageCount) myFacts["pageCount"]?.let { put("pageCount", it) }
+            if (pageCountAgreedBy != null) put("pageCountAgreedBy", pageCountAgreedBy)
+            val setChapters = plan.chapterStarts == FactAction.Fill || chaptersAgreedBy != null
+            if (setChapters) {
+              myFacts["chapterStarts"]?.let { put("chapterStarts", it) }
+              // Titles travel with the reader who sets the start pages; with none, any old ones go.
+              put("chapterTitles", myFacts["chapterTitles"] ?: FieldValue.delete())
+            }
+            if (chaptersAgreedBy != null) put("chaptersAgreedBy", chaptersAgreedBy)
+            if (plan.fillChapterTitles) myFacts["chapterTitles"]?.let { put("chapterTitles", it) }
+          }
+          if (changes.isEmpty()) null else ({ update(edition, changes + mapOf("updatedAt" to FieldValue.serverTimestamp())) })
+        }
+      }
+
+    val sharedAsPlanned =
+      try {
+        commit(db.batch().apply { updateOwnCopy(); recordProposal(); shareWithCatalogue?.invoke(this) })
+        true
+      } catch (e: FirebaseFirestoreException) {
+        if (shareWithCatalogue == null || e.code != FirebaseFirestoreException.Code.PERMISSION_DENIED) throw LibraryUnavailableException(e)
+        // The shared record changed under us (another reader got there first). Keep the reader's
+        // own copy and proposal; the catalogue is left as the other reader made it.
+        Log.i(TAG, "Edition $isbn could not be updated; saving the reader's copy and proposal only")
+        commitOrUnavailable(db.batch().apply { updateOwnCopy(); recordProposal() })
+        false
+      }
+
+    val waiting =
+      (plan.pageCount == FactAction.NeedsAgreement && pageCountAgreedBy == null) ||
+        (plan.chapterStarts == FactAction.NeedsAgreement && chaptersAgreedBy == null)
+    return when {
+      waiting || !sharedAsPlanned -> if (touchesCatalogue) SaveOutcome.AwaitingAgreement else SaveOutcome.SavedForYou
+      touchesCatalogue && myFacts.isNotEmpty() -> SaveOutcome.Shared
+      else -> SaveOutcome.SavedForYou
+    }
+  }
+
+  /** Another reader whose proposal holds the same value for [field], if there is one. */
+  private suspend fun readerAgreeing(isbn: Isbn, uid: String, field: String, value: Any?): String? {
+    if (value == null) return null
+    return try {
+      withTimeoutOrNull(READ_TIMEOUT_MS) {
+        db.collection(EDITIONS).document(isbn.isbn13).collection(PROPOSALS).whereEqualTo(field, value).limit(3).get().await()
+      }
+        ?.documents
+        ?.firstOrNull { it.id != uid }
+        ?.id
+    } catch (e: FirebaseFirestoreException) {
+      null
+    }
+  }
+
+  private suspend fun commitOrUnavailable(batch: WriteBatch) {
+    try {
+      commit(batch)
+    } catch (e: FirebaseFirestoreException) {
+      throw LibraryUnavailableException(e)
+    }
+  }
+
+  private fun shelfRef(uid: String, bookId: String) = db.collection(USERS).document(uid).collection(BOOKS).document(bookId)
 
   override fun shelf(uid: String): Flow<List<ShelfBook>> = callbackFlow {
     val registration =
@@ -164,6 +322,7 @@ class FirestoreLibraryRepository @Inject constructor(private val db: FirebaseFir
     const val EDITIONS = "editions"
     const val USERS = "users"
     const val BOOKS = "books"
+    const val PROPOSALS = "proposals"
     const val STATUS_UP_NEXT = "upNext"
     const val READ_TIMEOUT_MS = 6000L
     const val WRITE_TIMEOUT_MS = 4000L

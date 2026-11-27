@@ -2,6 +2,7 @@ package com.agilepixel.tsundoku.ui.shelf
 
 import android.content.res.Configuration
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -49,6 +50,7 @@ import com.agilepixel.tsundoku.ui.theme.TsundokuTheme
 fun ShelfScreen(
   books: List<ShelfBook>,
   onAddBook: () -> Unit,
+  onOpenBook: (String) -> Unit,
   onOpenAccount: () -> Unit,
   modifier: Modifier = Modifier,
 ) {
@@ -94,18 +96,21 @@ fun ShelfScreen(
         contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 96.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
       ) {
-        items(books, key = { it.id }) { book -> ShelfRow(book) }
+        items(books, key = { it.id }) { book -> ShelfRow(book, onClick = { onOpenBook(book.id) }) }
       }
     }
   }
 }
 
 @Composable
-private fun ShelfRow(book: ShelfBook) {
+private fun ShelfRow(book: ShelfBook, onClick: () -> Unit) {
+  val openLabel = stringResource(R.string.shelf_open_details, if (book.isUnidentified) book.id else book.title)
   Row(
     modifier =
       Modifier.fillMaxWidth()
-        .background(MaterialTheme.colorScheme.surfaceContainerLow, RoundedCornerShape(16.dp))
+        .clip(RoundedCornerShape(16.dp))
+        .background(MaterialTheme.colorScheme.surfaceContainerLow)
+        .clickable(onClickLabel = openLabel, onClick = onClick)
         .padding(12.dp),
     horizontalArrangement = Arrangement.spacedBy(14.dp),
     verticalAlignment = Alignment.CenterVertically,
@@ -174,12 +179,12 @@ private val previewBooks =
 @Preview(name = "Shelf, dark", showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES)
 @Composable
 private fun ShelfPreview() {
-  TsundokuTheme { ShelfScreen(books = previewBooks, onAddBook = {}, onOpenAccount = {}) }
+  TsundokuTheme { ShelfScreen(books = previewBooks, onAddBook = {}, onOpenBook = {}, onOpenAccount = {}) }
 }
 
 @Preview(name = "Empty shelf, light", showBackground = true)
 @Preview(name = "Empty shelf, dark", showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES)
 @Composable
 private fun EmptyShelfPreview() {
-  TsundokuTheme { ShelfScreen(books = emptyList(), onAddBook = {}, onOpenAccount = {}) }
+  TsundokuTheme { ShelfScreen(books = emptyList(), onAddBook = {}, onOpenBook = {}, onOpenAccount = {}) }
 }

@@ -66,4 +66,33 @@
     <string name="add_added">Added: %1$s</string>
     <string name="add_added_count">%1$d added to Up next</string>
     <string name="book_cover_description">Cover of %1$s</string>
+
+    <!-- Book details -->
+    <string name="edit_title">Book details</string>
+    <string name="edit_field_title">Title</string>
+    <string name="edit_field_authors">Author</string>
+    <string name="edit_field_page_count">Pages</string>
+    <string name="edit_field_page_count_hint">The number on the last page of the story.</string>
+    <string name="edit_chapters_heading">Chapters</string>
+    <string name="edit_chapters_hint">Copy the page each chapter starts on from the contents page. Names are optional. This lets a session stop at the end of a chapter.</string>
+    <string name="edit_chapter_page">Page</string>
+    <string name="edit_chapter_name">Chapter %1$d name</string>
+    <string name="edit_chapter_remove">Remove chapter %1$d</string>
+    <string name="edit_chapter_add">Add a chapter</string>
+    <string name="edit_save">Save</string>
+    <string name="edit_saving">Saving…</string>
+    <string name="edit_shared_note">What you enter also helps other readers with this edition (ISBN %1$s).</string>
+    <string name="edit_could_not_load">This book couldn\'t be opened just now. Check your connection and try again.</string>
+    <string name="edit_problem_page_count">Pages needs to be a number from 1 to 20,000.</string>
+    <string name="edit_problem_chapter_page">Each chapter needs the page it starts on, from 1 upwards.</string>
+    <string name="edit_problem_chapter_order">Each chapter needs to start on a later page than the one before it.</string>
+    <string name="edit_problem_chapter_beyond">A chapter starts after the last page. Check the page count or that chapter\'s page.</string>
+    <string name="edit_problem_too_many">That is more chapters than can be stored for one book (400).</string>
+    <string name="edit_problem_save">That didn\'t save. Check your connection and try again. What you typed is still here.</string>
+    <string name="edit_saved_title">Saved</string>
+    <string name="edit_saved_shared">Your shelf is updated, and other readers of this edition will see these details too. Thank you.</string>
+    <string name="edit_saved_awaiting">Your shelf is updated. The shared record says something different, so it will change once another reader enters the same as you.</string>
+    <string name="edit_saved_for_you">Your shelf is updated.</string>
+    <string name="edit_done">Done</string>
+    <string name="shelf_open_details">Details for %1$s</string>
 </resources>

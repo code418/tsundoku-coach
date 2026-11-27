@@ -11,12 +11,17 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onRoot
 import androidx.test.platform.app.InstrumentationRegistry
 import com.agilepixel.tsundoku.books.FoundBook
+import com.agilepixel.tsundoku.books.SaveOutcome
 import com.agilepixel.tsundoku.books.ShelfBook
 import com.agilepixel.tsundoku.core.book.BookDetails
 import com.agilepixel.tsundoku.core.book.Isbn
 import com.agilepixel.tsundoku.ui.addbook.AddBookPhase
 import com.agilepixel.tsundoku.ui.addbook.AddBookScreen
 import com.agilepixel.tsundoku.ui.addbook.AddBookUiState
+import com.agilepixel.tsundoku.ui.editbook.ChapterRow
+import com.agilepixel.tsundoku.ui.editbook.EditBookScreen
+import com.agilepixel.tsundoku.ui.editbook.EditBookUiState
+import com.agilepixel.tsundoku.ui.editbook.EditProblem
 import com.agilepixel.tsundoku.ui.shelf.ShelfScreen
 import com.agilepixel.tsundoku.ui.theme.TsundokuTheme
 import java.io.File
@@ -44,9 +49,9 @@ class ScreenshotsTest {
       alreadyOnShelf = false,
     )
 
-  @Test fun shelf() = capture("shelf") { ShelfScreen(books = books, onAddBook = {}, onOpenAccount = {}) }
+  @Test fun shelf() = capture("shelf") { ShelfScreen(books = books, onAddBook = {}, onOpenBook = {}, onOpenAccount = {}) }
 
-  @Test fun emptyShelf() = capture("shelf_empty") { ShelfScreen(books = emptyList(), onAddBook = {}, onOpenAccount = {}) }
+  @Test fun emptyShelf() = capture("shelf_empty") { ShelfScreen(books = emptyList(), onAddBook = {}, onOpenBook = {}, onOpenAccount = {}) }
 
   @Test fun addBookFound() = capture("add_found") { AddBook(AddBookUiState(phase = found, added = listOf("Fantastic Mr. Fox"))) }
 
@@ -59,6 +64,27 @@ class ScreenshotsTest {
     }
 
   @Test fun addBookOffline() = capture("add_offline") { AddBook(AddBookUiState(phase = AddBookPhase.Offline(isbn))) }
+
+  private val editing =
+    EditBookUiState(
+      loading = false,
+      isbn = "9780141441146",
+      title = "Jane Eyre",
+      authors = "Charlotte Brontë",
+      pageCount = "532",
+      chapters = listOf(ChapterRow(0, "1", "Gateshead"), ChapterRow(1, "15", ""), ChapterRow(2, "", "")),
+    )
+
+  @Test fun editBook() = capture("edit") { EditBook(editing) }
+
+  @Test fun editBookProblem() = capture("edit_problem") { EditBook(editing.copy(problem = EditProblem.ChaptersOutOfOrder)) }
+
+  @Test fun editBookSavedWaiting() = capture("edit_saved_waiting") { EditBook(editing.copy(outcome = SaveOutcome.AwaitingAgreement)) }
+
+  @Composable
+  private fun EditBook(state: EditBookUiState) {
+    EditBookScreen(state, {}, {}, {}, {}, {}, {}, { _, _ -> }, { _, _ -> }, {})
+  }
 
   @Composable
   private fun AddBook(state: AddBookUiState) {
