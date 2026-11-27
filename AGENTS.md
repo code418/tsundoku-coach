@@ -39,12 +39,14 @@ These are product decisions, not style preferences. Do not trade them away for c
 - **Shared book data is edition-specific**, keyed by ISBN-13, because page numbers differ between editions. A reader's correction applies to their own copy at once and reaches the shared record only when a second reader agrees.
 - **Sign-in is required** before any use, Google sign-in only for now.
 - **Look and feel** borrows general fitness-app patterns (target card, session summary, charts) but nothing that identifies a specific app.
+- **Visual style is "warm and bookish", in light and dark.** Paper-toned surfaces, deep green as the one strong accent, bookmark red used sparingly, Literata (serif) for titles and the big page number, Figtree (sans) for everything else. Every screen must work in both light and dark mode.
 
 ## How to work here
 
 - **Logic goes in `core/`, test-first.** Pacing, validation and anything else that can be expressed without Android belongs there with tests written before the code. `app/` should stay thin.
 - **Versions live only in `gradle/libs.versions.toml`.** Look up current versions; do not pin from memory.
 - **Compose BOM is held at 2026.09.00 on purpose.** Newer releases need compile SDK 37.1. Raise the BOM and `compileSdk` together.
+- **Use the theme, never literal colours.** Colours come from `MaterialTheme.colorScheme` and text styles from `MaterialTheme.typography` (`app/.../ui/theme/`). The role of each colour is described at the top of `Color.kt`. Dynamic (wallpaper) colour is off on purpose. `ColorContrastTest` must keep passing when a colour changes. Give every screen a light and a dark `@Preview`.
 - **Dependency injection is Hilt** (with KSP). Repositories are interfaces bound in `app/.../di/`.
 - **Navigation is Navigation 3**; screens are entries in `Navigation.kt`.
 - **User-facing text goes in string resources**, written to the tone rules above.
