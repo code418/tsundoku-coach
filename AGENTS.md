@@ -1,0 +1,52 @@
+# Tsundoku Trainer: guide for coding agents
+
+An Android app that trains people to read more, the way a couch-to-5k plan trains a runner. A reader scans a book's barcode, the app learns its page count and chapter page numbers, and each session it says "read up to page X". Session logs build a profile of the reader's ability and future sessions adapt to it.
+
+The full design, including what was decided and why, is in [`docs/superpowers/specs/2026-11-27-tsundoku-trainer-design.md`](docs/superpowers/specs/2026-11-27-tsundoku-trainer-design.md). Read the relevant section before changing behaviour. Its "Build order" lists the milestones; M0 (scaffold) is done.
+
+## Layout
+
+| Path | What it holds |
+|---|---|
+| `core/` | Pure Kotlin, no Android. Book rules (ISBN, chapters), pacing, progression. |
+| `app/` | The Android app: Compose UI, view models, repositories, dependency injection. |
+| `firebase/` | Firestore security rules and their tests (arrives in M2). |
+| `docs/superpowers/specs/` | Design documents. |
+| `gradle/libs.versions.toml` | Every dependency version. |
+
+Application ID and package: `com.agilepixel.tsundoku`. Core logic lives under `com.agilepixel.tsundoku.core`.
+
+## Commands
+
+```bash
+./gradlew :core:test            # logic tests, fast, no Android needed
+./gradlew testDebugUnitTest     # app unit tests
+./gradlew lintDebug             # Android lint
+./gradlew assembleDebug         # build the debug APK
+./gradlew :core:test assembleDebug testDebugUnitTest lintDebug   # everything, before committing
+```
+
+Requires JDK 17 and an Android SDK with platform 37.0. `local.properties` (not committed) must point at the SDK.
+
+## Rules that come from the design
+
+These are product decisions, not style preferences. Do not trade them away for convenience.
+
+- **Tone: never bullying or judgemental.** No streaks, no "you missed", no "welcome back, it's been N days", no red or warning states for reading behaviour, no comparisons with other people. Copy describes what is next and celebrates what was done; it never mentions what was not done. Gaps in reading are not remarked on; the app re-paces silently.
+- **Free tier first.** The app runs on Firebase's free Spark plan. No Cloud Functions, no paid APIs, no server code. Everything runs in the app, guarded by Firestore security rules and App Check. Keep Firestore reads and writes low: one document per book edition, cache on the device, no listeners on shared data. If a feature seems to need a server, stop and raise it.
+- **Quota exhaustion must degrade calmly.** When Firestore refuses a request, keep working from the on-device copy and show a calm message. Never loop retries.
+- **AI never supplies facts or links by itself.** It only picks and describes from candidates the app fetched. Anything AI-written is labelled and can be flagged as inaccurate by the reader.
+- **Shared book data is edition-specific**, keyed by ISBN-13, because page numbers differ between editions. A reader's correction applies to their own copy at once and reaches the shared record only when a second reader agrees.
+- **Sign-in is required** before any use, Google sign-in only for now.
+- **Look and feel** borrows general fitness-app patterns (target card, session summary, charts) but nothing that identifies a specific app.
+
+## How to work here
+
+- **Logic goes in `core/`, test-first.** Pacing, validation and anything else that can be expressed without Android belongs there with tests written before the code. `app/` should stay thin.
+- **Versions live only in `gradle/libs.versions.toml`.** Look up current versions; do not pin from memory.
+- **Compose BOM is held at 2026.09.00 on purpose.** Newer releases need compile SDK 37.1. Raise the BOM and `compileSdk` together.
+- **Dependency injection is Hilt** (with KSP). Repositories are interfaces bound in `app/.../di/`.
+- **Navigation is Navigation 3**; screens are entries in `Navigation.kt`.
+- **User-facing text goes in string resources**, written to the tone rules above.
+- **Creating or changing cloud resources** (the Firebase project, its plan, security rules deployment) needs the owner's confirmation first.
+- Commit only when asked. Use Conventional Commits (`feat:`, `fix:`, `chore:`, `docs:`, `test:`).
