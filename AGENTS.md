@@ -40,7 +40,7 @@ These are product decisions, not style preferences. Do not trade them away for c
 - **Shared book data is edition-specific**, keyed by ISBN-13, because page numbers differ between editions. A reader's correction applies to their own copy at once and reaches the shared record only when a second reader agrees.
 - **Sign-in is required** before any use, Google sign-in only for now.
 - **Look and feel** borrows general fitness-app patterns (target card, session summary, charts) but nothing that identifies a specific app.
-- **Visual style is "warm and bookish", in light and dark.** Paper-toned surfaces, deep green as the one strong accent, bookmark red used sparingly, Literata (serif) for titles and the big page number, Figtree (sans) for everything else. Every screen must work in both light and dark mode.
+- **Visual style is "warm and bookish", in light and dark.** Paper-toned surfaces, deep green as the one strong accent, bookmark red used sparingly, EB Garamond (serif) for titles and the big page number, Work Sans (sans) for everything else. EB Garamond has fine strokes, so it is used only at 22sp and above and never lighter than Medium. Every screen must work in both light and dark mode.
 
 ## How to work here
 
