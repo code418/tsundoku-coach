@@ -4,6 +4,8 @@ import android.content.Context
 import com.agilepixel.tsundoku.BuildConfig
 import com.agilepixel.tsundoku.auth.AuthRepository
 import com.agilepixel.tsundoku.auth.FirebaseAuthRepository
+import com.agilepixel.tsundoku.auth.FirestoreReaderDataEraser
+import com.agilepixel.tsundoku.auth.ReaderDataEraser
 import com.agilepixel.tsundoku.books.BookSource
 import com.agilepixel.tsundoku.books.ChapterNameSource
 import com.agilepixel.tsundoku.books.FirestoreLibraryRepository
@@ -17,6 +19,8 @@ import com.agilepixel.tsundoku.reading.FirestoreReadingRepository
 import com.agilepixel.tsundoku.reading.ReadingRepository
 import com.agilepixel.tsundoku.reading.ReviewPreferences
 import com.agilepixel.tsundoku.reading.StoredReviewPreferences
+import com.agilepixel.tsundoku.remind.Reminders
+import com.agilepixel.tsundoku.remind.StoredReminders
 import com.google.firebase.Firebase
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.auth
@@ -38,6 +42,8 @@ import javax.inject.Singleton
 @InstallIn(SingletonComponent::class)
 abstract class DataModule {
   @Binds @Singleton abstract fun bindAuthRepository(impl: FirebaseAuthRepository): AuthRepository
+
+  @Binds @Singleton abstract fun bindReaderDataEraser(impl: FirestoreReaderDataEraser): ReaderDataEraser
 
   @Binds @Singleton abstract fun bindLibraryRepository(impl: FirestoreLibraryRepository): LibraryRepository
 
@@ -62,6 +68,8 @@ object BookSourcesModule {
   @Provides @Singleton fun provideChapterNameSource(): ChapterNameSource = OpenLibraryChapterNames()
 
   @Provides @Singleton fun provideRelatedSource(): RelatedSource = FreeRelatedSource()
+
+  @Provides @Singleton fun provideReminders(@ApplicationContext context: Context): Reminders = StoredReminders(context)
 
   @Provides
   @Singleton

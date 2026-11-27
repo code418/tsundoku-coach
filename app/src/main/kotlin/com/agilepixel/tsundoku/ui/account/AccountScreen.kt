@@ -1,6 +1,11 @@
 package com.agilepixel.tsundoku.ui.account
 
+import android.Manifest
+import android.content.pm.PackageManager
 import android.content.res.Configuration
+import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -30,10 +35,12 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
 import com.agilepixel.tsundoku.R
 import com.agilepixel.tsundoku.auth.AuthMessage
 import com.agilepixel.tsundoku.auth.SignedInUser
@@ -53,6 +60,8 @@ fun AccountScreen(
   message: AuthMessage?,
   reviewSites: Set<ReviewService>,
   onToggleReviewSite: (ReviewService, Boolean) -> Unit,
+  remindersOn: Boolean,
+  onSetReminders: (Boolean) -> Unit,
   onSignOut: () -> Unit,
   onDeleteAccount: () -> Unit,
   modifier: Modifier = Modifier,
@@ -75,6 +84,8 @@ fun AccountScreen(
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
       )
+
+      RemindersSetting(remindersOn, onSetReminders)
 
       Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Text(stringResource(R.string.account_review_heading), style = MaterialTheme.typography.titleLarge)
@@ -144,6 +155,45 @@ fun AccountScreen(
   }
 }
 
+/**
+ * The reminders switch. Switching it on asks the phone for permission to show notifications
+ * (needed from Android 13); if that is refused the switch stays off and a line explains why.
+ */
+@Composable
+private fun RemindersSetting(remindersOn: Boolean, onSetReminders: (Boolean) -> Unit) {
+  val context = LocalContext.current
+  var refused by rememberSaveable { mutableStateOf(false) }
+  val askPermission =
+    rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+      refused = !granted
+      if (granted) onSetReminders(true)
+    }
+  Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    Row(
+      Modifier.fillMaxWidth()
+        .toggleable(value = remindersOn, role = Role.Switch) { wanted ->
+          val allowed = Build.VERSION.SDK_INT < 33 || ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
+          when {
+            !wanted -> onSetReminders(false)
+            allowed -> onSetReminders(true)
+            else -> askPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+          }
+        }
+        .heightIn(min = 48.dp),
+      verticalAlignment = Alignment.CenterVertically,
+      horizontalArrangement = Arrangement.SpaceBetween,
+    ) {
+      Text(stringResource(R.string.reminder_setting), style = MaterialTheme.typography.titleLarge)
+      Switch(checked = remindersOn, onCheckedChange = null)
+    }
+    Text(
+      stringResource(if (refused) R.string.reminder_permission_needed else R.string.reminder_setting_hint),
+      style = MaterialTheme.typography.bodyMedium,
+      color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+  }
+}
+
 @Preview(name = "Account, light", showBackground = true)
 @Preview(name = "Account, dark", showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES)
 @Composable
@@ -155,6 +205,8 @@ private fun AccountPreview() {
       message = null,
       reviewSites = setOf(ReviewService.Goodreads),
       onToggleReviewSite = { _, _ -> },
+      remindersOn = true,
+      onSetReminders = {},
       onSignOut = {},
       onDeleteAccount = {},
     )

@@ -38,8 +38,8 @@ interface AuthRepository {
   fun signOut()
 
   /**
-   * Deletes the reader's account. Google is asked to confirm who they are first, because Firebase
-   * refuses to delete an account that has not signed in recently.
+   * Deletes the reader's account and everything stored for them. Google is asked to confirm who
+   * they are first, because Firebase refuses to delete an account that has not signed in recently.
    */
   suspend fun deleteAccount(activityContext: Context): AuthOutcome
 }

@@ -274,6 +274,8 @@ private fun MainNavigation(
             AccountScreen(
               reviewSites = reviewSites,
               onToggleReviewSite = reviewViewModel::onToggle,
+              remindersOn = reviewViewModel.remindersOn.collectAsStateWithLifecycle().value,
+              onSetReminders = reviewViewModel::onSetReminders,
               user = user,
               busy = state.busy,
               message = state.message,

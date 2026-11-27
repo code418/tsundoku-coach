@@ -1,5 +1,7 @@
 package com.agilepixel.tsundoku
 
+import com.agilepixel.tsundoku.auth.FirestoreReaderDataEraser
+import com.agilepixel.tsundoku.books.BookEdit
 import com.agilepixel.tsundoku.books.FirestoreLibraryRepository
 import com.agilepixel.tsundoku.books.ShelfBook
 import com.agilepixel.tsundoku.core.book.BookDetails
@@ -121,6 +123,25 @@ class FirestoreReadingRepositoryTest {
     val noGoal = weekends.copy(goalDaysPerBook = null, longerDays = emptySet())
     reading.saveProfile(uid, noGoal)
     assertEquals(noGoal, withTimeout(10_000) { reading.profile(uid).first { it == noGoal } })
+  }
+
+  @Test
+  fun deletingAnAccountRemovesEverythingStoredForTheReader() = runBlocking {
+    val db = Firebase.firestore
+    reading.startBook(uid, id, today.plusDays(30), currentPage = 40)
+    reading.logSession(uid, ReadingSession(id, today, 40, 62, minutes = 30), targetPage = 60, finishedBook = false)
+    reading.saveProfile(uid, ReaderProfile(goalDaysPerBook = 14))
+    library.saveDetails(uid, id, BookEdit("Jane Eyre", "Charlotte Brontë", 532, emptyList()))
+    val proposal = db.collection("editions").document(id).collection("proposals").document(uid)
+    assertEquals(true, proposal.get(Source.SERVER).await().exists())
+
+    FirestoreReaderDataEraser(db).erase(uid)
+
+    val user = db.collection("users").document(uid)
+    assertEquals(false, user.get(Source.SERVER).await().exists())
+    assertEquals(0, user.collection("books").get(Source.SERVER).await().size())
+    assertEquals(0, user.collection("sessions").get(Source.SERVER).await().size())
+    assertEquals(false, proposal.get(Source.SERVER).await().exists())
   }
 
   companion object {

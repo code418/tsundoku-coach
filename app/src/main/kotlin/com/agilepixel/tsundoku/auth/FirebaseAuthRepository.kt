@@ -26,7 +26,7 @@ import kotlinx.coroutines.tasks.await
 
 /** Google sign-in through Android's Credential Manager, with the account held by Firebase. */
 @Singleton
-class FirebaseAuthRepository @Inject constructor(private val auth: FirebaseAuth) : AuthRepository {
+class FirebaseAuthRepository @Inject constructor(private val auth: FirebaseAuth, private val eraser: ReaderDataEraser) : AuthRepository {
 
   override val user: Flow<SignedInUser?> =
     callbackFlow {
@@ -48,6 +48,9 @@ class FirebaseAuthRepository @Inject constructor(private val auth: FirebaseAuth)
     val outcome =
       withGoogleCredential(activityContext) { credential ->
         current.reauthenticate(credential).await()
+        // The reader's data goes first, while they can still be identified to the database. If
+        // that fails the account is kept, so they can try again and nothing is orphaned.
+        eraser.erase(current.uid)
         current.delete().await()
       }
     if (outcome == AuthOutcome.Success) forgetGoogleChoice(activityContext)

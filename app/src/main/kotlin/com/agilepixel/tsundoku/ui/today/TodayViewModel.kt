@@ -5,8 +5,10 @@ import androidx.lifecycle.viewModelScope
 import com.agilepixel.tsundoku.auth.AuthRepository
 import com.agilepixel.tsundoku.books.LibraryRepository
 import com.agilepixel.tsundoku.books.LibraryUnavailableException
+import com.agilepixel.tsundoku.books.ShelfBook
 import com.agilepixel.tsundoku.reading.ReadingRepository
 import com.agilepixel.tsundoku.reading.Today
+import com.agilepixel.tsundoku.remind.Reminders
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -28,6 +30,7 @@ constructor(
   auth: AuthRepository,
   library: LibraryRepository,
   private val reading: ReadingRepository,
+  private val reminders: Reminders,
   today: Today,
 ) : ViewModel() {
 
@@ -38,6 +41,8 @@ constructor(
           flowOf(TodayUiState())
         } else {
           combine(library.shelf(user.uid), reading.sessions(user.uid), reading.profile(user.uid)) { shelf, sessions, profile ->
+              // Reminders decide from this snapshot, so they never need the network.
+              reminders.update(profile.effectiveReadingDays, shelf.any { it.status == ShelfBook.Status.Reading }, sessions.maxOfOrNull { it.day })
               TodayModel.build(today.date(), shelf, sessions, profile)
             }
             // When pacing has moved a finish date, save it quietly so every screen agrees.

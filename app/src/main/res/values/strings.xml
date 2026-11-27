@@ -440,4 +440,18 @@
 
     <string name="account_review_heading">Review sites</string>
     <string name="account_review_hint">Shown when you finish a book.</string>
+
+    <!-- ===== Reading reminders (optional, off unless switched on) ===== -->
+
+    <!-- Setting on the account screen, and its explanation. -->
+    <string name="reminder_setting">Reading reminders</string>
+    <string name="reminder_setting_hint">A gentle nudge in the evening on your reading days. It stops by itself if you\'re busy, and starts again when you next read.</string>
+    <!-- Shown if the phone has not allowed the app to send notifications. -->
+    <string name="reminder_permission_needed">To send reminders, allow notifications for Tsundoku Coach in your phone\'s settings.</string>
+    <!-- Name and description of the notification category, shown in the phone\'s settings. -->
+    <string name="reminder_channel_name">Reading reminders</string>
+    <string name="reminder_channel_description">An invitation to read on the days you chose.</string>
+    <!-- The reminder itself. An invitation, never a nag: no mention of time passed or pages owed. -->
+    <string name="reminder_title">A few pages today?</string>
+    <string name="reminder_text">Your book is ready when you are.</string>
 </resources>

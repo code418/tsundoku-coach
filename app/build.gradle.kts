@@ -7,6 +7,7 @@ plugins {
   alias(libs.plugins.ksp)
   alias(libs.plugins.hilt)
   alias(libs.plugins.google.services)
+  alias(libs.plugins.firebase.crashlytics)
 }
 
 fun localProperty(name: String): String {
@@ -95,6 +96,8 @@ dependencies {
   implementation(platform(libs.firebase.bom))
   implementation(libs.firebase.auth)
   implementation(libs.firebase.firestore)
+  // Crash reports, so problems readers hit are seen and fixed. Free on the Spark plan.
+  implementation(libs.firebase.crashlytics)
   // App Check: Play Integrity in release builds, a registered debug token in debug builds.
   releaseImplementation(libs.firebase.appcheck.playintegrity)
   debugImplementation(libs.firebase.appcheck.debug)
@@ -102,6 +105,9 @@ dependencies {
   implementation(libs.androidx.credentials.play.services.auth)
   implementation(libs.google.id)
   implementation(libs.kotlinx.coroutines.play.services)
+
+  // Background work: the optional daily reading reminder
+  implementation(libs.androidx.work.runtime)
 
   // Barcode scanning
   implementation(libs.androidx.camera.camera2)
