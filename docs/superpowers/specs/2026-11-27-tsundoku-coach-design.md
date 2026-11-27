@@ -42,6 +42,7 @@ What this rules in and out for the first version:
 - Project ID `tsundoku-coach-app` (`tsundoku-coach` was already taken), display name "Tsundoku Coach", on the Spark plan, owned by Richard's Agile Pixel account.
 - Android app `com.agilepixel.tsundoku` registered, with this machine's debug signing fingerprints. The release and Play signing fingerprints must be added before release or Google sign-in will fail in the published app.
 - Google sign-in enabled through `firebase.json` (`firebase deploy --only auth`). The support email shown on Google's consent screen is the owner's account address, chosen by Richard; it can be changed in the Google Cloud console.
+- Firestore database `(default)` created in `europe-west2` (London), chosen by Richard; the location is permanent. The security rules are deployed to it.
 - Enabling auth made Firebase add a "Default Web App" to the project; it supplies the client ID that Android sign-in needs and should not be deleted.
 
 ## What the public book databases give us (tested 2026-11-27)

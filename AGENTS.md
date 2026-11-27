@@ -2,7 +2,7 @@
 
 An Android app that trains people to read more, the way a couch-to-5k plan trains a runner. A reader scans a book's barcode, the app learns its page count and chapter page numbers, and each session it says "read up to page X". Session logs build a profile of the reader's ability and future sessions adapt to it.
 
-The full design, including what was decided and why, is in [`docs/superpowers/specs/2026-11-27-tsundoku-coach-design.md`](docs/superpowers/specs/2026-11-27-tsundoku-coach-design.md). Read the relevant section before changing behaviour. Its "Build order" lists the milestones; Done so far: M0 (scaffold), the theme from M0.5, and from M2 the Firebase project and the Google sign-in gate. Also from M2: App Check in the app and tested Firestore rules. Not yet done: the Firestore database itself has not been created, the rules are not deployed, and App Check is not registered or enforced in the console.
+The full design, including what was decided and why, is in [`docs/superpowers/specs/2026-11-27-tsundoku-coach-design.md`](docs/superpowers/specs/2026-11-27-tsundoku-coach-design.md). Read the relevant section before changing behaviour. Its "Build order" lists the milestones; Done so far: M0 (scaffold), the theme from M0.5, and from M2 the Firebase project and the Google sign-in gate. Also from M2: App Check in the app and tested Firestore rules. The Firestore database exists in `europe-west2` (London) with the rules deployed. Not yet done: App Check is not registered or enforced in the console, and the app does not read or write Firestore yet.
 
 ## Layout
 
@@ -47,7 +47,7 @@ firebase apps:sdkconfig ANDROID -o app/google-services.json
 
 ## Firebase
 
-Project `tsundoku-coach-app` (see `.firebaserc`), on the free Spark plan. `firebase.json` holds the sign-in provider config; deploy changes with `firebase deploy --only auth`. Google sign-in only works for builds signed with a fingerprint registered on the Firebase Android app (`firebase apps:android:sha:create`); each developer's debug key and the release key need adding.
+Project `tsundoku-coach-app` (see `.firebaserc`), on the free Spark plan. `firebase.json` holds the sign-in provider config; deploy changes with `firebase deploy --only auth`. Deploy rule changes with `npx firebase-tools@latest deploy --only firestore`, after the rules tests pass. Google sign-in only works for builds signed with a fingerprint registered on the Firebase Android app (`firebase apps:android:sha:create`); each developer's debug key and the release key need adding.
 
 ## Rules that come from the design
 
