@@ -14,7 +14,7 @@ Decided with Richard:
 - **Audience:** public Play Store release with accounts and cloud sync from day one.
 - **Registration:** a reader must register before using the app, through Firebase Authentication, with Google sign-in only to start with.
 - **Build approach:** native Android, Kotlin + Jetpack Compose, Firebase.
-- **Name:** Tsundoku Coach, chosen by Richard over the earlier working title "Tsundoku Trainer" as warmer and closer to the no-judgement tone (Play availability not yet checked). Firebase account: the owner's Agile Pixel Google account.
+- **Name:** Tsundoku Coach, chosen by Richard over the earlier working title "Tsundoku Trainer" (Play availability not yet checked). Firebase account: the owner's Agile Pixel Google account.
 
 Anti-goal: anything that adds guilt. No broken-streak shaming, no red "behind" warnings.
 
