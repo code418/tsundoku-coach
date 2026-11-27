@@ -1,110 +1,202 @@
-<resources>
-    <string name="app_name">Tsundoku Coach</string>
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Every piece of text a reader sees lives in this file, in British English. It is the source for
+  all translations, including Google Play's automatic app-string translation.
 
-    <!-- Welcome and sign-in -->
+  Notes for translators (human or machine):
+  * Tone: warm, calm and encouraging, like a friendly coach. Never scold, hurry or shame the reader.
+    Say what comes next and celebrate what was done; never point out what was not done.
+  * "Up next" is the name of the reader's shelf of books waiting to be read. Translate it the same
+    way everywhere.
+  * A "session" is one sitting of reading, like a training session.
+  * Text inside <xliff:g> tags is filled in by the app. Keep the tag, move it wherever the sentence
+    needs it, and do not translate what is inside. The "example" shows a typical value.
+-->
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2" xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- The app's name. A brand name: kept the same in every language. -->
+    <string name="app_name" translatable="false">Tsundoku Coach</string>
+
+    <!-- Punctuation that joins short facts on one line, as in "Reading · 532 pages". -->
+    <string name="fact_separator">" · "</string>
+    <!-- Punctuation that joins several authors' names, as in "Neil Gaiman, Terry Pratchett". -->
+    <string name="author_separator">", "</string>
+
+    <!-- A book's length. Shown on its own, e.g. under a title: "532 pages". -->
+    <plurals name="page_count">
+        <item quantity="one"><xliff:g id="count" example="1">%1$d</xliff:g> page</item>
+        <item quantity="other"><xliff:g id="count" example="532">%1$d</xliff:g> pages</item>
+    </plurals>
+
+    <!-- ===== Welcome and sign-in (the first screen a new reader sees) ===== -->
+
+    <!-- Large heading. The app's promise in a few words. -->
     <string name="welcome_title">Read more, a little at a time</string>
+    <!-- One short paragraph explaining what the app does. "Tsundoku Coach" is the app's name. -->
     <string name="welcome_body">Scan the books you own. Each session, Tsundoku Coach tells you how far to read, and it adjusts to whatever you manage.</string>
+    <!-- Three short benefits, shown as a bulleted list. -->
     <string name="welcome_points_pace">A clear stopping point for every session</string>
     <string name="welcome_points_adapts">A pace that adapts to your week</string>
     <string name="welcome_points_shelf">Your unread shelf, one book at a time</string>
+    <!-- Button. Starts sign-in with the reader's Google account. "Google" is a brand name. -->
     <string name="welcome_continue_google">Continue with Google</string>
+    <!-- Small print under the button, explaining why sign-in is needed. -->
     <string name="welcome_why_sign_in">Signing in keeps your books and progress safe if you change phone.</string>
 
-    <!-- Messages: calm, plain, and always with a way forward -->
+    <!-- Messages when sign-in or account deletion does not work. Calm, with a way forward. -->
     <string name="auth_message_sign_in_failed">Sign-in didn\'t go through. Check your connection and try again.</string>
     <string name="auth_message_no_google_account">There\'s no Google account on this phone yet. Add one in the phone\'s settings, then come back.</string>
     <string name="auth_message_delete_failed">Your account wasn\'t deleted. Check your connection and try again.</string>
 
-    <!-- Account (placeholder home until the Today screen is built) -->
+    <!-- ===== Account screen ===== -->
+
+    <!-- Screen heading. -->
     <string name="account_title">Your account</string>
-    <string name="account_signed_in_as">Signed in as %1$s</string>
-    <string name="account_coming_soon">Your shelf and reading sessions will appear here.</string>
+    <!-- Who is signed in. The placeholder is the reader's name or email address. -->
+    <string name="account_signed_in_as">Signed in as <xliff:g id="name" example="Ada Reader">%1$s</xliff:g></string>
+    <!-- A line telling the reader where their data is kept. -->
+    <string name="account_coming_soon">Your shelf and reading sessions are saved to this account.</string>
+    <!-- Button. -->
     <string name="account_sign_out">Sign out</string>
+    <!-- Button. Opens a confirmation before anything is deleted. -->
     <string name="account_delete">Delete account</string>
+    <!-- Confirmation dialog: title, explanation, and the button that confirms. -->
     <string name="account_delete_title">Delete your account?</string>
     <string name="account_delete_body">This removes your account and everything saved with it. Google will ask you to confirm it\'s you. This can\'t be undone.</string>
     <string name="account_delete_confirm">Delete</string>
+    <!-- Button that closes a dialog without doing anything. -->
     <string name="action_cancel">Cancel</string>
 
-    <!-- Shelf -->
+    <!-- ===== Shelf (the list of the reader's books) ===== -->
+
+    <!-- Screen heading: the name of the shelf of books waiting to be read. -->
     <string name="shelf_title">Up next</string>
+    <!-- Shown when the shelf has no books yet: heading and explanation. Inviting, not a telling-off. -->
     <string name="shelf_empty_title">Your shelf starts here</string>
     <string name="shelf_empty_body">Scan the barcode on a book you own and it will wait here until you are ready for it.</string>
+    <!-- Button. Opens the screen for adding a book. -->
     <string name="shelf_add_book">Add a book</string>
+    <!-- Spoken by screen readers for the account button, which shows only an icon. -->
     <string name="shelf_account">Your account</string>
-    <string name="shelf_pages">%1$d pages</string>
+    <!-- Shown in place of a page count when the book's length is not known yet. A gentle prompt. -->
     <string name="shelf_needs_page_count">Page count to add</string>
-    <string name="shelf_unidentified">Book to name · ISBN %1$s</string>
+    <!-- Shown for a book the app could not identify. ISBN is the number under a book's barcode; keep "ISBN". -->
+    <string name="shelf_unidentified">Book to name · ISBN <xliff:g id="isbn" example="9780141441146">%1$s</xliff:g></string>
+    <!-- Labels for a book the reader is currently reading, or has finished. -->
     <string name="shelf_status_reading">Reading</string>
     <string name="shelf_status_finished">Finished</string>
+    <!-- Spoken by screen readers when a book in the list is selected. The placeholder is the book's title. -->
+    <string name="shelf_open_details">Details for <xliff:g id="title" example="Jane Eyre">%1$s</xliff:g></string>
+    <!-- Spoken by screen readers for a book's cover picture. The placeholder is the book's title. -->
+    <string name="book_cover_description">Cover of <xliff:g id="title" example="Jane Eyre">%1$s</xliff:g></string>
 
-    <!-- Add a book -->
+    <!-- ===== Add a book (scan a barcode or type its number) ===== -->
+
+    <!-- Screen heading. -->
     <string name="add_title">Add a book</string>
+    <!-- Spoken by screen readers for the back arrow. -->
     <string name="add_back">Back</string>
+    <!-- Caption over the live camera view. -->
     <string name="add_camera_hint">Point the camera at the barcode on the back of the book.</string>
+    <!-- Shown before the reader has allowed camera use, with the button that asks for it. -->
     <string name="add_camera_why">To scan barcodes, Tsundoku Coach needs to use the camera. You can also type the number instead.</string>
     <string name="add_camera_allow">Allow camera</string>
+    <!-- Label of the box for typing a book's ISBN by hand, and the button beside it. Keep "ISBN". -->
     <string name="add_isbn_label">Or type the ISBN</string>
     <string name="add_isbn_look_up">Look up</string>
+    <!-- Shown when what was typed is not a valid ISBN. -->
     <string name="add_not_an_isbn">That doesn\'t look like an ISBN. It is the 13-digit number under the barcode, starting 978 or 979.</string>
+    <!-- Shown while the app is finding out which book a barcode belongs to. -->
     <string name="add_looking">Looking this one up…</string>
+    <!-- Small heading above a book the app has found, asking the reader to confirm it. -->
     <string name="add_found_question">Is this your book?</string>
-    <string name="add_found_pages">%1$d pages</string>
+    <!-- Shown in place of a page count when it is not known. -->
     <string name="add_found_no_pages">Page count not known yet</string>
+    <!-- Shown when the book's chapter list is already known. -->
     <string name="add_found_chapters">Chapters included</string>
+    <!-- Shown when no book database recognises the barcode: heading and explanation. Keep "ISBN". -->
     <string name="add_unknown_title">We couldn\'t find this one</string>
-    <string name="add_unknown_body">ISBN %1$s isn\'t in the book databases yet. Add it anyway and fill in the details when you start it.</string>
+    <string name="add_unknown_body">ISBN <xliff:g id="isbn" example="9780141441146">%1$s</xliff:g> isn\'t in the book databases yet. Add it anyway and fill in the details when you start it.</string>
+    <!-- Button. Puts the book on the "Up next" shelf; use the same words as the shelf's name. -->
     <string name="add_to_up_next">Add to Up next</string>
+    <!-- Button. The reader says the book shown is not the one they scanned. -->
     <string name="add_not_this">Not this one</string>
+    <!-- Button that closes a message. -->
     <string name="add_close">Close</string>
     <string name="add_already_on_shelf">This one is already on your shelf.</string>
+    <!-- Shown on the button while a book is being added. -->
     <string name="add_saving">Adding…</string>
     <string name="add_save_failed">That didn\'t save. Check your connection and try again.</string>
+    <!-- Shown when book lookups cannot be reached: heading, explanation and retry button. -->
     <string name="add_offline_title">Can\'t look books up right now</string>
     <string name="add_offline_body">Check your connection and try again. Nothing has been lost.</string>
     <string name="add_try_again">Try again</string>
-    <string name="add_added">Added: %1$s</string>
-    <string name="add_added_count">%1$d added to Up next</string>
-    <string name="book_cover_description">Cover of %1$s</string>
+    <!-- One line per book added during this visit. The placeholder is the book's title. -->
+    <string name="add_added">Added: <xliff:g id="title" example="Jane Eyre">%1$s</xliff:g></string>
+    <!-- How many books have been added during this visit. Use the same words as the shelf's name. -->
+    <plurals name="add_added_count">
+        <item quantity="one"><xliff:g id="count" example="1">%1$d</xliff:g> added to Up next</item>
+        <item quantity="other"><xliff:g id="count" example="3">%1$d</xliff:g> added to Up next</item>
+    </plurals>
 
-    <!-- Book details -->
+    <!-- ===== Book details (fill in or correct a book's title, author, length and chapters) ===== -->
+
+    <!-- Screen heading. -->
     <string name="edit_title">Book details</string>
+    <!-- Labels of the boxes for the book's title, its author, and its number of pages. -->
     <string name="edit_field_title">Title</string>
     <string name="edit_field_authors">Author</string>
     <string name="edit_field_page_count">Pages</string>
+    <!-- Help under the "Pages" box: which number to enter. -->
     <string name="edit_field_page_count_hint">The number on the last page of the story.</string>
+    <!-- Section heading and its explanation. "Contents page" is the list of chapters at the front of a book. -->
     <string name="edit_chapters_heading">Chapters</string>
     <string name="edit_chapters_hint">Copy the page each chapter starts on from the contents page. Names are optional. This lets a session stop at the end of a chapter.</string>
+    <!-- Label of the small box for the page a chapter starts on. -->
     <string name="edit_chapter_page">Page</string>
-    <string name="edit_chapter_name">Chapter %1$d name</string>
-    <string name="edit_chapter_remove">Remove chapter %1$d</string>
+    <!-- Label of the box for a chapter's name. The placeholder is the chapter's position (1, 2, 3…),
+         not a count, so this is not a plural. -->
+    <string name="edit_chapter_name" tools:ignore="PluralsCandidate">Chapter <xliff:g id="number" example="3">%1$d</xliff:g> name</string>
+    <!-- Spoken by screen readers for the button that removes a chapter. The placeholder is its position. -->
+    <string name="edit_chapter_remove">Remove chapter <xliff:g id="number" example="3">%1$d</xliff:g></string>
+    <!-- Button. Adds an empty row for one more chapter. -->
     <string name="edit_chapter_add">Add a chapter</string>
+    <!-- Button. Looks the book's chapter names up so the reader does not have to type them. -->
     <string name="edit_suggest">Suggest chapter names</string>
     <string name="edit_suggest_looking">Looking for chapter names…</string>
+    <!-- Shown after chapter names were filled in from a different printing of the same book. The reader still has to add page numbers. -->
     <plurals name="edit_suggest_filled">
-        <item quantity="one">%1$d chapter name filled in from another edition of this book. Check it against your contents page, remove anything that isn\'t in your copy, then add the page it starts on.</item>
-        <item quantity="other">%1$d chapter names filled in from another edition of this book. Check them against your contents page, remove any that aren\'t in your copy, then add the page each one starts on.</item>
+        <item quantity="one"><xliff:g id="count" example="1">%1$d</xliff:g> chapter name filled in from another edition of this book. Check it against your contents page, remove anything that isn\'t in your copy, then add the page it starts on.</item>
+        <item quantity="other"><xliff:g id="count" example="28">%1$d</xliff:g> chapter names filled in from another edition of this book. Check them against your contents page, remove any that aren\'t in your copy, then add the page each one starts on.</item>
     </plurals>
+    <!-- Shown after chapter names and their page numbers were both filled in. -->
     <plurals name="edit_suggest_filled_with_pages">
-        <item quantity="one">%1$d chapter filled in, with its page. Check it against your contents page.</item>
-        <item quantity="other">%1$d chapters filled in, with their pages. Check them against your contents page.</item>
+        <item quantity="one"><xliff:g id="count" example="1">%1$d</xliff:g> chapter filled in, with its page. Check it against your contents page.</item>
+        <item quantity="other"><xliff:g id="count" example="28">%1$d</xliff:g> chapters filled in, with their pages. Check them against your contents page.</item>
     </plurals>
     <string name="edit_suggest_nothing">No chapter names were found for this book. You can add them yourself below.</string>
     <string name="edit_suggest_unreachable">Chapter names couldn\'t be looked up just now. You can try again, or add them yourself.</string>
+    <!-- Button, and what it says while saving. -->
     <string name="edit_save">Save</string>
     <string name="edit_saving">Saving…</string>
-    <string name="edit_shared_note">What you enter also helps other readers with this edition (ISBN %1$s).</string>
+    <!-- Small print: what the reader types is shared with others who own the same edition. Keep "ISBN". -->
+    <string name="edit_shared_note">What you enter also helps other readers with this edition (ISBN <xliff:g id="isbn" example="9780141441146">%1$s</xliff:g>).</string>
     <string name="edit_could_not_load">This book couldn\'t be opened just now. Check your connection and try again.</string>
+    <!-- Messages when something typed needs putting right. Say what to do, without blame. -->
     <string name="edit_problem_page_count">Pages needs to be a number from 1 to 20,000.</string>
     <string name="edit_problem_chapter_page">Each chapter needs the page it starts on, from 1 upwards.</string>
     <string name="edit_problem_chapter_order">Each chapter needs to start on a later page than the one before it.</string>
     <string name="edit_problem_chapter_beyond">A chapter starts after the last page. Check the page count or that chapter\'s page.</string>
     <string name="edit_problem_too_many">That is more chapters than can be stored for one book (400).</string>
     <string name="edit_problem_save">That didn\'t save. Check your connection and try again. What you typed is still here.</string>
+    <!-- Shown after saving: a heading, then one of three explanations of what happened. -->
     <string name="edit_saved_title">Saved</string>
+    <!-- The details were saved and are now visible to other readers. -->
     <string name="edit_saved_shared">Your shelf is updated, and other readers of this edition will see these details too. Thank you.</string>
+    <!-- The details differ from what other readers see; theirs change once someone else enters the same. -->
     <string name="edit_saved_awaiting">Your shelf is updated. The shared record says something different, so it will change once another reader enters the same as you.</string>
+    <!-- The details were saved for this reader only. -->
     <string name="edit_saved_for_you">Your shelf is updated.</string>
+    <!-- Button that closes the screen after saving. -->
     <string name="edit_done">Done</string>
-    <string name="shelf_open_details">Details for %1$s</string>
 </resources>

@@ -108,7 +108,17 @@ class ChapterSuggestionsTest {
     val english = edition(entry(title = "The Boy Who Lived"), entry(title = "The Vanishing Glass"), entry(title = "The Letters from No One"))
 
     assertEquals("The Boy Who Lived", ChapterSuggestions.fromOtherEditions(listOf(greek, english)).first().title)
-    assertEquals("Το αγόρι που σώθηκε", ChapterSuggestions.fromOtherEditions(listOf(greek, english), language = "gre").first().title)
+    assertEquals("Το αγόρι που σώθηκε", ChapterSuggestions.fromOtherEditions(listOf(greek, english), languages = listOf("gre")).first().title)
+  }
+
+  @Test
+  fun `languages are tried in order, falling back when the first has nothing`() {
+    val english = edition(entry(title = "The Boy Who Lived"), entry(title = "The Vanishing Glass"), entry(title = "The Letters from No One"))
+    val french = edition(entry(title = "Le survivant"), entry(title = "Une vitre disparaît"), entry(title = "Les lettres de nulle part"), languages = setOf("fre"))
+
+    assertEquals("Le survivant", ChapterSuggestions.fromOtherEditions(listOf(english, french), languages = listOf("fre", "eng")).first().title)
+    assertEquals("The Boy Who Lived", ChapterSuggestions.fromOtherEditions(listOf(english), languages = listOf("fre", "eng")).first().title)
+    assertTrue(ChapterSuggestions.fromOtherEditions(listOf(english), languages = listOf("fre")).isEmpty())
   }
 
   @Test

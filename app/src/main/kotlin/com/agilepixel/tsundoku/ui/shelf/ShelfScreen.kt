@@ -35,6 +35,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
@@ -140,9 +141,9 @@ private fun ShelfRow(book: ShelfBook, onClick: () -> Unit) {
                 ShelfBook.Status.Finished -> stringResource(R.string.shelf_status_finished)
                 ShelfBook.Status.UpNext -> null
               },
-              book.pageCount?.let { stringResource(R.string.shelf_pages, it) } ?: stringResource(R.string.shelf_needs_page_count),
+              book.pageCount?.let { pluralStringResource(R.plurals.page_count, it, it) } ?: stringResource(R.string.shelf_needs_page_count),
             )
-            .joinToString(" · "),
+            .joinToString(stringResource(R.string.fact_separator)),
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
       )

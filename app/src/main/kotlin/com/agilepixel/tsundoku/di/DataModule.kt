@@ -1,7 +1,6 @@
 package com.agilepixel.tsundoku.di
 
-import android.content.Context
-import com.agilepixel.tsundoku.R
+import com.agilepixel.tsundoku.BuildConfig
 import com.agilepixel.tsundoku.auth.AuthRepository
 import com.agilepixel.tsundoku.auth.FirebaseAuthRepository
 import com.agilepixel.tsundoku.books.BookSource
@@ -20,7 +19,6 @@ import dagger.Binds
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
-import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import javax.inject.Named
 import javax.inject.Singleton
@@ -52,6 +50,6 @@ object BookSourcesModule {
   @Provides
   @Singleton
   @Named("external")
-  fun provideExternalSources(@ApplicationContext context: Context): List<@JvmSuppressWildcards BookSource> =
-    listOf(OpenLibrarySource(), GoogleBooksSource(context.getString(R.string.google_books_api_key)))
+  fun provideExternalSources(): List<@JvmSuppressWildcards BookSource> =
+    listOf(OpenLibrarySource(), GoogleBooksSource(BuildConfig.GOOGLE_BOOKS_API_KEY))
 }

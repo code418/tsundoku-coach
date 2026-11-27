@@ -46,6 +46,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
@@ -116,7 +117,7 @@ fun AddBookScreen(
       if (state.added.isNotEmpty()) {
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
           Text(
-            stringResource(R.string.add_added_count, state.added.size),
+            pluralStringResource(R.plurals.add_added_count, state.added.size, state.added.size),
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.primary,
           )
@@ -199,14 +200,14 @@ private fun FoundBookCard(phase: AddBookPhase.Found, onAddToShelf: () -> Unit, o
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
           Text(book.title ?: book.isbn.isbn13, style = MaterialTheme.typography.headlineSmall)
           if (book.authors.isNotEmpty()) {
-            Text(book.authors.joinToString(", "), style = MaterialTheme.typography.bodyLarge)
+            Text(book.authors.joinToString(stringResource(R.string.author_separator)), style = MaterialTheme.typography.bodyLarge)
           }
           Text(
             listOfNotNull(
-                book.pageCount?.let { stringResource(R.string.add_found_pages, it) } ?: stringResource(R.string.add_found_no_pages),
+                book.pageCount?.let { pluralStringResource(R.plurals.page_count, it, it) } ?: stringResource(R.string.add_found_no_pages),
                 stringResource(R.string.add_found_chapters).takeIf { book.chapters.isNotEmpty() },
               )
-              .joinToString(" · "),
+              .joinToString(stringResource(R.string.fact_separator)),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
           )

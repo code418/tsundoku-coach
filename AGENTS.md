@@ -2,7 +2,7 @@
 
 An Android app that trains people to read more, the way a couch-to-5k plan trains a runner. A reader scans a book's barcode, the app learns its page count and chapter page numbers, and each session it says "read up to page X". Session logs build a profile of the reader's ability and future sessions adapt to it.
 
-The full design, including what was decided and why, is in [`docs/superpowers/specs/2026-11-27-tsundoku-coach-design.md`](docs/superpowers/specs/2026-11-27-tsundoku-coach-design.md). Read the relevant section before changing behaviour. Its "Build order" lists the milestones; Done so far: M0 (scaffold), the theme from M0.5, and from M2 the Firebase project and the Google sign-in gate. Also from M2: App Check in the app and tested Firestore rules. The Firestore database exists in `europe-west2` (London) with the rules deployed. Also done: M1 (book logic), M3 (scan or type an ISBN, look it up, add it to the Up next shelf) and M4 (book details: fill in or correct title, author, page count and chapters, with the second-reader rule for corrections). Chapter names can be suggested from Open Library (`ChapterSuggestions` in `core/`, `OpenLibraryChapterNames` in the app). Not yet done: App Check is not registered or enforced in the console, and nothing has been tried with a real signed-in reader on the live project.
+The full design, including what was decided and why, is in [`docs/superpowers/specs/2026-11-27-tsundoku-coach-design.md`](docs/superpowers/specs/2026-11-27-tsundoku-coach-design.md). Read the relevant section before changing behaviour. Its "Build order" lists the milestones; Done so far: M0 (scaffold), the theme from M0.5, and from M2 the Firebase project and the Google sign-in gate. Also from M2: App Check in the app and tested Firestore rules. The Firestore database exists in `europe-west2` (London) with the rules deployed. Also done: M1 (book logic), M3 (scan or type an ISBN, look it up, add it to the Up next shelf) and M4 (book details: fill in or correct title, author, page count and chapters, with the second-reader rule for corrections). Chapter names can be suggested from Open Library (`ChapterSuggestions` in `core/`, `OpenLibraryChapterNames` in the app). The app is set up for translation (see Translation below). Not yet done: App Check is not registered or enforced in the console, and nothing has been tried with a real signed-in reader on the live project.
 
 ## Layout
 
@@ -70,6 +70,22 @@ These are product decisions, not style preferences. Do not trade them away for c
 - **Sign-in is required** before any use, Google sign-in only for now.
 - **Look and feel** borrows general fitness-app patterns (target card, session summary, charts) but nothing that identifies a specific app.
 - **Visual style is "warm and bookish", in light and dark.** Paper-toned surfaces, deep green as the one strong accent, bookmark red used sparingly, EB Garamond (serif) for titles and the big page number, Work Sans (sans) for everything else. EB Garamond has fine strokes, so it is used only at 22sp and above and never lighter than Medium. Every screen must work in both light and dark mode.
+
+## Translation
+
+The app ships in British English and is set up so Google Play can translate it. Play's free automatic translation (Play Console > Grow users > Translations > App strings) works from the `strings.xml` inside the uploaded bundle, so that file is the single source of everything a reader sees. `TranslationReadinessTest` enforces the first four rules.
+
+- **No text in code.** Every word a reader sees or a screen reader speaks comes from `app/src/main/res/values/strings.xml`. Sample data in `@Preview` functions is the only exception.
+- **Wrap every placeholder**: `<xliff:g id="title" example="Jane Eyre">%1$s</xliff:g>`. Always numbered (`%1$s`, never `%s`), so translators can reorder them and cannot break them.
+- **Counts use `<plurals>`** with `pluralStringResource`. "1 page" and "532 pages" differ, and some languages have six forms. A position such as "Chapter 3" is not a count.
+- **Never build a sentence by joining strings.** One whole sentence per string, with placeholders. Short facts on a line may be joined with `R.string.fact_separator`, and authors with `R.string.author_separator`.
+- **Give each string a comment** saying where it appears and what any placeholder holds. Translators see strings out of context. The note at the top of the file carries the tone rules; keep it current.
+- **Mark what must not be translated** with `translatable="false"` (the app name). Keys, IDs and configuration never go in string resources; use `BuildConfig`.
+- **Lay out with start and end, never left and right**, and use auto-mirrored icons for arrows, so right-to-left languages work. `ScreenshotsTest` captures key screens right-to-left; add new screens there.
+- **Leave room.** Translated text is often a third longer. Let text wrap; do not fix widths or heights around English wording.
+- **Format numbers and dates for the reader's locale**, not by hand.
+- **Testing:** debug builds include two made-up languages, "English (XA)" (stretched, accented text that exposes hard-coded strings and tight layouts) and "Arabic (XB)" (right-to-left). Pick them in the phone's language settings.
+- **Adding a translation to the repo** means adding a `values-xx/strings.xml`; the app's language list (`generateLocaleConfig`) updates itself. `res/resources.properties` records that the default text is `en-GB`.
 
 ## How to work here
 

@@ -172,6 +172,17 @@ Known limits, to revisit before a wide release:
 - **Suggest chapter names.** When a book has no chapters yet, a button looks them up on Open Library: from the reader's own edition (with pages) if it lists them, otherwise names only from another edition of the same work. Forewords, part headings and back matter are dropped automatically (Richard's decision on forewords); the reader checks the list, removes what is not in their copy and adds pages. Nothing is shared until they save. Details in `docs/research/2026-11-27-chapter-title-sources.md`.
 - **Not built:** the reader cannot yet see what the shared record currently says next to their own version, and there is no notice when their proposal is later accepted.
 
+### Language and translation (2026-11-27)
+
+Decided with Richard: the app assumes English for now, or the reader's device language if different, and must be properly set up for translation through Google Play.
+
+- **Chapter-name lookups** use the language Open Library records for the scanned edition. When it records none, the phone's language is tried first, then English.
+- **The app's text is British English**, all of it in `strings.xml` with a comment per string, wrapped placeholders, plural forms for counts and tone notes for translators. A test keeps it that way. The rules are in `AGENTS.md` under Translation.
+- **Right-to-left** layouts are supported and captured in the on-device screenshots.
+- **How translation will happen:** Google Play Console can translate app strings automatically at no cost (Grow users > Translations > App strings), working from the bundle's `strings.xml`. It needs a bundle uploaded to a draft release first, and choosing a language there overwrites any existing translation for it. Play also offers free machine translation of the store listing in ten languages and paid human translation from about USD 0.07 a word. Source: https://support.google.com/googleplay/android-developer/answer/9844778
+- **Not translated by any of this:** book titles, authors and chapter names (they come from the book), and the privacy policy.
+- **To check before turning a language on:** read the result on a device, since automatic translations are not reviewed by a person, and the tone rules matter more here than in most apps.
+
 ### Pacing: "this session, read up to page X"
 
 Decided with Richard: once a book has its page numbers, the app paces the reader by telling them how far to read in each session, and that distance is set by **a finish date for the book**. Progression comes from **the app suggesting the dates**, each book slightly more ambitious than the last.

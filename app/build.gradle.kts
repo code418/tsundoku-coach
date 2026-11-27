@@ -28,12 +28,25 @@ android {
     versionName = "1.0"
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
-    // Optional Google Books key for the fallback lookup. Set GOOGLE_BOOKS_API_KEY in
-    // local.properties; with none, only Open Library is used.
-    resValue("string", "google_books_api_key", localProperty("GOOGLE_BOOKS_API_KEY"))
+// Optional Google Books key for the fallback lookup. Set GOOGLE_BOOKS_API_KEY in
+    // local.properties; with none, only Open Library is used. Kept out of string resources so it
+    // is never offered for translation.
+    buildConfigField("String", "GOOGLE_BOOKS_API_KEY", "\"${localProperty("GOOGLE_BOOKS_API_KEY")}\"")
+  }
+
+  androidResources {
+    // Builds the list of languages the app offers from the values-xx folders present, so the
+    // phone's per-app language setting stays correct as translations are added.
+    generateLocaleConfig = true
   }
 
   buildTypes {
+    debug {
+      // Adds two made-up languages for testing: "English (XA)" stretches and accents every string
+      // to show text that is hard-coded or does not fit, and "Arabic (XB)" flips the layout
+      // right-to-left. Choose them in the phone's language settings on a debug build.
+      isPseudoLocalesEnabled = true
+    }
     release {
       isMinifyEnabled = false
       proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
@@ -46,8 +59,7 @@ android {
   buildFeatures {
     compose = true
     aidl = false
-    buildConfig = false
-    resValues = true
+    buildConfig = true
     shaders = false
   }
 

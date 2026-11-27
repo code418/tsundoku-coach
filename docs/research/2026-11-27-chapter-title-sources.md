@@ -93,7 +93,7 @@ The recommendation above is implemented as a "Suggest chapter names" button on t
 
 - **Forewords are dropped automatically** (Richard's decision); the reader can add anything back by hand. The same goes for prefaces, acknowledgements, lists of illustrations, maps, notes, indexes, bibliographies, appendices, credits and "about the author". Introductions, prologues, epilogues and afterwords are kept, since they are read.
 - **Part headings are dropped too** ("Part One", "Book II: ..."). An unmarked heading such as "Part One The Cognitive Revolution" is dropped only when it is the one line without a page number in a list that otherwise has them. Section headings with no such wording (Atomic Habits' "The 1st Law: Make It Obvious") cannot be told apart from chapters and are left for the reader to remove.
-- **Language:** the language Open Library records for the scanned edition is used; when it records none, English is assumed.
+- **Language:** the language Open Library records for the scanned edition is used. When it records none, the phone's language is tried first, then English (Richard's decision).
 - **Chapter numbers are removed from names** ("1 An Animal of No Significance" becomes "An Animal of No Significance"), since the app numbers chapters itself.
 - **Open Library's records are inconsistent.** One real record (Thinking, Fast and Slow) held chapter names in the label field and page numbers in the title field. The code handles that shape; others may turn up.
 - **Chapter names can now be up to 80 characters** (was 45), after a real Harry Potter chapter name was cut short. Books with more than about 240 chapters get shorter names so the total still fits the stored limit.

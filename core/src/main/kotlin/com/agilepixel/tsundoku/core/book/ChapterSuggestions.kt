@@ -38,10 +38,15 @@ object ChapterSuggestions {
   }
 
   /**
-   * Chapter names borrowed from another edition of the same work: the one in [language] with the
-   * most chapters. Editions that record no language are accepted too. Start pages are never set.
+   * Chapter names borrowed from another edition of the same work. [languages] are tried in order,
+   * and the first that has an edition listing its chapters wins; within a language the edition
+   * with the most named chapters is used. Editions that record no language count for any language.
+   * Start pages are never set.
    */
-  fun fromOtherEditions(editions: List<EditionContents>, language: String = "eng"): List<SuggestedChapter> =
+  fun fromOtherEditions(editions: List<EditionContents>, languages: List<String> = listOf(OpenLibraryLanguage.ENGLISH)): List<SuggestedChapter> =
+    languages.distinct().firstNotNullOfOrNull { language -> bestIn(editions, language).takeIf { it.isNotEmpty() } }.orEmpty()
+
+  private fun bestIn(editions: List<EditionContents>, language: String): List<SuggestedChapter> =
     editions
       .filter { it.languages.isEmpty() || language in it.languages }
       .map { edition -> chaptersOf(edition).map { SuggestedChapter(nameOf(it)) } }

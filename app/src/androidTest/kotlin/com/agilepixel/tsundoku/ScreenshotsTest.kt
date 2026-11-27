@@ -5,10 +5,13 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.test.platform.app.InstrumentationRegistry
 import com.agilepixel.tsundoku.books.FoundBook
 import com.agilepixel.tsundoku.books.SaveOutcome
@@ -101,6 +104,19 @@ class ScreenshotsTest {
   @Composable
   private fun EditBook(state: EditBookUiState) {
     EditBookScreen(state, {}, {}, {}, {}, {}, {}, { _, _ -> }, { _, _ -> }, {}, {})
+  }
+
+  // Right-to-left, as in Arabic or Hebrew: the layout must mirror without anything overlapping.
+
+  @Test fun shelfRightToLeft() = capture("rtl_shelf") { RightToLeft { ShelfScreen(books = books, onAddBook = {}, onOpenBook = {}, onOpenAccount = {}) } }
+
+  @Test fun addBookRightToLeft() = capture("rtl_add_found") { RightToLeft { AddBook(AddBookUiState(phase = found, added = listOf("Fantastic Mr. Fox"))) } }
+
+  @Test fun editBookRightToLeft() = capture("rtl_edit") { RightToLeft { EditBook(editing) } }
+
+  @Composable
+  private fun RightToLeft(content: @Composable () -> Unit) {
+    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl, content = content)
   }
 
   @Composable
