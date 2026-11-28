@@ -210,7 +210,8 @@ Decided with Richard: once a book has its page numbers, the app paces the reader
 - **Targets are capped** at one and a half times what the reader usually manages on that weekday.
 - **Growth** ("You now average 24 pages a session, up from 15") is shown only after eight days of reading and only when the figure has gone up.
 - **Several books at once** each get their own card and target.
-- **Not built:** changing a finish date or reading days after starting (other than by pacing moving the date), and editing or deleting a logged session.
+- **Changing the plan:** "Change days or date" under a book on the Today screen reopens the reading days and finish date. Saving keeps the reader's place and start date.
+- **Not built:** editing or deleting a logged session.
 
 ### Progression and finishing as built (2026-11-27)
 

@@ -7,6 +7,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -63,6 +64,7 @@ fun TodayScreen(
   today: LocalDate,
   onStartSession: (String) -> Unit,
   onLogPages: (String) -> Unit,
+  onChangePlan: (String) -> Unit,
   onStartBook: (String) -> Unit,
   onOpenShelf: () -> Unit,
   onAddBook: () -> Unit,
@@ -81,7 +83,7 @@ fun TodayScreen(
 
     if (state.loading) return@Column
 
-    state.reading.forEach { book -> ReadingBook(book, onStartSession = { onStartSession(book.id) }, onLogPages = { onLogPages(book.id) }) }
+    state.reading.forEach { book -> ReadingBook(book, onStartSession = { onStartSession(book.id) }, onLogPages = { onLogPages(book.id) }, onChangePlan = { onChangePlan(book.id) }) }
 
     if (state.reading.isEmpty()) {
       Idle(state, onStartBook, onOpenShelf, onAddBook)
@@ -92,7 +94,7 @@ fun TodayScreen(
 }
 
 @Composable
-private fun ReadingBook(book: TodayBook, onStartSession: () -> Unit, onLogPages: () -> Unit) {
+private fun ReadingBook(book: TodayBook, onStartSession: () -> Unit, onLogPages: () -> Unit, onChangePlan: () -> Unit) {
   Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
     Row(Modifier.padding(horizontal = 24.dp), horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
       BookCover(title = book.title, coverUrl = book.coverUrl, modifier = Modifier.width(44.dp).height(64.dp))
@@ -146,12 +148,16 @@ private fun ReadingBook(book: TodayBook, onStartSession: () -> Unit, onLogPages:
       }
     }
 
-    Text(
-      stringResource(R.string.today_finish_date, formatLongDate(book.finishBy)),
-      style = MaterialTheme.typography.bodyMedium,
-      color = MaterialTheme.colorScheme.onSurfaceVariant,
-      modifier = Modifier.padding(horizontal = 24.dp),
-    )
+    Column(Modifier.padding(horizontal = 24.dp)) {
+      Text(
+        stringResource(R.string.today_finish_date, formatLongDate(book.finishBy)),
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+      )
+      TextButton(onClick = onChangePlan, contentPadding = PaddingValues(0.dp), modifier = Modifier.heightIn(min = 48.dp)) {
+        Text(stringResource(R.string.today_change_plan), style = MaterialTheme.typography.labelLarge)
+      }
+    }
   }
 }
 
@@ -359,11 +365,11 @@ internal val previewIdleState =
 @Preview(name = "Today, dark", showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES)
 @Composable
 private fun TodayPreview() {
-  TsundokuTheme { TodayScreen(previewTodayState, previewToday, {}, {}, {}, {}, {}) }
+  TsundokuTheme { TodayScreen(previewTodayState, previewToday, {}, {}, {}, {}, {}, {}) }
 }
 
 @Preview(name = "Today, nothing started", showBackground = true)
 @Composable
 private fun IdlePreview() {
-  TsundokuTheme { TodayScreen(previewIdleState, previewToday, {}, {}, {}, {}, {}) }
+  TsundokuTheme { TodayScreen(previewIdleState, previewToday, {}, {}, {}, {}, {}, {}) }
 }

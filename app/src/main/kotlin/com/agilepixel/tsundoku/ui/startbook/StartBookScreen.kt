@@ -77,7 +77,7 @@ fun StartBookScreen(
     containerColor = MaterialTheme.colorScheme.surface,
     topBar = {
       TopAppBar(
-        title = { Text(stringResource(R.string.start_title), style = MaterialTheme.typography.headlineSmall) },
+        title = { Text(stringResource(if (state.editing) R.string.start_title_editing else R.string.start_title), style = MaterialTheme.typography.headlineSmall) },
         navigationIcon = {
           IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.add_back)) }
         },
@@ -130,7 +130,8 @@ private fun Form(
       DayChips(selected = state.longerDays, enabled = state.readingDays, onToggle = onToggleLongerDay)
     }
 
-    OutlinedTextField(
+    // The reader's place in a book under way comes from their sessions, not from here.
+    if (!state.editing) OutlinedTextField(
       value = state.currentPage,
       onValueChange = onCurrentPageChange,
       label = { Text(stringResource(R.string.start_page_label)) },
@@ -182,7 +183,7 @@ private fun Form(
       shape = RoundedCornerShape(12.dp),
       modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
     ) {
-      Text(stringResource(if (state.saving) R.string.start_saving else R.string.start_button), style = MaterialTheme.typography.labelLarge)
+      Text(stringResource(if (state.saving) R.string.start_saving else if (state.editing) R.string.start_button_editing else R.string.start_button), style = MaterialTheme.typography.labelLarge)
     }
   }
 

@@ -184,4 +184,46 @@ class StartBookViewModelTest {
     vm.onStart()
     assertTrue(vm.s.started)
   }
+
+  // --- Changing the plan for a book already under way ---------------------------------------
+
+  private fun withBookUnderWay() {
+    library.shelfBooks.value += ShelfBook("reading", "Emma", "Jane Austen", null, ShelfBook.Status.Reading, 400, false, currentPage = 120, finishBy = today.plusDays(40))
+  }
+
+  @Test
+  fun `a book under way opens with the date it already has`() = runTest {
+    withBookUnderWay()
+    val vm = opened("reading")
+
+    assertTrue(vm.s.editing)
+    assertEquals(today.plusDays(40), vm.s.finishBy)
+    assertEquals("the suggestion is still offered alongside", today.plusDays(27), vm.s.suggestedFinish)
+  }
+
+  @Test
+  fun `changing days and date for a book under way keeps the reader's place`() = runTest {
+    withBookUnderWay()
+    val vm = opened("reading")
+    vm.onToggleReadingDay(DayOfWeek.TUESDAY)
+    vm.onPickFinishDate(today.plusDays(60))
+
+    vm.onStart()
+
+    assertTrue(vm.s.started)
+    assertEquals(listOf("reading" to today.plusDays(60)), reading.movedDates)
+    assertTrue("it is not started again, so its page and start date are untouched", reading.started.isEmpty())
+    assertEquals(DayOfWeek.entries.toSet() - DayOfWeek.TUESDAY, reading.profileFlow.value.readingDays)
+  }
+
+  @Test
+  fun `a book under way can go back to the suggested date`() = runTest {
+    withBookUnderWay()
+    val vm = opened("reading")
+
+    vm.onUseSuggestedDate()
+    vm.onStart()
+
+    assertEquals(listOf("reading" to today.plusDays(27)), reading.movedDates)
+  }
 }

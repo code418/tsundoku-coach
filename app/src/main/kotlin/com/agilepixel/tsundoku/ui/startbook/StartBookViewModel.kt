@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.agilepixel.tsundoku.auth.AuthRepository
 import com.agilepixel.tsundoku.books.LibraryRepository
 import com.agilepixel.tsundoku.books.LibraryUnavailableException
+import com.agilepixel.tsundoku.books.ShelfBook
 import com.agilepixel.tsundoku.core.pace.Ability
 import com.agilepixel.tsundoku.core.pace.AbilityProfile
 import com.agilepixel.tsundoku.core.pace.Pacing
@@ -26,6 +27,8 @@ import kotlinx.coroutines.launch
 
 data class StartBookUiState(
   val loading: Boolean = true,
+  /** True when the book is already being read and the reader is changing its days or date. */
+  val editing: Boolean = false,
   val title: String = "",
   /** Null when the book's length is not known yet; it cannot be paced until it is. */
   val pageCount: Int? = null,
@@ -82,9 +85,14 @@ constructor(
         ability = Ability.profile(reading.sessions(uid).first(), reader.longerDays)
         val typicalBook = Progression.typicalBookPages(shelf.mapNotNull { it.pageCount })
         stretch = Progression.stretch(reader.goalDaysPerBook, Progression.currentDaysPerBook(ability, reader.effectiveReadingDays, typicalBook))
+        val editing = book.status == ShelfBook.Status.Reading
+        // A book under way keeps the date it has until the reader chooses another.
+        pickedOwnDate = editing && book.finishBy != null
         _state.value =
           StartBookUiState(
               loading = false,
+              editing = editing,
+              finishBy = book.finishBy.takeIf { editing },
               title = if (book.isUnidentified) "" else book.title,
               pageCount = book.pageCount,
               currentPage = book.currentPage.takeIf { it > 0 }?.toString().orEmpty(),
@@ -141,7 +149,8 @@ constructor(
       try {
         val uid = uid()
         reading.saveProfile(uid, reader.copy(readingDays = current.readingDays, longerDays = current.longerDays))
-        reading.startBook(uid, id, finishBy, page)
+        // Changing the plan for a book under way must not move the reader's place or its start date.
+        if (current.editing) reading.setFinishBy(uid, id, finishBy) else reading.startBook(uid, id, finishBy, page)
         _state.update { it.copy(saving = false, started = true) }
       } catch (e: LibraryUnavailableException) {
         _state.update { it.copy(saving = false, problem = StartBookUiState.Problem.CouldNotSave) }

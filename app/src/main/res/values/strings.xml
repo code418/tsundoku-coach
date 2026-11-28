@@ -247,6 +247,8 @@
     <string name="today_log_pages">Log pages</string>
     <!-- When the book is on course to be finished. The placeholder is a full date. -->
     <string name="today_finish_date">On course to finish on <xliff:g id="date" example="Sunday 13 December">%1$s</xliff:g>.</string>
+    <!-- Button under a book on the Today screen. Opens the reading days and finish date to change them. -->
+    <string name="today_change_plan">Change days or date</string>
     <!-- Heading of the small chart of this week\'s reading. -->
     <string name="today_week_heading">This week</string>
     <!-- Pages read so far this week. Encouraging, never a shortfall. -->
@@ -302,7 +304,10 @@
     <string name="start_use_suggested">Use the suggested date</string>
     <!-- Main button, and what it says while saving. -->
     <string name="start_button">Start reading</string>
-    <string name="start_saving">Starting…</string>
+    <string name="start_saving">Saving…</string>
+    <!-- The same screen when the book is already being read: its heading and button. -->
+    <string name="start_title_editing">Reading plan</string>
+    <string name="start_button_editing">Save</string>
     <!-- Shown when the book\'s length is not known, so it cannot be paced yet. -->
     <string name="start_needs_pages_title">This book needs its page count first</string>
     <string name="start_needs_pages_body">Once you\'ve added how many pages it has, the app can work out how far to read each session.</string>

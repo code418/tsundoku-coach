@@ -151,6 +151,7 @@ private fun MainNavigation(
               today = LocalDate.now(),
               onStartSession = { backStack.add(Session(it, timed = true)) },
               onLogPages = { backStack.add(Session(it, timed = false)) },
+              onChangePlan = { backStack.add(StartBook(it)) },
               onStartBook = { backStack.add(StartBook(it)) },
               onOpenShelf = {
                 backStack.clear()
