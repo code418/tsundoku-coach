@@ -18,6 +18,7 @@ The full design, including what was decided and why, is in [`docs/superpowers/sp
 | `docs/research/` | Research notes, such as the survey of similar apps. |
 | `docs/design/` | Artwork: the logo drafts. `logo-v3-c-taller.svg` is the chosen logo (the owner's own drawing, `logo-v3.svg`, with a taller pile). `python3 scripts/logo-to-icon.py docs/design/logo-v3-c-taller.svg` turns it into the launcher icon and the store icon; `ic_bookmark` stays as the notification and themed icon. |
 | `docs/privacy-policy-draft.md` | Draft privacy policy, to keep in step with what the app stores and sends. |
+| `docs/owner-todo.md` | What is waiting on the owner: road-testing notes, release steps, parked decisions. |
 | `docs/play-release-checklist.md` | Hand check against Google Play's rules: permissions, reviewer sign-in, the Data safety form. |
 | `hosting/` | The public privacy page, generated; do not edit by hand. |
 | `docs/store/` | Draft Play Store listing text, the 512px icon and the feature graphic. |
