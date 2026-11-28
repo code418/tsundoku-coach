@@ -47,6 +47,13 @@ class FirestoreLibraryRepository @Inject constructor(private val db: FirebaseFir
     )
   }
 
+  override suspend fun setAside(uid: String, bookId: String) =
+    commitOrUnavailable(
+      db.batch().update(shelfRef(uid, bookId), mapOf("status" to STATUS_UP_NEXT, "finishBy" to FieldValue.delete(), "updatedAt" to FieldValue.serverTimestamp()))
+    )
+
+  override suspend fun removeFromShelf(uid: String, bookId: String) = commitOrUnavailable(db.batch().delete(shelfRef(uid, bookId)))
+
   /**
    * One read of the shared edition. With no connection Firestore answers from its on-device copy
    * after a pause; if even that takes too long, the catalogue is treated as unreachable for now.
@@ -158,6 +165,7 @@ class FirestoreLibraryRepository @Inject constructor(private val db: FirebaseFir
       authors = snapshot.getString("authors").orEmpty(),
       pageCount = snapshot.getLong("pageCount")?.toInt(),
       chapters = snapshot.chapters(),
+      status = statusOf(snapshot.getString("status")),
     )
   }
 
@@ -287,6 +295,13 @@ class FirestoreLibraryRepository @Inject constructor(private val db: FirebaseFir
     }
   }
 
+  private fun statusOf(stored: String?) =
+    when (stored) {
+      "reading" -> ShelfBook.Status.Reading
+      "finished" -> ShelfBook.Status.Finished
+      else -> ShelfBook.Status.UpNext
+    }
+
   private fun shelfRef(uid: String, bookId: String) = db.collection(USERS).document(uid).collection(BOOKS).document(bookId)
 
   override fun shelf(uid: String): Flow<List<ShelfBook>> = callbackFlow {
@@ -312,11 +327,7 @@ class FirestoreLibraryRepository @Inject constructor(private val db: FirebaseFir
       authors = getString("authors").orEmpty(),
       coverUrl = getString("coverUrl"),
       status =
-        when (getString("status")) {
-          "reading" -> ShelfBook.Status.Reading
-          "finished" -> ShelfBook.Status.Finished
-          else -> ShelfBook.Status.UpNext
-        },
+        statusOf(getString("status")),
       pageCount = getLong("pageCount")?.toInt(),
       hasChapters = !getString("chapterStarts").isNullOrEmpty(),
       currentPage = getLong("currentPage")?.toInt() ?: 0,

@@ -189,6 +189,16 @@
         <item quantity="one">Other readers currently see <xliff:g id="count" example="1">%1$d</xliff:g> chapter for this edition.</item>
         <item quantity="other">Other readers currently see <xliff:g id="count" example="38">%1$d</xliff:g> chapters for this edition.</item>
     </plurals>
+    <!-- Heading above the two ways to stop with a book, at the foot of Book details. -->
+    <string name="edit_leave_heading">Not reading this one?</string>
+    <!-- Button shown for a book being read, and the line under it. No judgement: readers put books down. -->
+    <string name="edit_set_aside">Set aside for now</string>
+    <string name="edit_set_aside_hint">It goes back to Up next with your place kept.</string>
+    <!-- Button, then the confirmation it opens. -->
+    <string name="edit_remove">Remove from shelf</string>
+    <string name="edit_remove_title">Remove this book?</string>
+    <string name="edit_remove_body">It comes off your shelf. Reading you\'ve logged stays in your reading log.</string>
+    <string name="edit_remove_confirm">Remove</string>
     <!-- Button, and what it says while saving. -->
     <string name="edit_save">Save</string>
     <string name="edit_saving">Saving…</string>
@@ -258,6 +268,8 @@
     <string name="today_finish_date">On course to finish on <xliff:g id="date" example="Sunday 13 December">%1$s</xliff:g>.</string>
     <!-- Button under a book on the Today screen. Opens the reading days and finish date to change them. -->
     <string name="today_change_plan">Change days or date</string>
+    <!-- Button under a book on the Today screen. Opens the book\'s details, where it can also be set aside or removed. -->
+    <string name="today_book_details">Book details</string>
     <!-- Heading of the small chart of this week\'s reading. -->
     <string name="today_week_heading">This week</string>
     <!-- Pages read so far this week. Encouraging, never a shortfall. -->
@@ -478,6 +490,24 @@
     <string name="log_remove_title">Remove this session?</string>
     <string name="log_remove_body">For a session logged by mistake. If it was your latest in the book, your place goes back to where it began.</string>
     <string name="log_remove_failed">That didn\'t go through. Check your connection and try again.</string>
+
+    <!-- ===== Home screen widgets ===== -->
+
+    <!-- Names and descriptions shown in the phone's list of widgets. -->
+    <string name="widget_target_name">Today\'s reading</string>
+    <string name="widget_target_description">The page to read up to today, with your progress through the book.</string>
+    <string name="widget_page_name">Today\'s page</string>
+    <string name="widget_page_description">Just the page to read up to today.</string>
+    <!-- Small label above the page number on a widget. Keep it short. -->
+    <string name="widget_read_up_to">Read up to</string>
+    <!-- Shown in place of a page number when today\'s reading finishes the book. Keep it short. -->
+    <string name="widget_the_end">the end</string>
+    <!-- Shown under the book\'s title when today\'s page has not been worked out yet. -->
+    <string name="widget_open_for_today">Open for today\'s page</string>
+    <!-- Shown when no book is being read. -->
+    <string name="widget_choose_a_book">Choose a book to begin</string>
+    <!-- Shown before the reader has signed in. -->
+    <string name="widget_open_to_begin">Open to begin</string>
 
     <!-- ===== Reading reminders (optional, off unless switched on) ===== -->
 

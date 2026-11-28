@@ -9,6 +9,7 @@ import androidx.credentials.GetCredentialRequest
 import androidx.credentials.exceptions.GetCredentialCancellationException
 import androidx.credentials.exceptions.NoCredentialException
 import com.agilepixel.tsundoku.R
+import com.agilepixel.tsundoku.widget.TodayWidgets
 import com.google.android.libraries.identity.googleid.GetGoogleIdOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
 import com.google.firebase.auth.AuthCredential
@@ -26,7 +27,7 @@ import kotlinx.coroutines.tasks.await
 
 /** Google sign-in through Android's Credential Manager, with the account held by Firebase. */
 @Singleton
-class FirebaseAuthRepository @Inject constructor(private val auth: FirebaseAuth, private val eraser: ReaderDataEraser) : AuthRepository {
+class FirebaseAuthRepository @Inject constructor(private val auth: FirebaseAuth, private val eraser: ReaderDataEraser, private val widgets: TodayWidgets) : AuthRepository {
 
   override val user: Flow<SignedInUser?> =
     callbackFlow {
@@ -41,6 +42,8 @@ class FirebaseAuthRepository @Inject constructor(private val auth: FirebaseAuth,
 
   override fun signOut() {
     auth.signOut()
+    // Nothing of the reader's should stay on the home screen once they have signed out.
+    widgets.clear()
   }
 
   override suspend fun deleteAccount(activityContext: Context): AuthOutcome {
@@ -53,7 +56,10 @@ class FirebaseAuthRepository @Inject constructor(private val auth: FirebaseAuth,
         eraser.erase(current.uid)
         current.delete().await()
       }
-    if (outcome == AuthOutcome.Success) forgetGoogleChoice(activityContext)
+    if (outcome == AuthOutcome.Success) {
+      widgets.clear()
+      forgetGoogleChoice(activityContext)
+    }
     return outcome
   }
 

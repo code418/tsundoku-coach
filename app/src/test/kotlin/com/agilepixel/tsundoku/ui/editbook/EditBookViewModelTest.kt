@@ -5,6 +5,7 @@ import com.agilepixel.tsundoku.books.FakeAuth
 import com.agilepixel.tsundoku.books.FakeLibrary
 import com.agilepixel.tsundoku.books.JANE_EYRE
 import com.agilepixel.tsundoku.books.SaveOutcome
+import com.agilepixel.tsundoku.books.ShelfBook
 import com.agilepixel.tsundoku.books.ShelfBookDetails
 import com.agilepixel.tsundoku.core.book.Chapter
 import com.agilepixel.tsundoku.core.book.SuggestedChapter
@@ -297,5 +298,45 @@ class EditBookViewModelTest {
     assertNull(vm.s.sharedPageCount)
     assertFalse(vm.s.pageCountDiffersFromShared)
     assertFalse(vm.s.chaptersDifferFromShared)
+  }
+
+  // --- Setting a book aside, or removing it ---------------------------------------------------
+
+  @Test
+  fun `a book being read can be set aside, and the screen then closes`() = runTest {
+    library.details[id] = library.details.getValue(id).copy(status = ShelfBook.Status.Reading)
+    val vm = loaded()
+    assertTrue(vm.s.beingRead)
+
+    vm.onSetAside()
+
+    assertEquals(listOf(id), library.setAside)
+    assertTrue(vm.s.left)
+  }
+
+  @Test
+  fun `a waiting book is not offered setting aside`() = runTest {
+    assertFalse(loaded().s.beingRead)
+  }
+
+  @Test
+  fun `a book can be removed from the shelf`() = runTest {
+    val vm = loaded()
+
+    vm.onRemove()
+
+    assertEquals(listOf(id), library.removed)
+    assertTrue(vm.s.left)
+  }
+
+  @Test
+  fun `if removing does not go through the book stays and a calm message is shown`() = runTest {
+    library.refuseSaves = true
+    val vm = loaded()
+
+    vm.onRemove()
+
+    assertFalse(vm.s.left)
+    assertEquals(EditProblem.CouldNotSave, vm.s.problem)
   }
 }

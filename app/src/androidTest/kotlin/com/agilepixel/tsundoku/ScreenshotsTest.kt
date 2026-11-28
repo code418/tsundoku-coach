@@ -120,12 +120,12 @@ class ScreenshotsTest {
 
   @Composable
   private fun EditBook(state: EditBookUiState) {
-    EditBookScreen(state, {}, {}, {}, {}, {}, {}, { _, _ -> }, { _, _ -> }, {}, {})
+    EditBookScreen(state, {}, {}, {}, {}, {}, {}, { _, _ -> }, { _, _ -> }, {}, {}, {}, {})
   }
 
-  @Test fun today() = capture("today") { TodayScreen(previewTodayState, previewToday, {}, {}, {}, {}, {}, {}, {}) }
+  @Test fun today() = capture("today") { TodayScreen(previewTodayState, previewToday, {}, {}, {}, {}, {}, {}, {}, {}) }
 
-  @Test fun todayIdle() = capture("today_idle") { TodayScreen(previewIdleState, previewToday, {}, {}, {}, {}, {}, {}, {}) }
+  @Test fun todayIdle() = capture("today_idle") { TodayScreen(previewIdleState, previewToday, {}, {}, {}, {}, {}, {}, {}, {}) }
 
   @Test fun startBook() = capture("start") { StartBookScreen(previewStartState, {}, {}, {}, {}, {}, {}, {}, {}) }
 
@@ -135,7 +135,7 @@ class ScreenshotsTest {
 
   @Test fun sessionSummary() = capture("session_summary") { SessionScreen(previewSummary, {}, {}, {}, {}, {}, {}, {}, {}) }
 
-  @Test fun todayRightToLeft() = capture("rtl_today") { RightToLeft { TodayScreen(previewTodayState, previewToday, {}, {}, {}, {}, {}, {}, {}) } }
+  @Test fun todayRightToLeft() = capture("rtl_today") { RightToLeft { TodayScreen(previewTodayState, previewToday, {}, {}, {}, {}, {}, {}, {}, {}) } }
 
   @Test fun readingLog() = capture("log") { ReadingLogScreen(previewLogState, {}, {}) }
 

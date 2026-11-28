@@ -25,6 +25,8 @@ import com.agilepixel.tsundoku.related.GeminiRelatedAdvisor
 import com.agilepixel.tsundoku.related.RelatedAdvisor
 import com.agilepixel.tsundoku.remind.Reminders
 import com.agilepixel.tsundoku.remind.StoredReminders
+import com.agilepixel.tsundoku.widget.StoredTodayWidgets
+import com.agilepixel.tsundoku.widget.TodayWidgets
 import com.google.firebase.Firebase
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.auth
@@ -76,6 +78,8 @@ object BookSourcesModule {
   @Provides @Singleton fun provideChapterNameSource(): ChapterNameSource = OpenLibraryChapterNames()
 
   @Provides @Singleton fun provideRelatedSource(): RelatedSource = FreeRelatedSource()
+
+  @Provides @Singleton fun provideTodayWidgets(@ApplicationContext context: Context): TodayWidgets = StoredTodayWidgets(context)
 
   @Provides @Singleton fun provideReminders(@ApplicationContext context: Context): Reminders = StoredReminders(context)
 

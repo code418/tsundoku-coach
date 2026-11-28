@@ -44,6 +44,7 @@ data class ShelfBookDetails(
   val authors: String,
   val pageCount: Int?,
   val chapters: List<Chapter>,
+  val status: ShelfBook.Status = ShelfBook.Status.UpNext,
 )
 
 /** The reader's edits to a book. */
@@ -118,6 +119,22 @@ interface LibraryRepository {
    * @throws LibraryUnavailableException when nothing could be saved.
    */
   suspend fun saveDetails(uid: String, bookId: String, edit: BookEdit): SaveOutcome
+
+  /**
+   * Stops reading a book for now. It goes back to "Up next" with the reader's place kept, and
+   * loses its finish date until it is started again.
+   *
+   * @throws LibraryUnavailableException when nothing could be saved.
+   */
+  suspend fun setAside(uid: String, bookId: String)
+
+  /**
+   * Takes a book off the reader's shelf. Sessions already logged for it stay, since they are
+   * reading the reader really did; anything they shared about the edition stays shared.
+   *
+   * @throws LibraryUnavailableException when nothing could be saved.
+   */
+  suspend fun removeFromShelf(uid: String, bookId: String)
 
   /** The reader's shelf, newest first, kept up to date. */
   fun shelf(uid: String): Flow<List<ShelfBook>>

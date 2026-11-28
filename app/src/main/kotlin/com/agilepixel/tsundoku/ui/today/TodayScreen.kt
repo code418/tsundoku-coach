@@ -65,6 +65,7 @@ fun TodayScreen(
   onStartSession: (String) -> Unit,
   onLogPages: (String) -> Unit,
   onChangePlan: (String) -> Unit,
+  onOpenBook: (String) -> Unit,
   onOpenLog: () -> Unit,
   onStartBook: (String) -> Unit,
   onOpenShelf: () -> Unit,
@@ -84,7 +85,7 @@ fun TodayScreen(
 
     if (state.loading) return@Column
 
-    state.reading.forEach { book -> ReadingBook(book, onStartSession = { onStartSession(book.id) }, onLogPages = { onLogPages(book.id) }, onChangePlan = { onChangePlan(book.id) }) }
+    state.reading.forEach { book -> ReadingBook(book, onStartSession = { onStartSession(book.id) }, onLogPages = { onLogPages(book.id) }, onChangePlan = { onChangePlan(book.id) }, onOpenBook = { onOpenBook(book.id) }) }
 
     if (state.reading.isEmpty()) {
       Idle(state, onStartBook, onOpenShelf, onAddBook)
@@ -95,7 +96,7 @@ fun TodayScreen(
 }
 
 @Composable
-private fun ReadingBook(book: TodayBook, onStartSession: () -> Unit, onLogPages: () -> Unit, onChangePlan: () -> Unit) {
+private fun ReadingBook(book: TodayBook, onStartSession: () -> Unit, onLogPages: () -> Unit, onChangePlan: () -> Unit, onOpenBook: () -> Unit) {
   Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
     Row(Modifier.padding(horizontal = 24.dp), horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
       BookCover(title = book.title, coverUrl = book.coverUrl, modifier = Modifier.width(44.dp).height(64.dp))
@@ -157,6 +158,9 @@ private fun ReadingBook(book: TodayBook, onStartSession: () -> Unit, onLogPages:
       )
       TextButton(onClick = onChangePlan, contentPadding = PaddingValues(0.dp), modifier = Modifier.heightIn(min = 48.dp)) {
         Text(stringResource(R.string.today_change_plan), style = MaterialTheme.typography.labelLarge)
+      }
+      TextButton(onClick = onOpenBook, contentPadding = PaddingValues(0.dp), modifier = Modifier.heightIn(min = 48.dp)) {
+        Text(stringResource(R.string.today_book_details), style = MaterialTheme.typography.labelLarge)
       }
     }
   }
@@ -369,11 +373,11 @@ internal val previewIdleState =
 @Preview(name = "Today, dark", showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES)
 @Composable
 private fun TodayPreview() {
-  TsundokuTheme { TodayScreen(previewTodayState, previewToday, {}, {}, {}, {}, {}, {}, {}) }
+  TsundokuTheme { TodayScreen(previewTodayState, previewToday, {}, {}, {}, {}, {}, {}, {}, {}) }
 }
 
 @Preview(name = "Today, nothing started", showBackground = true)
 @Composable
 private fun IdlePreview() {
-  TsundokuTheme { TodayScreen(previewIdleState, previewToday, {}, {}, {}, {}, {}, {}, {}) }
+  TsundokuTheme { TodayScreen(previewIdleState, previewToday, {}, {}, {}, {}, {}, {}, {}, {}) }
 }

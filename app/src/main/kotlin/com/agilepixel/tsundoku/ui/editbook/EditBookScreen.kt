@@ -21,7 +21,14 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -66,8 +73,30 @@ fun EditBookScreen(
   onChapterTitleChange: (Long, String) -> Unit,
   onSuggestChapters: () -> Unit,
   onSave: () -> Unit,
+  onSetAside: () -> Unit,
+  onRemove: () -> Unit,
   modifier: Modifier = Modifier,
 ) {
+  var confirmingRemove by rememberSaveable { mutableStateOf(false) }
+  if (confirmingRemove) {
+    AlertDialog(
+      onDismissRequest = { confirmingRemove = false },
+      title = { Text(stringResource(R.string.edit_remove_title)) },
+      text = { Text(stringResource(R.string.edit_remove_body)) },
+      confirmButton = {
+        TextButton(
+          onClick = {
+            confirmingRemove = false
+            onRemove()
+          }
+        ) {
+          Text(stringResource(R.string.edit_remove_confirm))
+        }
+      },
+      dismissButton = { TextButton(onClick = { confirmingRemove = false }) { Text(stringResource(R.string.action_cancel)) } },
+    )
+  }
+
   Scaffold(
     modifier = modifier,
     containerColor = MaterialTheme.colorScheme.surface,
@@ -103,6 +132,8 @@ fun EditBookScreen(
           onChapterTitleChange,
           onSuggestChapters,
           onSave,
+          onSetAside,
+          onShowRemove = { confirmingRemove = true },
           Modifier.padding(padding),
         )
     }
@@ -121,6 +152,8 @@ private fun Form(
   onChapterTitleChange: (Long, String) -> Unit,
   onSuggestChapters: () -> Unit,
   onSave: () -> Unit,
+  onSetAside: () -> Unit,
+  onShowRemove: () -> Unit,
   modifier: Modifier = Modifier,
 ) {
   val words = KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = ImeAction.Next)
@@ -258,6 +291,20 @@ private fun Form(
         color = MaterialTheme.colorScheme.onSurfaceVariant,
       )
     }
+
+    // Leaving a book: set it aside for later, or take it off the shelf.
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+      Text(stringResource(R.string.edit_leave_heading), style = MaterialTheme.typography.titleLarge)
+      if (state.beingRead) {
+        TextButton(onClick = onSetAside, enabled = !state.saving, contentPadding = PaddingValues(0.dp), modifier = Modifier.heightIn(min = 48.dp)) {
+          Text(stringResource(R.string.edit_set_aside), style = MaterialTheme.typography.labelLarge)
+        }
+        Text(stringResource(R.string.edit_set_aside_hint), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+      }
+      TextButton(onClick = onShowRemove, enabled = !state.saving, contentPadding = PaddingValues(0.dp), modifier = Modifier.heightIn(min = 48.dp)) {
+        Text(stringResource(R.string.edit_remove), style = MaterialTheme.typography.labelLarge)
+      }
+    }
   }
 }
 
@@ -305,7 +352,7 @@ private fun EditProblem.textRes(): Int =
 
 @Composable
 private fun PreviewScreen(state: EditBookUiState) {
-  TsundokuTheme { EditBookScreen(state, {}, {}, {}, {}, {}, {}, { _, _ -> }, { _, _ -> }, {}, {}) }
+  TsundokuTheme { EditBookScreen(state, {}, {}, {}, {}, {}, {}, { _, _ -> }, { _, _ -> }, {}, {}, {}, {}) }
 }
 
 private val previewState =
@@ -316,6 +363,7 @@ private val previewState =
     authors = "Charlotte Brontë",
     pageCount = "532",
     chapters = listOf(ChapterRow(0, "1", "Gateshead"), ChapterRow(1, "15", ""), ChapterRow(2, "", "")),
+    beingRead = true,
   )
 
 @Preview(name = "Edit book, light", showBackground = true)

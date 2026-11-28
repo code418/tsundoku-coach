@@ -22,7 +22,7 @@
 | Your reading sessions: book, pages, date, and minutes if you time them | To learn your pace and adapt future targets | Cloud Firestore, private to you |
 | Your reading days, days with more time, and reading goal | To plan sessions around your week | Cloud Firestore, private to you |
 | Page counts and chapter page numbers you enter for a book | To pace you, and to help other readers of that edition | Cloud Firestore; see "Shared book details" |
-| Which review sites you want offered, and your reminder setting | To remember your choices | On your phone only |
+| Which review sites you want offered, your reminder setting, and today's target for the home screen widgets | To remember your choices | On your phone only |
 | Reports you send that an AI-written suggestion was inaccurate: the text shown and any reason you give | So we can check and correct it | Cloud Firestore, visible to you and our reviewers |
 | Crash reports: what went wrong, the phone model and Android version | To find and fix faults | Firebase Crashlytics |
 

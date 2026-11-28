@@ -9,6 +9,7 @@ import com.agilepixel.tsundoku.books.ShelfBook
 import com.agilepixel.tsundoku.reading.ReadingRepository
 import com.agilepixel.tsundoku.reading.Today
 import com.agilepixel.tsundoku.remind.Reminders
+import com.agilepixel.tsundoku.widget.TodayWidgets
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -31,6 +32,7 @@ constructor(
   library: LibraryRepository,
   private val reading: ReadingRepository,
   private val reminders: Reminders,
+  private val widgets: TodayWidgets,
   today: Today,
 ) : ViewModel() {
 
@@ -47,6 +49,7 @@ constructor(
             }
             // When pacing has moved a finish date, save it quietly so every screen agrees.
             .onEach { (_, moved) -> moved.forEach { saveMovedDate(user.uid, it) } }
+            .onEach { (state, _) -> widgets.show(today.date(), state) }
             .map { it.first }
         }
       }

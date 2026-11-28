@@ -26,6 +26,29 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <!-- Home screen widgets. -->
+        <receiver
+            android:name=".widget.TodayTargetReceiver"
+            android:exported="true"
+            android:label="@string/widget_target_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_today_target" />
+        </receiver>
+        <receiver
+            android:name=".widget.TodayPageReceiver"
+            android:exported="true"
+            android:label="@string/widget_page_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_today_page" />
+        </receiver>
     </application>
 
 </manifest>

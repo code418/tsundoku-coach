@@ -128,6 +128,10 @@ dependencies {
   // Background work: the optional daily reading reminder
   implementation(libs.androidx.work.runtime)
 
+  // Home screen widgets
+  implementation(libs.androidx.glance.appwidget)
+  implementation(libs.androidx.glance.material3)
+
   // Barcode scanning
   implementation(libs.androidx.camera.camera2)
   implementation(libs.androidx.camera.lifecycle)

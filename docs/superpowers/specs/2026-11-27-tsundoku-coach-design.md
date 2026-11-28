@@ -244,6 +244,14 @@ Decided with Richard: once a book has its page numbers, the app paces the reader
 - **Differs from the plan:** picks are made per reader when they finish a book, not stored once on the shared edition record, so each finish costs one AI request. Admin correction of a flagged item therefore has nothing shared to correct yet; flags are a record of what went wrong. Storing picks on the edition needs new security rules and is the natural next step if usage grows.
 - **Tried once against the real service** (28 November 2026, `gemini-3.5-flash-lite`, from the emulator): given four links for Jane Eyre, one of them an unrelated gardening podcast, it chose the three relevant ones and described each in a sentence. The first wording came back bland, a second gushing; the prompt now asks for a short, plain, modest note and forbids praise words, which gives lines such as "Listen to a discussion about the classic novel and its writer." It is still off in Remote Config.
 
+### Leaving a book, and widgets, as built (2026-11-28)
+
+- **Set aside for now** (on Book details, for a book being read): the book goes back to Up next with the reader's place kept and its finish date dropped. Starting it again asks for days and a date as usual and carries on from the same page.
+- **Remove from shelf** (on Book details, any book, after a confirmation): the book comes off the reader's shelf. Sessions already logged stay in the reading log and still count towards the reader's pace, because that reading happened. What the reader shared about the edition stays shared.
+- **Book details is reachable from the Today screen** by a link under each book, as well as from the shelf.
+- **Home screen widgets:** "Today's reading" (3×2: "Read up to", the page, the book, a progress bar, pages to read) and "Today's page" (2×1: the page and the book). Both open the app when touched and use the app's own colours in light and dark. With more than one book on the go they show the first, as the Today screen does.
+- **Keeping widgets right:** they show what the Today screen last worked out. A daily job just after midnight works it out again while a widget is on the home screen. If the figure on hand is from an earlier day the widget shows the book and "Open for today's page", never a page number that may be wrong. With nothing being read it says "Ready when you are".
+
 ### Tone and gaps
 
 Decided with Richard: the app is never bullying or judgemental. If a reader cannot read for a period of time, this is generally not remarked upon; the app simply adapts. It understands that some days, such as weekends, allow more reading than others.

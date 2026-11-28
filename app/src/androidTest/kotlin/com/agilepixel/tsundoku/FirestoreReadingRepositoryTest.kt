@@ -167,6 +167,21 @@ class FirestoreReadingRepositoryTest {
   }
 
   @Test
+  fun aBookCanBeSetAsideAndThenRemoved() = runBlocking {
+    reading.startBook(uid, id, today.plusDays(30), currentPage = 40)
+    reading.logSession(uid, ReadingSession(id, today, 40, 62), targetPage = null, finishedBook = false)
+
+    library.setAside(uid, id)
+    val aside = book { it.status == ShelfBook.Status.UpNext }
+    assertEquals("the reader's place is kept", 62, aside.currentPage)
+    assertEquals(null, aside.finishBy)
+
+    library.removeFromShelf(uid, id)
+    withTimeout(10_000) { library.shelf(uid).first { shelf -> shelf.none { it.id == id } } }
+    assertEquals("the reading already logged stays", 1, withTimeout(10_000) { reading.sessionLog(uid).first { it.isNotEmpty() } }.size)
+  }
+
+  @Test
   fun aFlagIsStoredAndTheItemIsRememberedAsFlagged() = runBlocking {
     val flags = FirestoreFlagRepository(Firebase.firestore)
     assertEquals(emptySet<String>(), flags.flagged(uid, id))

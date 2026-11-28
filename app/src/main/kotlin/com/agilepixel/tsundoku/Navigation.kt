@@ -154,6 +154,7 @@ private fun MainNavigation(
               onStartSession = { backStack.add(Session(it, timed = true)) },
               onLogPages = { backStack.add(Session(it, timed = false)) },
               onChangePlan = { backStack.add(StartBook(it)) },
+              onOpenBook = { backStack.add(EditBook(it)) },
               onOpenLog = { backStack.add(ReadingLog) },
               onStartBook = { backStack.add(StartBook(it)) },
               onOpenShelf = {
@@ -204,7 +205,11 @@ private fun MainNavigation(
               onChapterTitleChange = viewModel::onChapterTitleChange,
               onSuggestChapters = viewModel::onSuggestChapters,
               onSave = viewModel::onSave,
+              onSetAside = viewModel::onSetAside,
+              onRemove = viewModel::onRemove,
             )
+            // Once the book has been set aside or removed there is nothing left to edit here.
+            LaunchedEffect(editState.left) { if (editState.left) back() }
           }
           entry<StartBook> { key ->
             val viewModel: StartBookViewModel = hiltViewModel()

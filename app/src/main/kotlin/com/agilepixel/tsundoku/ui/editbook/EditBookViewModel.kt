@@ -8,6 +8,7 @@ import com.agilepixel.tsundoku.books.ChapterNameSource
 import com.agilepixel.tsundoku.books.LibraryRepository
 import com.agilepixel.tsundoku.books.LibraryUnavailableException
 import com.agilepixel.tsundoku.books.SaveOutcome
+import com.agilepixel.tsundoku.books.ShelfBook
 import com.agilepixel.tsundoku.core.book.Chapter
 import com.agilepixel.tsundoku.core.book.ChapterProblem
 import com.agilepixel.tsundoku.core.book.Chapters
@@ -52,6 +53,10 @@ data class EditBookUiState(
   val outcome: SaveOutcome? = null,
   val suggestion: SuggestionState = SuggestionState.NotAsked,
   /** What the shared record holds for this edition, so the reader can see where theirs differs. Null if unknown. */
+  /** True while the reader is reading this book, which is when it can be set aside. */
+  val beingRead: Boolean = false,
+  /** Set once the book has been set aside or removed, so the screen can close. */
+  val left: Boolean = false,
   val sharedPageCount: Int? = null,
   val sharedChapterCount: Int? = null,
 ) {
@@ -119,6 +124,7 @@ constructor(
             authors = book.authors,
             pageCount = book.pageCount?.toString().orEmpty(),
             chapters = book.chapters.map { ChapterRow(nextKey++, it.startPage.toString(), it.title) },
+            beingRead = book.status == ShelfBook.Status.Reading,
           )
         }
       // One extra read, so the reader can see what others currently see. Not worth failing over.
@@ -205,6 +211,26 @@ constructor(
       try {
         val outcome = library.saveDetails(uid(), id, BookEdit(current.title, current.authors, pageCount, chapters))
         _state.update { it.copy(saving = false, outcome = outcome) }
+      } catch (e: LibraryUnavailableException) {
+        _state.update { it.copy(saving = false, problem = EditProblem.CouldNotSave) }
+      }
+    }
+  }
+
+  /** Stops reading the book for now; it goes back to Up next with the reader's place kept. */
+  fun onSetAside() = leave { uid, id -> library.setAside(uid, id) }
+
+  /** Takes the book off the shelf. */
+  fun onRemove() = leave { uid, id -> library.removeFromShelf(uid, id) }
+
+  private fun leave(action: suspend (String, String) -> Unit) {
+    val id = bookId ?: return
+    if (_state.value.saving) return
+    _state.update { it.copy(saving = true, problem = null) }
+    viewModelScope.launch {
+      try {
+        action(uid(), id)
+        _state.update { it.copy(saving = false, left = true) }
       } catch (e: LibraryUnavailableException) {
         _state.update { it.copy(saving = false, problem = EditProblem.CouldNotSave) }
       }

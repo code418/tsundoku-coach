@@ -55,6 +55,19 @@ class FakeLibrary : LibraryRepository {
     return details[bookId]
   }
 
+  val setAside = mutableListOf<String>()
+  val removed = mutableListOf<String>()
+
+  override suspend fun setAside(uid: String, bookId: String) {
+    if (refuseSaves) throw LibraryUnavailableException()
+    setAside += bookId
+  }
+
+  override suspend fun removeFromShelf(uid: String, bookId: String) {
+    if (refuseSaves) throw LibraryUnavailableException()
+    removed += bookId
+  }
+
   override suspend fun saveDetails(uid: String, bookId: String, edit: BookEdit): SaveOutcome {
     if (refuseSaves) throw LibraryUnavailableException()
     edits += bookId to edit
