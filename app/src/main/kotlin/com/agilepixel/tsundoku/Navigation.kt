@@ -40,6 +40,8 @@ import com.agilepixel.tsundoku.ui.account.AccountScreen
 import com.agilepixel.tsundoku.ui.account.ReviewSettingsViewModel
 import com.agilepixel.tsundoku.ui.finished.FinishedScreen
 import com.agilepixel.tsundoku.ui.finished.FinishedViewModel
+import com.agilepixel.tsundoku.ui.log.ReadingLogScreen
+import com.agilepixel.tsundoku.ui.log.ReadingLogViewModel
 import com.agilepixel.tsundoku.ui.plan.PlanScreen
 import com.agilepixel.tsundoku.ui.plan.PlanViewModel
 import com.agilepixel.tsundoku.ui.addbook.AddBookScreen
@@ -152,6 +154,7 @@ private fun MainNavigation(
               onStartSession = { backStack.add(Session(it, timed = true)) },
               onLogPages = { backStack.add(Session(it, timed = false)) },
               onChangePlan = { backStack.add(StartBook(it)) },
+              onOpenLog = { backStack.add(ReadingLog) },
               onStartBook = { backStack.add(StartBook(it)) },
               onOpenShelf = {
                 backStack.clear()
@@ -247,6 +250,11 @@ private fun MainNavigation(
                 if (finishedBook) backStack.add(Finished(key.bookId))
               },
             )
+          }
+          entry<ReadingLog> {
+            val viewModel: ReadingLogViewModel = hiltViewModel()
+            val logState by viewModel.state.collectAsStateWithLifecycle()
+            ReadingLogScreen(state = logState, onBack = back, onRemove = viewModel::onRemove)
           }
           entry<Plan> {
             val viewModel: PlanViewModel = hiltViewModel()

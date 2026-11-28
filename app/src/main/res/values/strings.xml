@@ -180,6 +180,15 @@
     </plurals>
     <string name="edit_suggest_nothing">No chapter names were found for this book. You can add them yourself below.</string>
     <string name="edit_suggest_unreachable">Chapter names couldn\'t be looked up just now. You can try again, or add them yourself.</string>
+    <!-- Shown when the shared record differs from what this reader has. Plain fact, no judgement about who is right. -->
+    <plurals name="edit_shared_page_count">
+        <item quantity="one">Other readers currently see <xliff:g id="count" example="1">%1$d</xliff:g> page for this edition.</item>
+        <item quantity="other">Other readers currently see <xliff:g id="count" example="271">%1$d</xliff:g> pages for this edition.</item>
+    </plurals>
+    <plurals name="edit_shared_chapter_count">
+        <item quantity="one">Other readers currently see <xliff:g id="count" example="1">%1$d</xliff:g> chapter for this edition.</item>
+        <item quantity="other">Other readers currently see <xliff:g id="count" example="38">%1$d</xliff:g> chapters for this edition.</item>
+    </plurals>
     <!-- Button, and what it says while saving. -->
     <string name="edit_save">Save</string>
     <string name="edit_saving">Saving…</string>
@@ -445,6 +454,21 @@
 
     <string name="account_review_heading">Review sites</string>
     <string name="account_review_hint">Shown when you finish a book.</string>
+
+    <!-- ===== Reading log (every session, newest first) ===== -->
+
+    <!-- Screen heading, and the button on the Today screen that opens it. -->
+    <string name="log_title">Reading log</string>
+    <string name="log_open">See your reading log</string>
+    <!-- The pages a session covered. Both placeholders are page numbers. -->
+    <string name="log_page_range">page <xliff:g id="from" example="162">%1$d</xliff:g> to <xliff:g id="to" example="184">%2$d</xliff:g></string>
+    <!-- Shown when nothing has been logged yet. -->
+    <string name="log_empty">Your sessions will be listed here as you log them.</string>
+    <!-- Button beside a session, for one logged by mistake; then the confirmation. -->
+    <string name="log_remove">Remove</string>
+    <string name="log_remove_title">Remove this session?</string>
+    <string name="log_remove_body">For a session logged by mistake. If it was your latest in the book, your place goes back to where it began.</string>
+    <string name="log_remove_failed">That didn\'t go through. Check your connection and try again.</string>
 
     <!-- ===== Reading reminders (optional, off unless switched on) ===== -->
 

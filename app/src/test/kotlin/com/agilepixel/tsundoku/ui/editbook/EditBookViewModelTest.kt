@@ -277,4 +277,25 @@ class EditBookViewModelTest {
 
     assertFalse(vm.s.canSuggestChapters)
   }
+
+  @Test
+  fun `the reader is shown where the shared record differs from theirs`() = runTest {
+    library.editions[JANE_EYRE] = com.agilepixel.tsundoku.books.janeEyre(pageCount = 532).copy(chapters = listOf(Chapter("", 1), Chapter("", 15), Chapter("", 32)))
+    val vm = loaded()
+
+    assertEquals(532, vm.s.sharedPageCount)
+    assertTrue("theirs says 271", vm.s.pageCountDiffersFromShared)
+    assertTrue("theirs has two chapters, the shared record three", vm.s.chaptersDifferFromShared)
+
+    vm.onPageCountChange("532")
+    assertFalse(vm.s.pageCountDiffersFromShared)
+  }
+
+  @Test
+  fun `nothing is said when the shared record is unknown or cannot be reached`() = runTest {
+    val vm = loaded()
+    assertNull(vm.s.sharedPageCount)
+    assertFalse(vm.s.pageCountDiffersFromShared)
+    assertFalse(vm.s.chaptersDifferFromShared)
+  }
 }

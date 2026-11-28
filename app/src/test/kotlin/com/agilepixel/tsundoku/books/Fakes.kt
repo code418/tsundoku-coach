@@ -7,12 +7,14 @@ import com.agilepixel.tsundoku.auth.SignedInUser
 import com.agilepixel.tsundoku.core.book.BookDetails
 import com.agilepixel.tsundoku.core.book.Isbn
 import com.agilepixel.tsundoku.core.pace.ReadingSession
+import com.agilepixel.tsundoku.reading.LoggedSession
 import com.agilepixel.tsundoku.reading.ReaderProfile
 import com.agilepixel.tsundoku.reading.ReadingRepository
 import java.io.IOException
 import java.time.LocalDate
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.map
 
 val JANE_EYRE: Isbn = Isbn.parse("9780141441146")!!
 val MR_FOX: Isbn = Isbn.parse("9780140328721")!!
@@ -99,6 +101,16 @@ class FakeReading(profile: ReaderProfile = ReaderProfile(), sessions: List<Readi
   }
 
   override fun sessions(uid: String): Flow<List<ReadingSession>> = sessionsFlow
+
+  val removed = mutableListOf<LoggedSession>()
+
+  override fun sessionLog(uid: String): Flow<List<LoggedSession>> = sessionsFlow.map { list -> list.mapIndexed { i, s -> LoggedSession("s$i", s) } }
+
+  override suspend fun removeSession(uid: String, logged: LoggedSession) {
+    if (refuse) throw LibraryUnavailableException()
+    removed += logged
+    sessionsFlow.value = sessionsFlow.value - logged.session
+  }
 
   override suspend fun startBook(uid: String, bookId: String, finishBy: LocalDate, currentPage: Int) {
     if (refuse) throw LibraryUnavailableException()

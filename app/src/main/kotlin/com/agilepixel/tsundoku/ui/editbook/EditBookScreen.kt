@@ -150,7 +150,13 @@ private fun Form(
       value = state.pageCount,
       onValueChange = onPageCountChange,
       label = { Text(stringResource(R.string.edit_field_page_count)) },
-      supportingText = { Text(stringResource(R.string.edit_field_page_count_hint)) },
+      supportingText = {
+        val shared = state.sharedPageCount
+        Text(
+          if (shared != null && state.pageCountDiffersFromShared) pluralStringResource(R.plurals.edit_shared_page_count, shared, shared)
+          else stringResource(R.string.edit_field_page_count_hint)
+        )
+      },
       singleLine = true,
       keyboardOptions = digits,
       modifier = Modifier.fillMaxWidth(),
@@ -160,6 +166,15 @@ private fun Form(
       Text(stringResource(R.string.edit_chapters_heading), style = MaterialTheme.typography.titleLarge)
       Text(
         stringResource(R.string.edit_chapters_hint),
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+      )
+    }
+
+    val sharedChapters = state.sharedChapterCount
+    if (sharedChapters != null && state.chaptersDifferFromShared) {
+      Text(
+        pluralStringResource(R.plurals.edit_shared_chapter_count, sharedChapters, sharedChapters),
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
       )

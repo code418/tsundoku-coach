@@ -24,5 +24,8 @@ import kotlinx.serialization.Serializable
 /** A reading session. [timed] chooses between the timer and logging pages straight away. */
 @Serializable data class Session(val bookId: String, val timed: Boolean) : NavKey
 
+/** Every session the reader has logged. */
+@Serializable data object ReadingLog : NavKey
+
 /** Shown after the last page of a book. */
 @Serializable data class Finished(val bookId: String) : NavKey

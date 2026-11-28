@@ -211,7 +211,8 @@ Decided with Richard: once a book has its page numbers, the app paces the reader
 - **Growth** ("You now average 24 pages a session, up from 15") is shown only after eight days of reading and only when the figure has gone up.
 - **Several books at once** each get their own card and target.
 - **Changing the plan:** "Change days or date" under a book on the Today screen reopens the reading days and finish date. Saving keeps the reader's place and start date.
-- **Not built:** editing or deleting a logged session.
+- **Reading log:** "See your reading log" on the Today screen lists every session, newest first. A session logged by mistake can be removed; if it was the latest in its book the reader's place goes back to where it began, and a book it had finished is being read again. Sessions cannot be edited, only removed and logged again.
+- **Shared record:** Book details says how many pages or chapters other readers currently see, only when that differs from the reader's own.
 
 ### Progression and finishing as built (2026-11-27)
 

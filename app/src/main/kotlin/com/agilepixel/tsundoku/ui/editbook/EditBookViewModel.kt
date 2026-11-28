@@ -51,7 +51,17 @@ data class EditBookUiState(
   /** Set once saved; the screen then says what happened and offers to go back. */
   val outcome: SaveOutcome? = null,
   val suggestion: SuggestionState = SuggestionState.NotAsked,
+  /** What the shared record holds for this edition, so the reader can see where theirs differs. Null if unknown. */
+  val sharedPageCount: Int? = null,
+  val sharedChapterCount: Int? = null,
 ) {
+  /** True when the shared record has a page count and it is not what the reader has typed. */
+  val pageCountDiffersFromShared: Boolean
+    get() = sharedPageCount != null && pageCount.toIntOrNull() != sharedPageCount
+
+  /** True when the shared record has chapters and a different number of them from the reader's list. */
+  val chaptersDifferFromShared: Boolean
+    get() = sharedChapterCount != null && chapters.count { it.startPage.isNotBlank() } != sharedChapterCount
   /** Chapter names can be suggested for a book with an ISBN whose chapter list is still empty. */
   val canSuggestChapters: Boolean
     get() = isbn != null && chapters.none { it.startPage.isNotBlank() || it.title.isNotBlank() } && suggestion != SuggestionState.Looking
@@ -111,6 +121,11 @@ constructor(
             chapters = book.chapters.map { ChapterRow(nextKey++, it.startPage.toString(), it.title) },
           )
         }
+      // One extra read, so the reader can see what others currently see. Not worth failing over.
+      book?.isbn?.let { isbn ->
+        val shared = try { library.findEdition(isbn) } catch (e: LibraryUnavailableException) { null }
+        if (shared != null) _state.update { it.copy(sharedPageCount = shared.pageCount, sharedChapterCount = shared.chapters.size.takeIf { n -> n > 0 }) }
+      }
     }
   }
 

@@ -65,6 +65,7 @@ fun TodayScreen(
   onStartSession: (String) -> Unit,
   onLogPages: (String) -> Unit,
   onChangePlan: (String) -> Unit,
+  onOpenLog: () -> Unit,
   onStartBook: (String) -> Unit,
   onOpenShelf: () -> Unit,
   onAddBook: () -> Unit,
@@ -88,7 +89,7 @@ fun TodayScreen(
     if (state.reading.isEmpty()) {
       Idle(state, onStartBook, onOpenShelf, onAddBook)
     } else {
-      Week(state)
+      Week(state, onOpenLog)
     }
   }  }
 }
@@ -216,7 +217,7 @@ private fun PageEdgeProgress(read: Float, target: Float, modifier: Modifier = Mo
 }
 
 @Composable
-private fun Week(state: TodayUiState) {
+private fun Week(state: TodayUiState, onOpenLog: () -> Unit) {
   Column(Modifier.padding(horizontal = 24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.Bottom) {
       Text(stringResource(R.string.today_week_heading), style = MaterialTheme.typography.titleMedium)
@@ -234,6 +235,9 @@ private fun Week(state: TodayUiState) {
     }
     if (state.typicalPagesNow != null && state.typicalPagesAtStart != null) {
       Text(pluralStringResource(R.plurals.today_growth, state.typicalPagesNow, state.typicalPagesNow, state.typicalPagesAtStart), style = MaterialTheme.typography.bodyMedium)
+    }
+    TextButton(onClick = onOpenLog, contentPadding = PaddingValues(0.dp), modifier = Modifier.heightIn(min = 48.dp)) {
+      Text(stringResource(R.string.log_open), style = MaterialTheme.typography.labelLarge)
     }
   }
 }
@@ -365,11 +369,11 @@ internal val previewIdleState =
 @Preview(name = "Today, dark", showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES)
 @Composable
 private fun TodayPreview() {
-  TsundokuTheme { TodayScreen(previewTodayState, previewToday, {}, {}, {}, {}, {}, {}) }
+  TsundokuTheme { TodayScreen(previewTodayState, previewToday, {}, {}, {}, {}, {}, {}, {}) }
 }
 
 @Preview(name = "Today, nothing started", showBackground = true)
 @Composable
 private fun IdlePreview() {
-  TsundokuTheme { TodayScreen(previewIdleState, previewToday, {}, {}, {}, {}, {}, {}) }
+  TsundokuTheme { TodayScreen(previewIdleState, previewToday, {}, {}, {}, {}, {}, {}, {}) }
 }

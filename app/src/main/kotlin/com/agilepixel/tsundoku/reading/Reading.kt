@@ -16,6 +16,7 @@ import javax.inject.Singleton
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.withTimeoutOrNull
 
@@ -38,6 +39,9 @@ data class ReaderProfile(
     get() = readingDays.ifEmpty { DayOfWeek.entries.toSet() }
 }
 
+/** A session as stored, with the id needed to remove it. */
+data class LoggedSession(val id: String, val session: ReadingSession)
+
 /** The reader's sessions, reading settings and progress through their books. */
 interface ReadingRepository {
   fun profile(uid: String): Flow<ReaderProfile>
@@ -47,6 +51,15 @@ interface ReadingRepository {
 
   /** The reader's recent sessions, newest first, kept up to date. */
   fun sessions(uid: String): Flow<List<ReadingSession>>
+
+  /** The same sessions with their ids, for the reading log where one can be removed. */
+  fun sessionLog(uid: String): Flow<List<LoggedSession>>
+
+  /**
+   * Removes a session logged by mistake. If it was the latest for its book, the reader's place
+   * goes back to where that session began, and a book it had finished is being read again.
+   */
+  suspend fun removeSession(uid: String, logged: LoggedSession)
 
   /** Marks a book as being read, with the date the reader aims to finish it. */
   suspend fun startBook(uid: String, bookId: String, finishBy: LocalDate, currentPage: Int)
@@ -109,7 +122,9 @@ class FirestoreReadingRepository @Inject constructor(private val db: FirebaseFir
     }
   }
 
-  override fun sessions(uid: String): Flow<List<ReadingSession>> = callbackFlow {
+  override fun sessions(uid: String): Flow<List<ReadingSession>> = sessionLog(uid).map { log -> log.map { it.session } }
+
+  override fun sessionLog(uid: String): Flow<List<LoggedSession>> = callbackFlow {
     val registration =
       user(uid).collection("sessions").orderBy("loggedAt", Query.Direction.DESCENDING).limit(RECENT_SESSIONS).addSnapshotListener { snapshot, error ->
         if (error != null) {
@@ -119,17 +134,35 @@ class FirestoreReadingRepository @Inject constructor(private val db: FirebaseFir
         trySend(
           snapshot?.documents.orEmpty().mapNotNull { doc ->
             val day = runCatching { LocalDate.parse(doc.getString("day")) }.getOrNull() ?: return@mapNotNull null
-            ReadingSession(
+            LoggedSession(doc.id, ReadingSession(
               bookId = doc.getString("bookId").orEmpty(),
               day = day,
               startPage = doc.getLong("startPage")?.toInt() ?: 0,
               endPage = doc.getLong("endPage")?.toInt() ?: 0,
               minutes = doc.getLong("minutes")?.toInt(),
-            )
+            ))
           }
         )
       }
     awaitClose { registration.remove() }
+  }
+
+  override suspend fun removeSession(uid: String, logged: LoggedSession) {
+    val session = logged.session
+    val batch = db.batch().delete(user(uid).collection("sessions").document(logged.id))
+    try {
+      val book = withTimeoutOrNull(TIMEOUT_MS) { book(uid, session.bookId).get().await() }
+      // Only step the reader back if nothing has been read in the book since this session.
+      if (book != null && book.exists() && book.getLong("currentPage")?.toInt() == session.endPage) {
+        batch.update(
+          book.reference,
+          mapOf("currentPage" to session.startPage, "status" to "reading", "finishedAt" to FieldValue.delete(), "updatedAt" to FieldValue.serverTimestamp()),
+        )
+      }
+    } catch (e: FirebaseFirestoreException) {
+      throw LibraryUnavailableException(e)
+    }
+    commit(batch)
   }
 
   override suspend fun startBook(uid: String, bookId: String, finishBy: LocalDate, currentPage: Int) =

@@ -28,6 +28,8 @@ import com.agilepixel.tsundoku.ui.editbook.EditProblem
 import com.agilepixel.tsundoku.ui.editbook.SuggestionState
 import com.agilepixel.tsundoku.ui.finished.FinishedScreen
 import com.agilepixel.tsundoku.ui.finished.previewFinishedState
+import com.agilepixel.tsundoku.ui.log.ReadingLogScreen
+import com.agilepixel.tsundoku.ui.log.previewLogState
 import com.agilepixel.tsundoku.ui.plan.PlanScreen
 import com.agilepixel.tsundoku.ui.plan.previewPlanState
 import com.agilepixel.tsundoku.ui.session.SessionScreen
@@ -120,9 +122,9 @@ class ScreenshotsTest {
     EditBookScreen(state, {}, {}, {}, {}, {}, {}, { _, _ -> }, { _, _ -> }, {}, {})
   }
 
-  @Test fun today() = capture("today") { TodayScreen(previewTodayState, previewToday, {}, {}, {}, {}, {}, {}) }
+  @Test fun today() = capture("today") { TodayScreen(previewTodayState, previewToday, {}, {}, {}, {}, {}, {}, {}) }
 
-  @Test fun todayIdle() = capture("today_idle") { TodayScreen(previewIdleState, previewToday, {}, {}, {}, {}, {}, {}) }
+  @Test fun todayIdle() = capture("today_idle") { TodayScreen(previewIdleState, previewToday, {}, {}, {}, {}, {}, {}, {}) }
 
   @Test fun startBook() = capture("start") { StartBookScreen(previewStartState, {}, {}, {}, {}, {}, {}, {}, {}) }
 
@@ -132,7 +134,9 @@ class ScreenshotsTest {
 
   @Test fun sessionSummary() = capture("session_summary") { SessionScreen(previewSummary, {}, {}, {}, {}, {}, {}, {}, {}) }
 
-  @Test fun todayRightToLeft() = capture("rtl_today") { RightToLeft { TodayScreen(previewTodayState, previewToday, {}, {}, {}, {}, {}, {}) } }
+  @Test fun todayRightToLeft() = capture("rtl_today") { RightToLeft { TodayScreen(previewTodayState, previewToday, {}, {}, {}, {}, {}, {}, {}) } }
+
+  @Test fun readingLog() = capture("log") { ReadingLogScreen(previewLogState, {}, {}) }
 
   @Test fun plan() = capture("plan") { PlanScreen(previewPlanState, {}) }
 

@@ -126,6 +126,24 @@ class FirestoreReadingRepositoryTest {
   }
 
   @Test
+  fun removingTheLatestSessionPutsTheReaderBackWhereItBegan() = runBlocking {
+    reading.startBook(uid, id, today.plusDays(30), currentPage = 40)
+    reading.logSession(uid, ReadingSession(id, today, 40, 62), targetPage = null, finishedBook = false)
+    reading.logSession(uid, ReadingSession(id, today, 62, 532), targetPage = null, finishedBook = true)
+    val log = withTimeout(10_000) { reading.sessionLog(uid).first { it.size == 2 } }
+
+    // Removing an earlier session leaves the reader's place alone.
+    reading.removeSession(uid, log.first { it.session.endPage == 62 })
+    assertEquals(532, book { true }.currentPage)
+
+    // Removing the latest one steps back, and the book is being read again.
+    reading.removeSession(uid, log.first { it.session.endPage == 532 })
+    val after = book { it.currentPage == 62 }
+    assertEquals(ShelfBook.Status.Reading, after.status)
+    assertEquals(0, withTimeout(10_000) { reading.sessionLog(uid).first { it.isEmpty() } }.size)
+  }
+
+  @Test
   fun deletingAnAccountRemovesEverythingStoredForTheReader() = runBlocking {
     val db = Firebase.firestore
     reading.startBook(uid, id, today.plusDays(30), currentPage = 40)
