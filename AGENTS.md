@@ -16,7 +16,7 @@ The full design, including what was decided and why, is in [`docs/superpowers/sp
 | `scripts/device-tests.sh` | Runs the on-device tests against local Firebase emulators. |
 | `docs/superpowers/specs/` | Design documents. |
 | `docs/research/` | Research notes, such as the survey of similar apps. |
-| `docs/design/` | Artwork: the logo drafts (`logo-v2.svg` is the current one). |
+| `docs/design/` | Artwork: the logo drafts. `logo-v3.svg` is the owner's own version; `logo-v3-*.svg` are variations on it awaiting a choice. |
 | `docs/privacy-policy-draft.md` | Draft privacy policy, to keep in step with what the app stores and sends. |
 | `docs/play-release-checklist.md` | Hand check against Google Play's rules: permissions, reviewer sign-in, the Data safety form. |
 | `hosting/` | The public privacy page, generated; do not edit by hand. |

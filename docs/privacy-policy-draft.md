@@ -2,7 +2,7 @@
 
 > **Draft for the owner to review. Not yet published and not legal advice.** It describes what the app does as built on 28 November 2026. Items marked **[TO CONFIRM]** need a decision or a fact only the owner has. Google Play requires a published policy at a public web address before release; it also has to match the Data safety form in Play Console.
 
-**Who we are:** Tsundoku Coach is provided by Agile Pixel Ltd **[TO CONFIRM: legal name, registered address, company number]**. Contact: **[TO CONFIRM: a support or privacy email address]**.
+**Who we are:** Tsundoku Coach is provided by Agile Pixel Ltd **[TO CONFIRM: legal name, registered address, company number]**. Contact: richard@agilepixel.io.
 
 **Last updated:** **[TO CONFIRM on publication]**
 
@@ -54,7 +54,7 @@ Reading reminders are off unless you switch them on. They are created on your ph
 
 ## How long we keep it
 
-We keep your data for as long as you have an account. **[TO CONFIRM: whether inactive accounts are ever removed, and after how long.]** Crash reports are kept by Firebase for 90 days.
+We keep your data until you delete your account. Accounts are not removed for being unused. Crash reports are kept by Firebase for 90 days.
 
 ## Deleting your data
 
