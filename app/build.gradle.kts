@@ -41,6 +41,20 @@ android {
     generateLocaleConfig = true
   }
 
+  // The release key lives outside the repo; local.properties (not committed) says where it is.
+  // Without those settings the release build is simply left unsigned.
+  val releaseStore = localProperty("RELEASE_STORE_FILE")
+  signingConfigs {
+    if (releaseStore.isNotEmpty()) {
+      create("release") {
+        storeFile = file(releaseStore)
+        storePassword = localProperty("RELEASE_STORE_PASSWORD")
+        keyAlias = localProperty("RELEASE_KEY_ALIAS")
+        keyPassword = localProperty("RELEASE_STORE_PASSWORD")
+      }
+    }
+  }
+
   buildTypes {
     debug {
       // Adds two made-up languages for testing: "English (XA)" stretches and accents every string
@@ -50,6 +64,7 @@ android {
     }
     release {
       isMinifyEnabled = false
+      if (releaseStore.isNotEmpty()) signingConfig = signingConfigs.getByName("release")
       proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
     }
   }

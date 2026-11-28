@@ -60,7 +60,7 @@ We keep your data for as long as you have an account. **[TO CONFIRM: whether ina
 
 In the app, open **You** and choose **Delete account**. After Google confirms it is you, the app deletes your shelf, sessions, settings, proposals and any flags you raised, and then your account. This cannot be undone.
 
-If you cannot use the app, contact us at the address above and we will delete your data for you. **[TO CONFIRM: Google Play also requires a web page where deletion can be requested.]**
+If you cannot use the app, contact us at the address above and we will delete your data for you.
 
 ## Your rights
 
@@ -81,4 +81,4 @@ We will update this page when the app changes how it handles data, and say so in
 - **AI suggestions are built but switched off.** The Gemini and flag entries above describe what happens once they are switched on; remove the Gemini entry if they never are. Firebase Remote Config is also used (it fetches the on/off setting and stores nothing about the reader beyond an installation identifier **[TO CONFIRM wording]**).
 - **Planned features that would change this policy:** analytics, if ever added.
 - **Play Console Data safety form:** the table above maps to "Personal info" (name, email, user ID), "App activity" (in-app actions: reading sessions), "App info and performance" (crash logs). Data is encrypted in transit; users can request deletion.
-- **Where to publish:** Firebase Hosting is free on the current plan and would keep this alongside the project.
+- **Published as a draft** at https://tsundoku-coach-app.web.app (the deletion section is at `#deleting-your-data`, for Play's account-deletion link). Rebuild and redeploy after editing: see AGENTS.md. The page asks search engines not to index it while it is a draft; remove that line from `scripts/build-privacy-page.py` when it is final.

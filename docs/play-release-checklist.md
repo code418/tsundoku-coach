@@ -30,7 +30,7 @@ The whole app is behind Google sign-in, so Play's reviewers cannot see it withou
 Play requires that an app with accounts lets people delete them from inside the app and from a web page.
 
 - **In the app:** done. You > Delete account removes the reader's data and then the account.
-- **On the web: to do.** A public page explaining how to ask for deletion without the app, linked in the Data safety form. It can be a section of the published privacy policy.
+- **On the web:** https://tsundoku-coach-app.web.app/#deleting-your-data, part of the published draft policy. It needs a real contact address before it is usable.
 
 ## 4. Data safety form
 
@@ -52,7 +52,8 @@ What to declare, matching `docs/privacy-policy-draft.md`. Keep the two in step.
 
 ## 5. Other store requirements
 
-- A privacy policy at a public web address (the draft needs the owner's details and publishing).
+- A privacy policy at a public web address: published as a draft at https://tsundoku-coach-app.web.app. It still needs the owner's company details and contact address.
+- Signing: the release build is signed with an upload key (see AGENTS.md) and `./gradlew bundleRelease` produces the bundle to upload. Back the key and its password up somewhere safe; after turning on Play App Signing, register Play's signing fingerprint in Firebase or Google sign-in will fail for installs from Play.
 - Target audience and content rating questionnaire. The app is not aimed at children.
 - The app has no adverts and no purchases.
 - New personal developer accounts must run a closed test with at least 12 testers for 14 days before production; check whether this applies to the account used.
