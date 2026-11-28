@@ -18,6 +18,7 @@ The full design, including what was decided and why, is in [`docs/superpowers/sp
 | `docs/research/` | Research notes, such as the survey of similar apps. |
 | `docs/design/` | Artwork, such as the logo drafts. |
 | `docs/privacy-policy-draft.md` | Draft privacy policy, to keep in step with what the app stores and sends. |
+| `docs/play-release-checklist.md` | Hand check against Google Play's rules: permissions, reviewer sign-in, the Data safety form. |
 | `gradle/libs.versions.toml` | Every dependency version. |
 
 Application ID and package: `com.agilepixel.tsundoku`. Core logic lives under `com.agilepixel.tsundoku.core`.
