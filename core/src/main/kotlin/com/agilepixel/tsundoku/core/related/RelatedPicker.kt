@@ -33,7 +33,9 @@ object RelatedPicker {
     return """
       A reader has just finished the book $book. Below is a numbered list of things they could explore next.
       Choose up to $MAX_PICKS that are most clearly about this book or its author, best first. Leave out any that look unrelated.
-      For each, write one plain sentence of at most 20 words saying what it is, in the language with tag $languageTag.
+      For each, write a short note of at most 14 words saying why a reader of this book might enjoy it, in the language with tag $languageTag.
+      Write the note as a friend would: do not begin with "This", and do not repeat the item's title, the word "Wikipedia" or the show's name.
+      Keep it plain and modest: no praise words such as fascinating, brilliant or masterpiece, and promise nothing the title does not say.
       Go only by the titles given. Do not reveal the plot, do not state facts that are not in the list, and do not include links.
       Reply with JSON only, in this shape: [{"n": 2, "why": "..."}]
 
