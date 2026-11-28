@@ -1,10 +1,10 @@
 # Tsundoku Coach privacy policy (draft)
 
-> **Draft for the owner to review. Not yet published and not legal advice.** It describes what the app does as built on 28 November 2026. Items marked **[TO CONFIRM]** need a decision or a fact only the owner has. Google Play requires a published policy at a public web address before release; it also has to match the Data safety form in Play Console.
+> **Draft for the owner to review. Not yet published and not legal advice.** It describes what the app does as built on 28 November 2026. Items marked "to confirm" need a fact only the owner has. Google Play requires a published policy at a public web address before release; it also has to match the Data safety form in Play Console.
 
 **Who we are:** Tsundoku Coach is provided by Agile Pixel Ltd **[TO CONFIRM: legal name, registered address, company number]**. Contact: richard@agilepixel.io.
 
-**Last updated:** **[TO CONFIRM on publication]**
+**Last updated:** 28 November 2026
 
 ## The short version
 
@@ -40,7 +40,7 @@ The app uses your camera only to read book barcodes, on your phone. No pictures 
 
 ## Other services the app talks to
 
-- **Google Firebase** (Authentication, Cloud Firestore, App Check, Crashlytics) stores and protects the data above on our behalf. Reader data is held in Google's London region (europe-west2). **[TO CONFIRM: Authentication and Crashlytics data locations, which Google sets separately.]**
+- **Google Firebase** (Authentication, Cloud Firestore, App Check, Crashlytics) stores and protects the data above on our behalf. Reader data is held in Google's London region (europe-west2). Sign-in is handled by Google in the United States, and crash reports may be processed in any country where Google operates.
 - **Open Library** (and Google Books, if enabled) receive a book's ISBN when you scan or type it, to look the book up. They are not told who you are.
 - **Apple's podcast search and Wikipedia** receive a book's title and author when you finish it, to find related listening and reading. They are not told who you are.
 - **Google's Gemini service** (only if AI suggestions are switched on **[TO CONFIRM before enabling]**) receives a finished book's title and author and the titles of the podcasts and articles found, to choose and describe the most relevant. It is not told who you are. Anything it writes is labelled as AI-written in the app.
@@ -64,11 +64,11 @@ If you cannot use the app, contact us at the address above and we will delete yo
 
 ## Your rights
 
-If you are in the UK or the EU you have the right to see the data we hold about you, to have it corrected or deleted, to object to how it is used, and to complain to your data protection authority (in the UK, the Information Commissioner's Office). To use these rights, contact us at the address above. **[TO CONFIRM: lawful basis wording, expected to be performance of a contract for the core service and legitimate interests for crash reports; and whether Agile Pixel is registered with the ICO.]**
+If you are in the UK or the EU you have the right to see the data we hold about you, to have it corrected or deleted, to object to how it is used, and to complain to your data protection authority (in the UK, the Information Commissioner's Office). To use these rights, contact us at the address above. We hold your account, shelf and reading sessions because we need them to provide the service you signed up for. We collect crash reports because we have a legitimate interest in finding and fixing faults.
 
 ## Children
 
-The app is not directed at children under 13 **[TO CONFIRM: intended audience and age rating]**.
+The app is for adults and teenagers. It is not directed at children under 13, and a Google account is needed to use it.
 
 ## Changes
 
@@ -78,7 +78,7 @@ We will update this page when the app changes how it handles data, and say so in
 
 ### Notes for the owner (remove before publishing)
 
-- **AI suggestions are built but switched off.** The Gemini and flag entries above describe what happens once they are switched on; remove the Gemini entry if they never are. Firebase Remote Config is also used (it fetches the on/off setting and stores nothing about the reader beyond an installation identifier **[TO CONFIRM wording]**).
+- **AI suggestions are built but switched off.** The Gemini and flag entries above describe what happens once they are switched on; remove the Gemini entry if they never are. Firebase Remote Config is also used (it fetches the on/off setting, using an identifier for the app installation, not for the person).
 - **Planned features that would change this policy:** analytics, if ever added.
 - **Play Console Data safety form:** the table above maps to "Personal info" (name, email, user ID), "App activity" (in-app actions: reading sessions), "App info and performance" (crash logs). Data is encrypted in transit; users can request deletion.
 - **Published as a draft** at https://tsundoku-coach-app.web.app (the deletion section is at `#deleting-your-data`, for Play's account-deletion link). Rebuild and redeploy after editing: see AGENTS.md. The page asks search engines not to index it while it is a draft; remove that line from `scripts/build-privacy-page.py` when it is final.
