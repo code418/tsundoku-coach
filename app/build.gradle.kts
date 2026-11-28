@@ -99,6 +99,7 @@ dependencies {
   val composeBom = platform(libs.androidx.compose.bom)
   implementation(composeBom)
   androidTestImplementation(composeBom)
+  androidTestImplementation(libs.androidx.work.testing)
 
   implementation(project(":core"))
 
