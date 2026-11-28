@@ -4,7 +4,7 @@
 
 Tsundoku Coach is an Android app for people who want to read more, or who feel guilty about the books they own and have not read. It treats reading like training for a 5k: small, paced sessions that build up over time, with no judgement when life gets in the way.
 
-**Status:** early development. The project is scaffolded and builds; features are being added milestone by milestone. The name was chosen from several variations; its availability on Google Play has not been checked yet.
+**Status:** in development. The main loop works end to end against local test services: add a book, get a paced target, log sessions, finish, and pick the next read. It has not yet been released or tried by real readers. The name was chosen from several variations; its availability on Google Play has not been checked yet.
 
 ## How it works
 
@@ -51,4 +51,5 @@ Kotlin and Jetpack Compose on Android (minimum Android 8.0), with Firebase for s
 - [Design](docs/superpowers/specs/2026-11-27-tsundoku-coach-design.md): what the app does, the decisions behind it, and the build order.
 - [Similar apps](docs/research/2026-11-27-similar-apps.md): what else exists and where this app differs.
 - [Chapter title sources](docs/research/2026-11-27-chapter-title-sources.md): which free APIs can pre-fill chapter names.
+- [Privacy policy draft](docs/privacy-policy-draft.md): what the app stores and sends, awaiting the owner's review.
 - [AGENTS.md](AGENTS.md): conventions and rules for working in this codebase.

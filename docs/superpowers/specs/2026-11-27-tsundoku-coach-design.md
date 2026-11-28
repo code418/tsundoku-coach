@@ -222,6 +222,16 @@ Decided with Richard: once a book has its page numbers, the app paces the reader
 - **Different from the original plan:** related links are fetched fresh each time and not stored on the shared edition. Storing them once per book was to save AI cost, and there is no AI step yet.
 - **Not built:** AI picking and describing the best links, its remote off-switch, and "Flag as inaccurate". These need Firebase AI Logic enabled on the project, which is a console step. Until then nothing on screen is AI-written, so there is nothing to flag. The security rules already accept flags.
 
+### Release prep as built (2026-11-28)
+
+- **Deleting an account** now deletes the reader's shelf, sessions, settings, their proposals for the books on their shelf, and any flags they raised, before the sign-in account itself. If any of that fails the account is kept so they can try again. Details already accepted into the shared catalogue stay.
+- **Reminders:** off unless switched on from the You screen. One evening notification (19:00, fixed for now) on the reader's reading days, only when a book is in progress and nothing has been read that day. After three go unanswered the app stops until the reader next logs a session. The wording is an invitation: "A few pages today? Your book is ready when you are."
+- **Launcher icon:** a cream bookmark on the app's green. A cartoon logo is being developed separately (`docs/design/`).
+- **Crash reporting:** Firebase Crashlytics.
+- **Privacy policy:** a draft in `docs/privacy-policy-draft.md`, with the points only the owner can settle marked.
+- **Build memory** raised to 4 GB after combined builds failed intermittently.
+- **Still to do before release:** publish the privacy policy at a public address; register release and Play signing fingerprints in Firebase; register App Check; deploy the current security rules; decide whether to shrink the release build (currently off); run the Play policy check; check the name on Google Play; translations.
+
 ### Tone and gaps
 
 Decided with Richard: the app is never bullying or judgemental. If a reader cannot read for a period of time, this is generally not remarked upon; the app simply adapts. It understands that some days, such as weekends, allow more reading than others.

@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-labelledby="t d">
+  <title id="t">Tsundoku Coach logo, first version</title>
+  <desc id="d">A cheerful cartoon reader flattened under a tall, toppling pile of books, giving a thumbs-up while stars circle their head.</desc>
+
+  <!-- Paper-toned tile -->
+  <rect width="512" height="512" rx="112" fill="#F4EFE6"/>
+
+  <g stroke="#2A2622" stroke-width="8" stroke-linejoin="round" stroke-linecap="round">
+
+    <!-- Shadow on the floor -->
+    <ellipse cx="262" cy="438" rx="206" ry="20" fill="#E2D9CA" stroke="none"/>
+
+    <!-- Legs sticking out from under the pile, to the right -->
+    <path d="M352 404 L428 380" fill="none" stroke-width="20" stroke="#2A2622"/>
+    <path d="M352 404 L428 380" fill="none" stroke-width="10" stroke="#3F7362"/>
+    <path d="M356 420 L436 424" fill="none" stroke-width="20" stroke="#2A2622"/>
+    <path d="M356 420 L436 424" fill="none" stroke-width="10" stroke="#3F7362"/>
+    <!-- Big cartoon shoes -->
+    <path d="M420 384 q6 -30 30 -30 q26 2 24 26 q-2 18 -24 18 q-20 0 -30 -14 z" fill="#B23A2E"/>
+    <path d="M430 432 q4 -30 30 -28 q24 4 22 26 q-2 16 -24 16 q-20 0 -28 -14 z" fill="#B23A2E"/>
+
+    <!-- Arm flat on the floor, reaching forward, with a white glove -->
+    <path d="M150 416 L74 426" fill="none" stroke-width="20" stroke="#2A2622"/>
+    <path d="M150 416 L74 426" fill="none" stroke-width="10" stroke="#E8B98A"/>
+    <path d="M78 410 q-28 -4 -40 8 q-8 12 4 20 q16 8 38 2 q10 -4 10 -16 q-2 -10 -12 -14 z" fill="#FFFFFF"/>
+    <path d="M52 420 v12 M64 418 v16" fill="none" stroke-width="5"/>
+
+    <!-- The pile of books, bottom to top, each a little askew. Each is a plain shape with its
+         tilt worked into the coordinates, so it draws the same in every viewer. -->
+    <path d="M149.2 368.1 L381.0 360.0 L382.8 411.9 L151.0 420.0 Z" fill="#1F5C4A"/>
+    <path d="M169.2 367.4 L171.0 419.3" fill="none" stroke-width="6"/>
+    <path d="M349.3 369.1 L381.3 368.0 L382.6 403.9 L350.6 405.1 Z" fill="#FFFCF6" stroke-width="5"/>
+    <path d="M135.4 309.5 L385.1 322.6 L382.6 370.5 L132.9 357.4 Z" fill="#DDC27E"/>
+    <path d="M155.4 310.5 L152.9 358.5" fill="none" stroke-width="6"/>
+    <path d="M352.7 328.9 L384.7 330.6 L383.0 362.5 L351.0 360.8 Z" fill="#FFFCF6" stroke-width="5"/>
+    <path d="M158.5 275.6 L374.0 260.5 L377.5 310.4 L162.0 325.5 Z" fill="#B23A2E"/>
+    <path d="M178.5 274.2 L182.0 324.1" fill="none" stroke-width="6"/>
+    <path d="M210.1 297.0 L319.9 289.4" fill="none" stroke="#F8E4DF" stroke-width="6"/>
+    <path d="M130.5 213.6 L369.5 234.5 L365.5 280.4 L126.5 259.5 Z" fill="#8CCBB3"/>
+    <path d="M150.4 215.4 L146.4 261.2" fill="none" stroke-width="6"/>
+    <path d="M337.0 239.7 L368.9 242.5 L366.2 272.4 L334.4 269.6 Z" fill="#FFFCF6" stroke-width="5"/>
+    <path d="M166.1 188.8 L368.9 167.5 L373.9 215.2 L171.1 236.5 Z" fill="#7A5C1E"/>
+    <path d="M185.9 186.7 L191.0 234.4" fill="none" stroke-width="6"/>
+    <path d="M218.3 207.4 L315.7 197.2" fill="none" stroke="#F3E3BE" stroke-width="6"/>
+    <path d="M144.1 121.6 L352.0 150.8 L345.9 194.4 L138.0 165.2 Z" fill="#1F5C4A"/>
+    <path d="M163.9 124.4 L157.8 168.0" fill="none" stroke-width="6"/>
+    <path d="M319.2 154.3 L350.9 158.7 L347.0 186.5 L315.3 182.0 Z" fill="#FFFCF6" stroke-width="5"/>
+    <path d="M193.6 111.6 L373.6 73.3 L382.4 114.4 L202.4 152.7 Z" fill="#B23A2E"/>
+    <path d="M213.2 107.4 L221.9 148.5" fill="none" stroke-width="6"/>
+
+    <!-- One more book still on its way down, with speed lines -->
+    <path d="M364.2 56.5 L459.2 98.8 L443.8 133.5 L348.8 91.2 Z" fill="#DDC27E"/>
+    <path d="M378.8 63.0 L363.4 97.7" fill="none" stroke-width="6"/>
+    <path d="M420 34 l-8 22 M446 40 l-8 20 M394 34 l-6 18" fill="none" stroke-width="6"/>
+
+    <!-- Head peeking out at the front, cheerful and a little dazed -->
+    <path d="M112 330 q-8 -22 6 -30 q10 14 14 26" fill="#2A2622"/>
+    <path d="M136 318 q4 -24 20 -24 q4 16 0 28" fill="#2A2622"/>
+    <ellipse cx="136" cy="372" rx="54" ry="50" fill="#E8B98A"/>
+    <!-- Ear -->
+    <path d="M84 366 q-16 -4 -16 12 q2 14 18 10" fill="#E8B98A"/>
+    <!-- Tall cartoon eyes looking up at the stars -->
+    <ellipse cx="120" cy="356" rx="13" ry="20" fill="#FFFFFF" stroke-width="6"/>
+    <ellipse cx="154" cy="356" rx="13" ry="20" fill="#FFFFFF" stroke-width="6"/>
+    <circle cx="123" cy="347" r="6" fill="#2A2622" stroke="none"/>
+    <circle cx="157" cy="347" r="6" fill="#2A2622" stroke="none"/>
+    <!-- Big grin -->
+    <path d="M106 388 q30 30 62 -2 q-30 8 -62 2 z" fill="#FFFFFF" stroke-width="6"/>
+    <!-- Rosy cheek -->
+    <ellipse cx="174" cy="380" rx="9" ry="6" fill="#E0705F" stroke="none" opacity="0.7"/>
+
+    <!-- Raised arm giving a thumbs-up: flattened, but happy about it -->
+    <path d="M188 410 L206 452" fill="none" stroke-width="20" stroke="#2A2622"/>
+    <path d="M188 410 L206 452" fill="none" stroke-width="10" stroke="#E8B98A"/>
+    <path d="M196 452 q-10 6 -8 20 q4 16 26 14 q20 -2 22 -18 q0 -12 -12 -16 l-4 -22 q-4 -10 -12 -6 q-6 4 -2 14 l2 12 z" fill="#FFFFFF"/>
+
+    <!-- Stars circling the head -->
+    <ellipse cx="136" cy="296" rx="62" ry="14" fill="none" stroke="#8A8073" stroke-width="4" stroke-dasharray="4 12"/>
+    <path d="M70 284 l5 11 12 1 -9 8 3 12 -11 -6 -11 6 3 -12 -9 -8 12 -1 z" fill="#DDC27E" stroke-width="5"/>
+    <path d="M136 268 l4 9 10 1 -8 7 3 10 -9 -5 -9 5 3 -10 -8 -7 10 -1 z" fill="#DDC27E" stroke-width="5"/>
+    <path d="M200 286 l5 11 12 1 -9 8 3 12 -11 -6 -11 6 3 -12 -9 -8 12 -1 z" fill="#DDC27E" stroke-width="5"/>
+  </g>
+</svg>
