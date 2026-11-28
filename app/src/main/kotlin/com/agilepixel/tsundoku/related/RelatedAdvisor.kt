@@ -46,10 +46,7 @@ class GeminiRelatedAdvisor @Inject constructor() : RelatedAdvisor {
       val modelName = config.getString(KEY_MODEL).trim()
       if (!config.getBoolean(KEY_ENABLED) || modelName.isEmpty()) return null
 
-      val model = Firebase.ai(backend = GenerativeBackend.googleAI(), useLimitedUseAppCheckTokens = true).generativeModel(modelName)
-      val prompt = RelatedPicker.prompt(title, author, candidates, Locale.getDefault().toLanguageTag())
-      val reply = withTimeoutOrNull(REPLY_TIMEOUT_MS) { model.generateContent(prompt).text } ?: return null
-      RelatedPicker.parse(reply, candidates)
+      ask(modelName, title, author, candidates)
     } catch (e: CancellationException) {
       throw e
     } catch (e: Exception) {
@@ -57,6 +54,14 @@ class GeminiRelatedAdvisor @Inject constructor() : RelatedAdvisor {
       Log.i(TAG, "AI picks unavailable", e)
       null
     }
+  }
+
+  /** The request itself, with the model named. Throws if the service refuses or cannot be reached. */
+  internal suspend fun ask(modelName: String, title: String, author: String?, candidates: List<RelatedLink>): List<RelatedPick>? {
+    val model = Firebase.ai(backend = GenerativeBackend.googleAI(), useLimitedUseAppCheckTokens = true).generativeModel(modelName)
+    val prompt = RelatedPicker.prompt(title, author, candidates, Locale.getDefault().toLanguageTag())
+    val reply = withTimeoutOrNull(REPLY_TIMEOUT_MS) { model.generateContent(prompt).text } ?: return null
+    return RelatedPicker.parse(reply, candidates)
   }
 
   private companion object {

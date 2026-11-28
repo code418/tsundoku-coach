@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-labelledby="t d">
+  <title id="t">Tsundoku Coach logo, second version</title>
+  <desc id="d">A cartoon reader lying under a tall, toppling pile of books that hides their head and shoulders. Their legs stick out one side and their arms the other, one hand giving a thumbs-up.</desc>
+
+  <!-- Paper-toned tile -->
+  <rect width="512" height="512" rx="112" fill="#F4EFE6"/>
+
+  <g stroke="#2A2622" stroke-width="8" stroke-linejoin="round" stroke-linecap="round">
+
+    <!-- Shadow on the floor -->
+    <ellipse cx="262" cy="440" rx="216" ry="20" fill="#E2D9CA" stroke="none"/>
+
+    <!-- The lower half of the reader, sticking out from under the pile to the right -->
+    <!-- Legs -->
+    <path d="M372 400 L446 384" fill="none" stroke-width="26" stroke="#2A2622"/>
+    <path d="M372 400 L446 384" fill="none" stroke-width="14" stroke="#3F7362"/>
+    <path d="M372 418 L452 424" fill="none" stroke-width="26" stroke="#2A2622"/>
+    <path d="M372 418 L452 424" fill="none" stroke-width="14" stroke="#3F7362"/>
+    <!-- Big cartoon shoes -->
+    <path d="M438 388 q6 -30 30 -30 q26 2 24 26 q-2 18 -24 18 q-20 0 -30 -14 z" fill="#B23A2E"/>
+    <path d="M446 434 q4 -30 30 -28 q24 4 22 26 q-2 16 -24 16 q-20 0 -28 -14 z" fill="#B23A2E"/>
+    <!-- Jumper, then the top of the trousers -->
+    <path d="M286 384 L352 384 L352 432 L286 432 Z" fill="#FFFCF6"/>
+    <path d="M352 384 L384 386 L384 430 L352 432 Z" fill="#3F7362"/>
+
+    <!-- Arms poking out of the other side of the pile. Bare hands. -->
+    <!-- One flat on the floor -->
+    <path d="M128 420 L62 428" fill="none" stroke-width="24" stroke="#2A2622"/>
+    <path d="M128 420 L62 428" fill="none" stroke-width="12" stroke="#FFFCF6"/>
+    <path d="M66 414 q-24 -4 -34 8 q-6 12 6 18 q14 6 30 0 q8 -6 6 -16 q-2 -8 -8 -10 z" fill="#E8B98A"/>
+    <!-- One bent up at the elbow, giving a thumbs-up: buried, but happy about it -->
+    <path d="M128 398 L84 386 L70 340" fill="none" stroke-width="24" stroke="#2A2622"/>
+    <path d="M128 398 L84 386 L70 340" fill="none" stroke-width="12" stroke="#FFFCF6"/>
+    <path d="M52 336 q-4 -20 14 -24 l2 -22 q2 -10 12 -8 q8 2 8 12 l-2 20 q10 6 6 20 q-4 12 -22 12 q-14 0 -18 -10 z" fill="#E8B98A"/>
+    <!-- A little flourish beside the thumb -->
+    <path d="M40 290 l-10 -8 M52 272 l-4 -12 M104 284 l10 -8" fill="none" stroke-width="5"/>
+
+    <!-- The pile of books, bottom to top, each a little askew. Each is a plain shape with its
+         tilt worked into the coordinates, so it draws the same in every viewer. -->
+    <path d="M109.2 368.1 L341.0 360.0 L342.8 411.9 L111.0 420.0 Z" fill="#1F5C4A"/>
+    <path d="M129.2 367.4 L131.0 419.3" fill="none" stroke-width="6"/>
+    <path d="M309.3 369.1 L341.3 368.0 L342.6 403.9 L310.6 405.1 Z" fill="#FFFCF6" stroke-width="5"/>
+    <path d="M95.4 309.5 L345.1 322.6 L342.6 370.5 L92.9 357.4 Z" fill="#DDC27E"/>
+    <path d="M115.4 310.5 L112.9 358.5" fill="none" stroke-width="6"/>
+    <path d="M312.7 328.9 L344.7 330.6 L343.0 362.5 L311.0 360.8 Z" fill="#FFFCF6" stroke-width="5"/>
+    <path d="M118.5 275.6 L334.0 260.5 L337.5 310.4 L122.0 325.5 Z" fill="#B23A2E"/>
+    <path d="M138.5 274.2 L142.0 324.1" fill="none" stroke-width="6"/>
+    <path d="M170.1 297.0 L279.9 289.4" fill="none" stroke="#F8E4DF" stroke-width="6"/>
+    <path d="M90.5 213.6 L329.5 234.5 L325.5 280.4 L86.5 259.5 Z" fill="#8CCBB3"/>
+    <path d="M110.4 215.4 L106.4 261.2" fill="none" stroke-width="6"/>
+    <path d="M297.0 239.7 L328.9 242.5 L326.2 272.4 L294.4 269.6 Z" fill="#FFFCF6" stroke-width="5"/>
+    <path d="M126.1 188.8 L328.9 167.5 L333.9 215.2 L131.1 236.5 Z" fill="#7A5C1E"/>
+    <path d="M145.9 186.7 L151.0 234.4" fill="none" stroke-width="6"/>
+    <path d="M178.3 207.4 L275.7 197.2" fill="none" stroke="#F3E3BE" stroke-width="6"/>
+    <path d="M104.1 121.6 L312.0 150.8 L305.9 194.4 L98.0 165.2 Z" fill="#1F5C4A"/>
+    <path d="M123.9 124.4 L117.8 168.0" fill="none" stroke-width="6"/>
+    <path d="M279.2 154.3 L310.9 158.7 L307.0 186.5 L275.3 182.0 Z" fill="#FFFCF6" stroke-width="5"/>
+    <path d="M153.6 111.6 L333.6 73.3 L342.4 114.4 L162.4 152.7 Z" fill="#B23A2E"/>
+    <path d="M173.2 107.4 L181.9 148.5" fill="none" stroke-width="6"/>
+
+    <!-- One more book still on its way down, with speed lines -->
+    <path d="M324.2 56.5 L419.2 98.8 L403.8 133.5 L308.8 91.2 Z" fill="#DDC27E"/>
+    <path d="M338.8 63.0 L323.4 97.7" fill="none" stroke-width="6"/>
+    <path d="M380 34 l-8 22 M406 40 l-8 20 M354 34 l-6 18" fill="none" stroke-width="6"/>
+  </g>
+</svg>
