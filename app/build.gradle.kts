@@ -98,6 +98,9 @@ dependencies {
   implementation(libs.firebase.firestore)
   // Crash reports, so problems readers hit are seen and fixed. Free on the Spark plan.
   implementation(libs.firebase.crashlytics)
+  // AI picks of related links (Gemini's free tier), and the console switch that turns them on and off.
+  implementation(libs.firebase.ai)
+  implementation(libs.firebase.config)
   // App Check: Play Integrity in release builds, a registered debug token in debug builds.
   releaseImplementation(libs.firebase.appcheck.playintegrity)
   debugImplementation(libs.firebase.appcheck.debug)

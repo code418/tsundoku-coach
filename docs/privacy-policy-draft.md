@@ -23,6 +23,7 @@
 | Your reading days, days with more time, and reading goal | To plan sessions around your week | Cloud Firestore, private to you |
 | Page counts and chapter page numbers you enter for a book | To pace you, and to help other readers of that edition | Cloud Firestore; see "Shared book details" |
 | Which review sites you want offered, and your reminder setting | To remember your choices | On your phone only |
+| Reports you send that an AI-written suggestion was inaccurate: the text shown and any reason you give | So we can check and correct it | Cloud Firestore, visible to you and our reviewers |
 | Crash reports: what went wrong, the phone model and Android version | To find and fix faults | Firebase Crashlytics |
 
 We do not collect your location, contacts, photos, or anything you read inside a book.
@@ -42,6 +43,7 @@ The app uses your camera only to read book barcodes, on your phone. No pictures 
 - **Google Firebase** (Authentication, Cloud Firestore, App Check, Crashlytics) stores and protects the data above on our behalf. Reader data is held in Google's London region (europe-west2). **[TO CONFIRM: Authentication and Crashlytics data locations, which Google sets separately.]**
 - **Open Library** (and Google Books, if enabled) receive a book's ISBN when you scan or type it, to look the book up. They are not told who you are.
 - **Apple's podcast search and Wikipedia** receive a book's title and author when you finish it, to find related listening and reading. They are not told who you are.
+- **Google's Gemini service** (only if AI suggestions are switched on **[TO CONFIRM before enabling]**) receives a finished book's title and author and the titles of the podcasts and articles found, to choose and describe the most relevant. It is not told who you are. Anything it writes is labelled as AI-written in the app.
 - **Goodreads, Hardcover and StoryGraph** open in your browser or their own app only if you tap their button. What you do there is covered by their policies.
 
 Each of these services can see your phone's internet address when the app contacts it, as any website can.
@@ -76,6 +78,7 @@ We will update this page when the app changes how it handles data, and say so in
 
 ### Notes for the owner (remove before publishing)
 
-- **Planned features that will change this policy:** AI-written descriptions of related links (title and author would be sent to Google's Gemini service), flagging of AI text, and analytics if ever added.
+- **AI suggestions are built but switched off.** The Gemini and flag entries above describe what happens once they are switched on; remove the Gemini entry if they never are. Firebase Remote Config is also used (it fetches the on/off setting and stores nothing about the reader beyond an installation identifier **[TO CONFIRM wording]**).
+- **Planned features that would change this policy:** analytics, if ever added.
 - **Play Console Data safety form:** the table above maps to "Personal info" (name, email, user ID), "App activity" (in-app actions: reading sessions), "App info and performance" (crash logs). Data is encrypted in transit; users can request deletion.
 - **Where to publish:** Firebase Hosting is free on the current plan and would keep this alongside the project.

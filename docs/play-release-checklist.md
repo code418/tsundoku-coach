@@ -48,7 +48,7 @@ What to declare, matching `docs/privacy-policy-draft.md`. Keep the two in step.
 - **Camera:** frames are read on the phone to find a barcode and never leave it, which Play does not count as collection.
 - **Note on "shared":** Play does not count handing data to a service provider acting for the developer (Firebase) as sharing. Book page counts and chapters do reach other readers, but as facts about a book with nothing identifying the person; the account identifier stored beside each proposal is the one point to take advice on if in doubt.
 - **Looking a book up** sends its ISBN, and finishing one sends its title and author, to Open Library, Apple and Wikipedia without anything identifying the reader.
-- **To recheck when AI ranking is added:** title and author would also go to Google's Gemini service.
+- **If AI suggestions are switched on:** title and author also go to Google's Gemini service, and flags a reader sends are user-generated content the app collects. Play also expects apps showing AI-generated content to let users report it; "Flag as inaccurate" is that.
 
 ## 5. Other store requirements
 

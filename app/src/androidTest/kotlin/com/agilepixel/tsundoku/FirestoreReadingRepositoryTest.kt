@@ -1,5 +1,6 @@
 package com.agilepixel.tsundoku
 
+import com.agilepixel.tsundoku.related.FirestoreFlagRepository
 import com.agilepixel.tsundoku.auth.FirestoreReaderDataEraser
 import com.agilepixel.tsundoku.books.BookEdit
 import com.agilepixel.tsundoku.books.FirestoreLibraryRepository
@@ -153,6 +154,8 @@ class FirestoreReadingRepositoryTest {
     val proposal = db.collection("editions").document(id).collection("proposals").document(uid)
     assertEquals(true, proposal.get(Source.SERVER).await().exists())
 
+    FirestoreFlagRepository(db).flag(uid, id, "r-abc123", "A talk about the novel.", "")
+
     FirestoreReaderDataEraser(db).erase(uid)
 
     val user = db.collection("users").document(uid)
@@ -160,6 +163,21 @@ class FirestoreReadingRepositoryTest {
     assertEquals(0, user.collection("books").get(Source.SERVER).await().size())
     assertEquals(0, user.collection("sessions").get(Source.SERVER).await().size())
     assertEquals(false, proposal.get(Source.SERVER).await().exists())
+    assertEquals(0, db.collection("flags").whereEqualTo("uid", uid).get(Source.SERVER).await().size())
+  }
+
+  @Test
+  fun aFlagIsStoredAndTheItemIsRememberedAsFlagged() = runBlocking {
+    val flags = FirestoreFlagRepository(Firebase.firestore)
+    assertEquals(emptySet<String>(), flags.flagged(uid, id))
+
+    flags.flag(uid, id, "r-abc123", "A talk about the novel.", "It is about a different book")
+    flags.flag(uid, id, "r-def456", "Another line.", "")
+
+    assertEquals(setOf("r-abc123", "r-def456"), flags.flagged(uid, id))
+    val stored = Firebase.firestore.collection("flags").document("${uid}_${id}_r-abc123").get(Source.SERVER).await()
+    assertEquals("open", stored.getString("status"))
+    assertEquals("It is about a different book", stored.getString("reason"))
   }
 
   companion object {

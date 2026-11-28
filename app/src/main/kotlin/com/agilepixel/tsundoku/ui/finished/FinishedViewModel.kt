@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.agilepixel.tsundoku.auth.AuthRepository
 import com.agilepixel.tsundoku.books.LibraryRepository
+import com.agilepixel.tsundoku.books.LibraryUnavailableException
 import com.agilepixel.tsundoku.books.RelatedSource
 import com.agilepixel.tsundoku.books.ShelfBook
 import com.agilepixel.tsundoku.core.book.Isbn
@@ -13,8 +14,11 @@ import com.agilepixel.tsundoku.core.pace.NextReadCandidate
 import com.agilepixel.tsundoku.core.pace.Pacing
 import com.agilepixel.tsundoku.core.pace.Progression
 import com.agilepixel.tsundoku.core.related.RelatedLink
+import com.agilepixel.tsundoku.core.related.RelatedPicker
 import com.agilepixel.tsundoku.core.related.ReviewService
 import com.agilepixel.tsundoku.reading.ReadingRepository
+import com.agilepixel.tsundoku.related.FlagRepository
+import com.agilepixel.tsundoku.related.RelatedAdvisor
 import com.agilepixel.tsundoku.reading.ReviewPreferences
 import com.agilepixel.tsundoku.reading.Today
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -47,6 +51,11 @@ data class FinishedUiState(
   /** True while podcasts and articles are being looked for. */
   val findingRelated: Boolean = false,
   val related: List<RelatedLink> = emptyList(),
+  /** True when AI chose and described [related]. The screen must then label it and offer flagging. */
+  val aiChosen: Boolean = false,
+  /** AI-written lines, by link. */
+  val descriptions: Map<String, String> = emptyMap(),
+  val flagFailed: Boolean = false,
 )
 
 /** After the last page: a moment to mark it, somewhere to review it, and what to read or explore next. */
@@ -58,6 +67,8 @@ constructor(
   private val library: LibraryRepository,
   private val reading: ReadingRepository,
   private val relatedSource: RelatedSource,
+  private val advisor: RelatedAdvisor,
+  private val flags: FlagRepository,
   private val reviewPreferences: ReviewPreferences,
   private val today: Today,
 ) : ViewModel() {
@@ -113,7 +124,29 @@ constructor(
 
       if (title.isNotBlank()) {
         val related = relatedSource.find(title, book.authors.takeIf { it.isNotBlank() })
+        // The plain list is shown at once; AI picks replace it if and when they arrive.
         _state.update { it.copy(findingRelated = false, related = related) }
+        // Flags are filed against an edition, so AI is only used for books with an ISBN.
+        if (isbn != null) {
+          val picks = advisor.pick(title, book.authors.takeIf { it.isNotBlank() }, related) ?: return@launch
+          val hidden = flags.flagged(uid, isbn.isbn13)
+          val shown = picks.filter { it.itemId !in hidden }
+          _state.update { s -> s.copy(related = shown.map { it.link }, aiChosen = true, descriptions = shown.mapNotNull { p -> p.description?.let { p.link.url to it } }.toMap()) }
+        }
+      }
+    }
+  }
+
+  /** The reader says an AI-chosen item is inaccurate. It is hidden for them at once and kept for an admin to review. */
+  fun onFlag(link: RelatedLink, reason: String) {
+    val isbn = bookId?.let(Isbn::parse) ?: return
+    val shownText = _state.value.descriptions[link.url] ?: link.title
+    _state.update { s -> s.copy(related = s.related - link, flagFailed = false) }
+    viewModelScope.launch {
+      try {
+        flags.flag(auth.user.filterNotNull().first().uid, isbn.isbn13, RelatedPicker.itemId(link.url), shownText, reason)
+      } catch (e: LibraryUnavailableException) {
+        _state.update { it.copy(flagFailed = true) }
       }
     }
   }

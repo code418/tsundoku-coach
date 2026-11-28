@@ -6,7 +6,12 @@ import com.agilepixel.tsundoku.books.FakeReading
 import com.agilepixel.tsundoku.books.RelatedSource
 import com.agilepixel.tsundoku.books.ShelfBook
 import com.agilepixel.tsundoku.core.pace.ReadingSession
+import com.agilepixel.tsundoku.books.LibraryUnavailableException
 import com.agilepixel.tsundoku.core.related.RelatedLink
+import com.agilepixel.tsundoku.core.related.RelatedPick
+import com.agilepixel.tsundoku.core.related.RelatedPicker
+import com.agilepixel.tsundoku.related.FlagRepository
+import com.agilepixel.tsundoku.related.RelatedAdvisor
 import com.agilepixel.tsundoku.core.related.ReviewService
 import com.agilepixel.tsundoku.reading.ReviewPreferences
 import com.agilepixel.tsundoku.reading.Today
@@ -51,7 +56,26 @@ class FinishedViewModelTest {
   private var askedFor: Pair<String, String?>? = null
   private val related = RelatedSource { title, author -> askedFor = title to author; listOf(podcast) }
 
-  private fun opened(id: String = isbn) = FinishedViewModel(FakeAuth(), library, reading, related, prefs, Today { today }).apply { load(id) }
+  private val article = RelatedLink(RelatedLink.Kind.Article, "Jane Eyre", "Wikipedia", "https://en.wikipedia.org/wiki/Jane_Eyre")
+  /** What the AI answers; null means it is switched off or unavailable. */
+  private var picks: List<RelatedPick>? = null
+  private var advisorAsked = 0
+  private val advisor = RelatedAdvisor { _, _, _ -> advisorAsked++; picks }
+  private val flags =
+    object : FlagRepository {
+      val sent = mutableListOf<List<String>>()
+      var already = emptySet<String>()
+      var refuse = false
+
+      override suspend fun flag(uid: String, isbn13: String, itemId: String, shownText: String, reason: String) {
+        if (refuse) throw LibraryUnavailableException()
+        sent += listOf(uid, isbn13, itemId, shownText, reason)
+      }
+
+      override suspend fun flagged(uid: String, isbn13: String) = already
+    }
+
+  private fun opened(id: String = isbn) = FinishedViewModel(FakeAuth(), library, reading, related, advisor, flags, prefs, Today { today }).apply { load(id) }
 
   @Before fun setUp() = Dispatchers.setMain(UnconfinedTestDispatcher())
 
@@ -99,5 +123,69 @@ class FinishedViewModelTest {
   fun `a book with no ISBN has no review links`() = runTest {
     library.shelfBooks.value = listOf(ShelfBook("my-notebook", "My Notebook", "", null, ShelfBook.Status.Finished, 80, false, 80))
     assertTrue(opened("my-notebook").state.value.reviewLinks.isEmpty())
+  }
+
+  // --- AI picks and flagging ----------------------------------------------------------------
+
+  @Test
+  fun `with AI off the plain list is shown and nothing is labelled as AI`() = runTest {
+    val s = opened().state.value
+
+    assertEquals(listOf(podcast), s.related)
+    assertFalse(s.aiChosen)
+    assertTrue(s.descriptions.isEmpty())
+  }
+
+  @Test
+  fun `AI picks replace the list, labelled, with their descriptions`() = runTest {
+    picks = listOf(RelatedPick(podcast, "A talk about the novel."))
+
+    val s = opened().state.value
+
+    assertTrue(s.aiChosen)
+    assertEquals(listOf(podcast), s.related)
+    assertEquals("A talk about the novel.", s.descriptions[podcast.url])
+  }
+
+  @Test
+  fun `AI is not asked about a book with no ISBN, since flags are filed against an edition`() = runTest {
+    library.shelfBooks.value += ShelfBook("my-notebook", "Collected Letters", "", null, ShelfBook.Status.Finished, 100, false, 100)
+    picks = listOf(RelatedPick(podcast, "x"))
+
+    val s = opened("my-notebook").state.value
+
+    assertEquals(0, advisorAsked)
+    assertFalse(s.aiChosen)
+  }
+
+  @Test
+  fun `flagging hides the item at once and records what was shown`() = runTest {
+    picks = listOf(RelatedPick(podcast, "A talk about the novel."), RelatedPick(article, null))
+    val vm = opened()
+
+    vm.onFlag(podcast, "It is about a different book")
+
+    assertEquals(listOf(article), vm.state.value.related)
+    assertEquals(listOf("ada", isbn, RelatedPicker.itemId(podcast.url), "A talk about the novel.", "It is about a different book"), flags.sent.single())
+  }
+
+  @Test
+  fun `an item flagged before stays hidden`() = runTest {
+    picks = listOf(RelatedPick(podcast, "x"), RelatedPick(article, "y"))
+    flags.already = setOf(RelatedPicker.itemId(podcast.url))
+
+    assertEquals(listOf(article), opened().state.value.related)
+  }
+
+  @Test
+  fun `a flag that cannot be sent still hides the item and says so calmly`() = runTest {
+    picks = listOf(RelatedPick(podcast, "x"))
+    flags.refuse = true
+    val vm = opened()
+
+    vm.onFlag(podcast, "")
+
+    assertTrue(vm.state.value.related.isEmpty())
+    assertTrue(vm.state.value.flagFailed)
   }
 }

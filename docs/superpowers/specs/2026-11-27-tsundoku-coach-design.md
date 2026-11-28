@@ -234,6 +234,16 @@ Decided with Richard: once a book has its page numbers, the app paces the reader
 - **Build memory** raised to 4 GB after combined builds failed intermittently.
 - **Still to do before release:** publish the privacy policy at a public address; register release and Play signing fingerprints in Firebase; register App Check; deploy the current security rules; decide whether to shrink the release build (currently off); run the Play policy check; check the name on Google Play; translations.
 
+### AI picks and flagging as built (2026-11-28)
+
+- **Off until switched on.** The app asks nothing of AI until the owner provisions Firebase AI Logic and sets two Remote Config values in the console: `ai_related_enabled` (true) and `ai_related_model` (a current Gemini model name). The same switch turns it off again without a release. Until then the finished screen shows the plain list as before.
+- **What the AI may do.** It is sent the book's title and author and a numbered list of the titles the app fetched, never the links. It may answer only with numbers from that list and one short line about each. The app throws away anything else: unknown numbers, repeated numbers, any line containing a link, anything over 160 characters, more than five picks. A reply it cannot use means the plain list stays.
+- **Labelled.** When AI chose the list the section says so: "Chosen and described by AI from Apple Podcasts and Wikipedia results. It can get things wrong."
+- **Flag as inaccurate** under each AI-chosen item, with an optional reason. The item is hidden for that reader at once and stays hidden; the flag (what was shown, the reason) is stored for an admin to review in the Firebase console. Flags are deleted with the account.
+- **Only for books with an ISBN**, since flags are filed against an edition.
+- **Differs from the plan:** picks are made per reader when they finish a book, not stored once on the shared edition record, so each finish costs one AI request. Admin correction of a flagged item therefore has nothing shared to correct yet; flags are a record of what went wrong. Storing picks on the edition needs new security rules and is the natural next step if usage grows.
+- **Not yet run against the real service.** The checking of replies, the view model and flag storage are tested; the call to Gemini itself has only been compiled.
+
 ### Tone and gaps
 
 Decided with Richard: the app is never bullying or judgemental. If a reader cannot read for a period of time, this is generally not remarked upon; the app simply adapts. It understands that some days, such as weekends, allow more reading than others.

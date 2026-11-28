@@ -19,6 +19,10 @@ import com.agilepixel.tsundoku.reading.FirestoreReadingRepository
 import com.agilepixel.tsundoku.reading.ReadingRepository
 import com.agilepixel.tsundoku.reading.ReviewPreferences
 import com.agilepixel.tsundoku.reading.StoredReviewPreferences
+import com.agilepixel.tsundoku.related.FirestoreFlagRepository
+import com.agilepixel.tsundoku.related.FlagRepository
+import com.agilepixel.tsundoku.related.GeminiRelatedAdvisor
+import com.agilepixel.tsundoku.related.RelatedAdvisor
 import com.agilepixel.tsundoku.remind.Reminders
 import com.agilepixel.tsundoku.remind.StoredReminders
 import com.google.firebase.Firebase
@@ -48,6 +52,10 @@ abstract class DataModule {
   @Binds @Singleton abstract fun bindLibraryRepository(impl: FirestoreLibraryRepository): LibraryRepository
 
   @Binds @Singleton abstract fun bindReadingRepository(impl: FirestoreReadingRepository): ReadingRepository
+
+  @Binds @Singleton abstract fun bindRelatedAdvisor(impl: GeminiRelatedAdvisor): RelatedAdvisor
+
+  @Binds @Singleton abstract fun bindFlagRepository(impl: FirestoreFlagRepository): FlagRepository
 }
 
 /** Hands out the Firebase services the repositories are built on. */

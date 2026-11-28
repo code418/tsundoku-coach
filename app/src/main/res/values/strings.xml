@@ -445,6 +445,15 @@
     <!-- Small print: where the suggestions come from. -->
     <string name="finished_related_note">From Apple Podcasts and Wikipedia. Links open outside the app.</string>
     <!-- Labels for the two kinds of suggestion. -->
+    <!-- Shown instead of the note above when AI chose and described the links. Must say plainly that AI wrote it. -->
+    <string name="finished_related_ai_note">Chosen and described by AI from Apple Podcasts and Wikipedia results. It can get things wrong. Links open outside the app.</string>
+    <!-- Button under an AI-chosen link, then the dialog it opens. The reason is optional. -->
+    <string name="finished_flag">Flag as inaccurate</string>
+    <string name="finished_flag_title">Flag this as inaccurate?</string>
+    <string name="finished_flag_body">It will be hidden for you and sent to us to check.</string>
+    <string name="finished_flag_reason">What\'s wrong with it? (optional)</string>
+    <string name="finished_flag_send">Send</string>
+    <string name="finished_flag_failed">It\'s hidden for you, but we couldn\'t send the report just now.</string>
     <string name="finished_kind_podcast">Podcast</string>
     <string name="finished_kind_article">Article</string>
     <!-- Button that closes the screen. -->

@@ -33,7 +33,8 @@ class ReadingLogViewModelTest {
   /** The state is only worked out while someone is watching, as on a real screen. */
   private fun kotlinx.coroutines.test.TestScope.watched(): ReadingLogViewModel {
     val vm = ReadingLogViewModel(FakeAuth(), library, reading)
-    backgroundScope.launch { vm.state.collect {} }
+    // Started eagerly, so the state is already worked out when the test reads it.
+    backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.state.collect {} }
     return vm
   }
 

@@ -274,6 +274,7 @@ private fun MainNavigation(
                 back()
                 backStack.add(StartBook(it))
               },
+              onFlag = viewModel::onFlag,
               onDone = back,
             )
           }
