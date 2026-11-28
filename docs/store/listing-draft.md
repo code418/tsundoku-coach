@@ -33,7 +33,7 @@ Free, with no adverts. Sign in with Google to keep your books and progress safe.
 
 - `icon-512.png`: the store icon (from `icon.svg`).
 - `feature-graphic-1024x500.png`: the feature graphic, using the first version of the logo. Replace it when the logo is settled.
-- Screenshots: take them from the on-device test output (`scripts/device-tests.sh`), which saves each screen in light and dark. Play needs at least two phone screenshots.
+- `screenshots/`: eight phone screenshots, 1080×2160, in suggested order. They come from the on-device test output (`scripts/device-tests.sh`) with sample data, cropped to Play's maximum height. Dates show in US style because the test phone is set to US English; retake on a UK-English phone if that matters.
 
 ## To decide
 
