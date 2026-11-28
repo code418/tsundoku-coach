@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A bookmark ribbon, the app's own motif. Used as the small notification icon, which must be
+     a plain single-colour shape. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path android:fillColor="#F4EFE6" android:pathData="M41,29 h26 a2,2 0 0 1 2,2 v48 l-15,-11 l-15,11 v-48 a2,2 0 0 1 2,-2 z" />
+</vector>

@@ -31,8 +31,8 @@ Free, with no adverts. Sign in with Google to keep your books and progress safe.
 
 ## Assets in this folder
 
-- `icon-512.png`: the store icon (from `icon.svg`).
-- `feature-graphic-1024x500.png`: the feature graphic, using the first version of the logo. Replace it when the logo is settled.
+- `icon-512.png`: the store icon, the chosen logo (from `icon.svg`, written by `scripts/logo-to-icon.py`).
+- `feature-graphic-1024x500.png`: the feature graphic, using the chosen logo.
 - `screenshots/`: eight phone screenshots, 1080×2160, in suggested order. They come from the on-device test output (`scripts/device-tests.sh`) with sample data, cropped to Play's maximum height. Dates show in US style because the test phone is set to US English; retake on a UK-English phone if that matters.
 
 ## To decide

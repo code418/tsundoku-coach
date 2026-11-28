@@ -112,7 +112,7 @@ class ReminderWorker(context: Context, params: WorkerParameters) : CoroutineWork
     val open = PendingIntent.getActivity(applicationContext, 0, Intent(applicationContext, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
     val notification =
       NotificationCompat.Builder(applicationContext, CHANNEL)
-        .setSmallIcon(R.drawable.ic_launcher_foreground)
+        .setSmallIcon(R.drawable.ic_bookmark)
         .setContentTitle(applicationContext.getString(R.string.reminder_title))
         .setContentText(applicationContext.getString(R.string.reminder_text))
         .setContentIntent(open)
