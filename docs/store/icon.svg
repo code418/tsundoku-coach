@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108" width="512" height="512">
+  <!-- The launcher icon at Play's size: full square, Play rounds the corners itself. -->
+  <rect width="108" height="108" fill="#1F5C4A"/>
+  <path fill="#F4EFE6" d="M41,29 h26 a2,2 0 0 1 2,2 v48 l-15,-11 l-15,11 v-48 a2,2 0 0 1 2,-2 z"/>
+</svg>
