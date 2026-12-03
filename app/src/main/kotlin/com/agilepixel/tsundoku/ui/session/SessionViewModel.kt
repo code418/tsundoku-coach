@@ -7,7 +7,9 @@ import com.agilepixel.tsundoku.books.LibraryRepository
 import com.agilepixel.tsundoku.books.LibraryUnavailableException
 import com.agilepixel.tsundoku.core.book.Chapters
 import com.agilepixel.tsundoku.core.pace.ReadingSession
+import com.agilepixel.tsundoku.core.pace.Stopwatch
 import com.agilepixel.tsundoku.reading.ReadingRepository
+import com.agilepixel.tsundoku.reading.SessionClock
 import com.agilepixel.tsundoku.reading.Today
 import com.agilepixel.tsundoku.ui.today.TodayModel
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -89,6 +91,7 @@ constructor(
   private val library: LibraryRepository,
   private val reading: ReadingRepository,
   private val today: Today,
+  private val clock: SessionClock,
 ) : ViewModel() {
 
   private val _state = MutableStateFlow(SessionUiState())
@@ -98,6 +101,7 @@ constructor(
   private var timed = false
   private var chapters = emptyList<com.agilepixel.tsundoku.core.book.Chapter>()
   private var ticker: Job? = null
+  private var stopwatch = Stopwatch()
 
   fun load(bookId: String, timed: Boolean) {
     if (this.bookId == bookId) return
@@ -133,28 +137,29 @@ constructor(
 
   fun onResume() {
     if (_state.value.running || _state.value.phase != SessionUiState.Phase.Timing) return
+    stopwatch = stopwatch.start(clock.millis())
     _state.update { it.copy(running = true) }
+    // The ticks only refresh the display. The time comes from the clock, so ticks missed while the
+    // phone slept with the screen off are made up on the next one.
     ticker =
       viewModelScope.launch {
-        var last = System.nanoTime()
-        var carriedNanos = 0L
         while (true) {
           delay(250)
-          val now = System.nanoTime()
-          carriedNanos += now - last
-          last = now
-          val wholeSeconds = carriedNanos / 1_000_000_000
-          if (wholeSeconds > 0) {
-            carriedNanos -= wholeSeconds * 1_000_000_000
-            _state.update { it.copy(elapsedSeconds = it.elapsedSeconds + wholeSeconds) }
-          }
+          showElapsed()
         }
       }
   }
 
   fun onPause() {
     ticker?.cancel()
+    stopwatch = stopwatch.pause(clock.millis())
+    showElapsed()
     _state.update { it.copy(running = false) }
+  }
+
+  private fun showElapsed() {
+    val seconds = stopwatch.elapsedSeconds(clock.millis())
+    _state.update { it.copy(elapsedSeconds = seconds) }
   }
 
   /** The reader has stopped reading; ask where they got to. */

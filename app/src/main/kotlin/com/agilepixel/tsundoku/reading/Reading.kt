@@ -25,6 +25,15 @@ fun interface Today {
   fun date(): LocalDate
 }
 
+/**
+ * Supplies the time for timing a reading session, in milliseconds. It must keep counting while the
+ * phone sleeps with the screen off (`SystemClock.elapsedRealtime`, not `System.nanoTime`). A seam
+ * so the timer can be tested.
+ */
+fun interface SessionClock {
+  fun millis(): Long
+}
+
 /** The reader's own settings for how they read. */
 data class ReaderProfile(
   /** The pace they aspire to: a book every 7, 14 or 30 days. Null when they have set no goal. */

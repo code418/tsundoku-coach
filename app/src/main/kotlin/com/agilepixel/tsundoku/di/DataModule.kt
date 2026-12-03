@@ -1,6 +1,7 @@
 package com.agilepixel.tsundoku.di
 
 import android.content.Context
+import android.os.SystemClock
 import com.agilepixel.tsundoku.BuildConfig
 import com.agilepixel.tsundoku.auth.AuthRepository
 import com.agilepixel.tsundoku.auth.FirebaseAuthRepository
@@ -32,6 +33,7 @@ import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.auth
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.firestore
+import com.agilepixel.tsundoku.reading.SessionClock
 import com.agilepixel.tsundoku.reading.Today
 import dagger.Binds
 import dagger.Module
@@ -74,6 +76,9 @@ object FirebaseModule {
 object BookSourcesModule {
   /** Today's date for the reader, read fresh each time so the app is right after midnight. */
   @Provides fun provideToday(): Today = Today { LocalDate.now() }
+
+  /** Keeps counting while the phone sleeps, so a session timed with the screen off is right. */
+  @Provides fun provideSessionClock(): SessionClock = SessionClock { SystemClock.elapsedRealtime() }
 
   @Provides @Singleton fun provideChapterNameSource(): ChapterNameSource = OpenLibraryChapterNames()
 

@@ -5,6 +5,7 @@ Things only the owner can do, noted on 28 November 2026. The app is on the owner
 ## While road-testing
 
 - [ ] **Read a book through.** Logging sessions, re-pacing after a gap, finishing a book and the "next read" suggestion have only run in tests, never on a real phone.
+- [ ] **Time a session with the screen off.** On the phone the timer stopped while the screen was dark, so the time logged was short. Fixed on 3 December 2026 but not yet tried on the phone: start a timed session, turn the screen off for a few minutes, turn it on, and the timer should show the full time.
 - [ ] **Try the reminder.** Switch it on under You; it should appear at 19:00 on a reading day when nothing has been read that day.
 - [ ] **Note anything that feels wrong**: targets too big or small, wording, layout, wrong book details from the lookup.
 

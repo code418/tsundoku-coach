@@ -5,6 +5,7 @@ import com.agilepixel.tsundoku.books.FakeLibrary
 import com.agilepixel.tsundoku.books.FakeReading
 import com.agilepixel.tsundoku.books.ShelfBook
 import com.agilepixel.tsundoku.core.book.Chapter
+import com.agilepixel.tsundoku.reading.SessionClock
 import com.agilepixel.tsundoku.reading.Today
 import java.time.LocalDate
 import kotlinx.coroutines.Dispatchers
@@ -31,13 +32,30 @@ class SessionViewModelTest {
     }
   private val reading = FakeReading()
 
+  /** The phone's clock, which keeps counting while it sleeps. Moved on by hand. */
+  private var now = 0L
+  private val clock = SessionClock { now }
+
+  private fun session() = SessionViewModel(FakeAuth(), library, reading, Today { today }, clock)
+
   /** An untimed session: straight to "what page did you reach?". */
-  private fun logging() = SessionViewModel(FakeAuth(), library, reading, Today { today }).apply { load("b", timed = false) }
+  private fun logging() = session().apply { load("b", timed = false) }
+
+  /** A timed session, with the timer running from the moment it opens. */
+  private fun timing() = session().apply { load("b", timed = true) }
 
   private val SessionViewModel.s
     get() = state.value
 
-  @Before fun setUp() = Dispatchers.setMain(UnconfinedTestDispatcher())
+  private val main = UnconfinedTestDispatcher()
+
+  /**
+   * Lets the timer's next tick run. Timed tests move the main dispatcher on by hand rather than use
+   * runTest: at its end runTest waits for every task to finish, and the timer never does.
+   */
+  private fun tick() = main.scheduler.advanceTimeBy(300)
+
+  @Before fun setUp() = Dispatchers.setMain(main)
 
   @After fun tearDown() = Dispatchers.resetMain()
 
@@ -150,8 +168,42 @@ class SessionViewModelTest {
 
   @Test
   fun `a book that is not on the shelf cannot be opened`() = runTest {
-    val vm = SessionViewModel(FakeAuth(), library, reading, Today { today }).apply { load("missing", timed = false) }
+    val vm = session().apply { load("missing", timed = false) }
     assertEquals(SessionUiState.Problem.CouldNotLoad, vm.s.problem)
+  }
+
+  @Test
+  fun `the timer counts time with the screen off`() {
+    val vm = timing()
+    now = 5 * 60_000L
+    tick()
+    assertEquals(5 * 60L, vm.s.elapsedSeconds)
+
+    // The screen goes off and the phone sleeps: its clock moves on, but nothing in the app runs.
+    now += 25 * 60_000L
+    // The screen comes back on and the timer's next tick runs.
+    tick()
+    assertEquals(30 * 60L, vm.s.elapsedSeconds)
+
+    vm.onFinishReading()
+    vm.onSave()
+    assertEquals(30, reading.logged.single().first.minutes)
+  }
+
+  @Test
+  fun `time while paused is not counted`() {
+    val vm = timing()
+    now = 60_000L
+    vm.onPause()
+    assertEquals(60L, vm.s.elapsedSeconds)
+
+    now += 10 * 60_000L
+    vm.onResume()
+    now += 60_000L
+    tick()
+
+    assertEquals(120L, vm.s.elapsedSeconds)
+    vm.onPause()
   }
 
   @Test
