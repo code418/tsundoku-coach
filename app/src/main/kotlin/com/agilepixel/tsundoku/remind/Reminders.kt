@@ -39,6 +39,12 @@ interface Reminders {
    * recalculates, so a reminder never needs the network to decide whether to appear.
    */
   fun update(readingDays: Set<DayOfWeek>, hasBookInProgress: Boolean, lastReadDay: LocalDate?)
+
+  /**
+   * Called when the reader signs out or deletes their account: reminders stop, and what they knew
+   * of the reader's days is forgotten, so nobody is invited to read by a phone that is signed out.
+   */
+  fun clear()
 }
 
 /** Reminder settings and state, kept on this phone, with the daily check scheduled through WorkManager. */
@@ -68,6 +74,12 @@ class StoredReminders(private val context: Context) : Reminders {
     // The reader has read since the last reminder: start counting unanswered reminders afresh.
     if (lastReadDay?.toString() != previous) edit.putInt(KEY_UNANSWERED, 0)
     edit.apply()
+  }
+
+  override fun clear() {
+    store.edit().clear().apply()
+    _enabled.value = false
+    WorkManager.getInstance(context).cancelUniqueWork(WORK_NAME)
   }
 
   internal fun facts(today: LocalDate) =
