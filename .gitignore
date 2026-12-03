@@ -31,3 +31,6 @@ build/
 app/google-services.json
 .firebase/
 *-debug.log
+
+.claude/skills
+.agents/skills
