@@ -34,3 +34,6 @@ app/google-services.json
 
 .claude/skills
 .agents/skills
+
+# App Check debug token for this machine. Register it in the Firebase console; never commit it.
+debug_token
