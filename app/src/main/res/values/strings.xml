@@ -195,6 +195,12 @@
     <!-- Button shown for a book being read, and the line under it. No judgement: readers put books down. -->
     <string name="edit_set_aside">Set aside for now</string>
     <string name="edit_set_aside_hint">It goes back to Up next with your place kept.</string>
+    <!-- Asked when the reader goes back from Book details with changes they have not saved. Says only what happens. -->
+    <string name="edit_leave_title">Leave without saving?</string>
+    <string name="edit_leave_body">The changes you\'ve made here won\'t be kept.</string>
+    <!-- Buttons on that question: go back without saving, or stay and carry on editing. -->
+    <string name="edit_leave_confirm">Leave</string>
+    <string name="edit_leave_stay">Keep editing</string>
     <!-- Button, then the confirmation it opens. -->
     <string name="edit_remove">Remove from shelf</string>
     <string name="edit_remove_title">Remove this book?</string>

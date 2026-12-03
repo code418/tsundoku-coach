@@ -63,7 +63,19 @@ data class EditBookUiState(
   val left: Boolean = false,
   val sharedPageCount: Int? = null,
   val sharedChapterCount: Int? = null,
+  /** What the form held when it opened, so leaving can tell whether anything typed would be lost. */
+  val opened: Fields? = null,
 ) {
+  /** The parts of the form that matter for saving, with empty chapter rows and stray spaces left out. */
+  data class Fields(val title: String, val authors: String, val pageCount: String, val chapters: List<Pair<String, String>>)
+
+  val fields: Fields
+    get() = Fields(title.trim(), authors.trim(), pageCount, chapters.filterNot { it.startPage.isBlank() && it.title.isBlank() }.map { it.startPage to it.title.trim() })
+
+  /** True when leaving now would throw away something the reader typed. */
+  val hasUnsavedChanges: Boolean
+    get() = opened != null && outcome == null && !left && fields != opened
+
   /** True when the shared record has a page count and it is not what the reader has typed. */
   val pageCountDiffersFromShared: Boolean
     get() = sharedPageCount != null && pageCount.toIntOrNull() != sharedPageCount
@@ -131,6 +143,7 @@ constructor(
             beingRead = book.status == ShelfBook.Status.Reading,
             pageReached = book.currentPage.takeIf { book.status != ShelfBook.Status.Finished } ?: 0,
           )
+            .let { it.copy(opened = it.fields) }
         }
       // One extra read, so the reader can see what others currently see. Not worth failing over.
       book?.isbn?.let { isbn ->

@@ -89,6 +89,44 @@ class EditBookViewModelTest {
   }
 
   @Test
+  fun `only a real change counts as unsaved`() = runTest {
+    val vm = loaded()
+    assertFalse("nothing typed yet", vm.s.hasUnsavedChanges)
+
+    vm.onAddChapter()
+    assertFalse("an empty chapter row holds nothing to lose", vm.s.hasUnsavedChanges)
+
+    vm.onPageCountChange("532")
+    assertTrue(vm.s.hasUnsavedChanges)
+    vm.onPageCountChange("271")
+    assertFalse("typed back to what it was", vm.s.hasUnsavedChanges)
+
+    vm.onChapterTitleChange(vm.s.chapters.first().key, "Chapter One")
+    assertTrue(vm.s.hasUnsavedChanges)
+  }
+
+  @Test
+  fun `once saved there is nothing to lose by leaving`() = runTest {
+    val vm = loaded()
+    vm.onPageCountChange("532")
+
+    vm.onSave()
+
+    assertFalse(vm.s.hasUnsavedChanges)
+  }
+
+  @Test
+  fun `a save that does not go through still has changes to lose`() = runTest {
+    library.refuseSaves = true
+    val vm = loaded()
+    vm.onPageCountChange("532")
+
+    vm.onSave()
+
+    assertTrue(vm.s.hasUnsavedChanges)
+  }
+
+  @Test
   fun `the outcome tells the reader when a second reader is needed`() = runTest {
     library.saveOutcome = SaveOutcome.AwaitingAgreement
     val vm = loaded()

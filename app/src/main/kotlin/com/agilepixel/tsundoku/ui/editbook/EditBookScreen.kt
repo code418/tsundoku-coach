@@ -1,6 +1,7 @@
 package com.agilepixel.tsundoku.ui.editbook
 
 import android.content.res.Configuration
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -78,6 +79,27 @@ fun EditBookScreen(
   modifier: Modifier = Modifier,
 ) {
   var confirmingRemove by rememberSaveable { mutableStateOf(false) }
+  // Going back would throw away what the reader typed, so ask first; with nothing typed, just go.
+  var confirmingLeave by rememberSaveable { mutableStateOf(false) }
+  BackHandler(enabled = state.hasUnsavedChanges) { confirmingLeave = true }
+  if (confirmingLeave) {
+    AlertDialog(
+      onDismissRequest = { confirmingLeave = false },
+      title = { Text(stringResource(R.string.edit_leave_title)) },
+      text = { Text(stringResource(R.string.edit_leave_body)) },
+      confirmButton = {
+        TextButton(
+          onClick = {
+            confirmingLeave = false
+            onBack()
+          }
+        ) {
+          Text(stringResource(R.string.edit_leave_confirm))
+        }
+      },
+      dismissButton = { TextButton(onClick = { confirmingLeave = false }) { Text(stringResource(R.string.edit_leave_stay)) } },
+    )
+  }
   if (confirmingRemove) {
     AlertDialog(
       onDismissRequest = { confirmingRemove = false },
@@ -104,7 +126,7 @@ fun EditBookScreen(
       TopAppBar(
         title = { Text(stringResource(R.string.edit_title), style = MaterialTheme.typography.headlineSmall) },
         navigationIcon = {
-          IconButton(onClick = onBack) {
+          IconButton(onClick = { if (state.hasUnsavedChanges) confirmingLeave = true else onBack() }) {
             Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.add_back))
           }
         },
