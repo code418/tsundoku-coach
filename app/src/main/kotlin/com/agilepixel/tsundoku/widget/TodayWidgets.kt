@@ -56,6 +56,7 @@ class StoredTodayWidgets(private val context: Context) : TodayWidgets {
       .putInt(KEY_PAGE_COUNT, snapshot.pageCount)
       .putBoolean(KEY_FINISHES, snapshot.finishesBook)
       .putBoolean(KEY_READING, snapshot.isReading)
+      .putBoolean(KEY_NEXT_SESSION, snapshot.nextSession)
       .apply()
     redraw()
   }
@@ -77,6 +78,7 @@ class StoredTodayWidgets(private val context: Context) : TodayWidgets {
       pageCount = store.getInt(KEY_PAGE_COUNT, 0),
       finishesBook = store.getBoolean(KEY_FINISHES, false),
       isReading = store.getBoolean(KEY_READING, false),
+      nextSession = store.getBoolean(KEY_NEXT_SESSION, false),
     )
   }
 
@@ -98,6 +100,7 @@ class StoredTodayWidgets(private val context: Context) : TodayWidgets {
     const val KEY_PAGE_COUNT = "page_count"
     const val KEY_FINISHES = "finishes_book"
     const val KEY_READING = "reading"
+    const val KEY_NEXT_SESSION = "next_session"
   }
 }
 

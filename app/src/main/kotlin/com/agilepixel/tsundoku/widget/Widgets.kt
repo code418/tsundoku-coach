@@ -112,7 +112,7 @@ private fun TargetBody(content: WidgetContent, detailed: Boolean) {
   when (content) {
     is WidgetContent.Target -> {
       // The small widget is one row high: the page and the book are all that fit.
-      if (detailed) Text(context.getString(R.string.widget_read_up_to), style = soft, maxLines = 1)
+      if (detailed) Text(context.getString(if (content.nextSession) R.string.widget_next_read_up_to else R.string.widget_read_up_to), style = soft, maxLines = 1)
       Text(
         if (content.finishesBook) context.getString(R.string.widget_the_end) else context.getString(R.string.today_target_page, content.toPage),
         style = TextStyle(color = GlanceTheme.colors.primary, fontSize = if (detailed) 34.sp else 24.sp, fontFamily = FontFamily.Serif, fontWeight = FontWeight.Medium),

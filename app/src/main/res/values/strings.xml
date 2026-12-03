@@ -517,6 +517,8 @@
     <string name="widget_page_description">Just the page to read up to today.</string>
     <!-- Small label above the page number on a widget. Keep it short. -->
     <string name="widget_read_up_to">Read up to</string>
+    <!-- The same label once the book has been read today, so the page is where the next session stops. Keep it short. -->
+    <string name="widget_next_read_up_to">Next, read up to</string>
     <!-- Shown in place of a page number when today\'s reading finishes the book. Keep it short. -->
     <string name="widget_the_end">the end</string>
     <!-- Shown under the book\'s title when today\'s page has not been worked out yet. -->

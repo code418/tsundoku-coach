@@ -21,6 +21,16 @@ class WidgetContentTest {
   }
 
   @Test
+  fun `once the book has been read today, the page shown is the next session's`() {
+    val readToday = TodayUiState(loading = false, reading = listOf(janeEyre.copy(currentPage = 184, target = SessionTarget(184, 206), pagesReadToday = 22)))
+
+    val content = WidgetContent.of(WidgetSnapshot.from(today, readToday), today) as WidgetContent.Target
+
+    assertEquals(206, content.toPage)
+    assertEquals(true, content.nextSession)
+  }
+
+  @Test
   fun `a target worked out on an earlier day is not shown as today's`() {
     val content = WidgetContent.of(WidgetSnapshot.from(today.minusDays(1), reading), today)
     assertEquals(WidgetContent.OpenForToday("Jane Eyre"), content)

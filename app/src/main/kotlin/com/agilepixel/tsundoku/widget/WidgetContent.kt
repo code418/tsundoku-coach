@@ -17,12 +17,24 @@ data class WidgetSnapshot(
   val pageCount: Int,
   val finishesBook: Boolean,
   val isReading: Boolean,
+  /** True when the book has been read today, so [toPage] is where the next session stops. */
+  val nextSession: Boolean = false,
 ) {
   companion object {
     /** The first book being read is the one the widgets show, as it is first on the Today screen. */
     fun from(day: LocalDate, state: TodayUiState): WidgetSnapshot {
       val book = state.reading.firstOrNull() ?: return WidgetSnapshot(day, "", 0, 0, 0, 0, finishesBook = false, isReading = false)
-      return WidgetSnapshot(day, book.title, book.target.toPage, book.target.pages, book.currentPage, book.pageCount, book.target.finishesBook, isReading = true)
+      return WidgetSnapshot(
+        day,
+        book.title,
+        book.target.toPage,
+        book.target.pages,
+        book.currentPage,
+        book.pageCount,
+        book.target.finishesBook,
+        isReading = true,
+        nextSession = book.pagesReadToday > 0,
+      )
     }
   }
 }
@@ -30,7 +42,16 @@ data class WidgetSnapshot(
 /** What a widget shows. Like the rest of the app it says what is next and never what was not done. */
 sealed interface WidgetContent {
   /** Today's stopping point. */
-  data class Target(val bookTitle: String, val toPage: Int, val pagesToRead: Int, val currentPage: Int, val pageCount: Int, val finishesBook: Boolean) : WidgetContent {
+  data class Target(
+    val bookTitle: String,
+    val toPage: Int,
+    val pagesToRead: Int,
+    val currentPage: Int,
+    val pageCount: Int,
+    val finishesBook: Boolean,
+    /** The book has been read today; this is the next session's stopping point. */
+    val nextSession: Boolean = false,
+  ) : WidgetContent {
     /** How far through the book the reader is, from 0 to 1. */
     val progress: Float
       get() = if (pageCount <= 0) 0f else (currentPage.toFloat() / pageCount).coerceIn(0f, 1f)
@@ -54,7 +75,7 @@ sealed interface WidgetContent {
         snapshot == null -> NotSetUp
         !snapshot.isReading -> NothingBeingRead
         snapshot.day != today -> OpenForToday(snapshot.bookTitle)
-        else -> Target(snapshot.bookTitle, snapshot.toPage, snapshot.pagesToRead, snapshot.currentPage, snapshot.pageCount, snapshot.finishesBook)
+        else -> Target(snapshot.bookTitle, snapshot.toPage, snapshot.pagesToRead, snapshot.currentPage, snapshot.pageCount, snapshot.finishesBook, snapshot.nextSession)
       }
   }
 }
