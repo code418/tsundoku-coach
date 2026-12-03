@@ -49,7 +49,8 @@ import com.agilepixel.tsundoku.ui.theme.TsundokuTheme
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ShelfScreen(
-  books: List<ShelfBook>,
+  /** Null while the shelf is loading. */
+  books: List<ShelfBook>?,
   onAddBook: () -> Unit,
   onOpenBook: (String) -> Unit,
   onStartBook: (String) -> Unit,
@@ -74,7 +75,9 @@ fun ShelfScreen(
       )
     },
   ) { padding ->
-    if (books.isEmpty()) {
+    if (books == null) {
+      // Still loading from the copy on the phone, usually for a moment. Nothing beats a wrong "empty".
+    } else if (books.isEmpty()) {
       Column(
         modifier = Modifier.fillMaxSize().padding(padding).padding(32.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically),
