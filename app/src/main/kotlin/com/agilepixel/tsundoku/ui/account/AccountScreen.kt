@@ -1,6 +1,7 @@
 package com.agilepixel.tsundoku.ui.account
 
 import android.Manifest
+import android.content.Context
 import android.content.pm.PackageManager
 import android.content.res.Configuration
 import android.os.Build
@@ -31,6 +32,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -41,6 +43,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.agilepixel.tsundoku.R
 import com.agilepixel.tsundoku.auth.AuthMessage
 import com.agilepixel.tsundoku.auth.SignedInUser
@@ -49,10 +52,7 @@ import com.agilepixel.tsundoku.ui.finished.labelRes
 import com.agilepixel.tsundoku.ui.theme.TsundokuTheme
 import com.agilepixel.tsundoku.ui.welcome.textRes
 
-/**
- * Who is signed in, with sign-out and account deletion. For now this is also the home screen; it
- * becomes the "You" tab once the Today screen exists.
- */
+/** The "You" tab: who is signed in, reminders, review sites, sign-out and account deletion. */
 @Composable
 fun AccountScreen(
   user: SignedInUser,
@@ -157,25 +157,36 @@ fun AccountScreen(
 
 /**
  * The reminders switch. Switching it on asks the phone for permission to show notifications
- * (needed from Android 13); if that is refused the switch stays off and a line explains why.
+ * (needed from Android 13); if that is refused the switch stays off and a line explains why. The
+ * same line shows if notifications are later turned off in the phone's settings, since reminders
+ * that are on could then never appear.
  */
 @Composable
 private fun RemindersSetting(remindersOn: Boolean, onSetReminders: (Boolean) -> Unit) {
   val context = LocalContext.current
   var refused by rememberSaveable { mutableStateOf(false) }
+  var allowed by remember { mutableStateOf(notificationsAllowed(context)) }
+  // The phone's settings can change while the app is away, so look again each time it returns.
+  LifecycleResumeEffect(Unit) {
+    allowed = notificationsAllowed(context)
+    onPauseOrDispose {}
+  }
   val askPermission =
     rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
       refused = !granted
+      allowed = granted
       if (granted) onSetReminders(true)
     }
   Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
     Row(
       Modifier.fillMaxWidth()
         .toggleable(value = remindersOn, role = Role.Switch) { wanted ->
-          val allowed = Build.VERSION.SDK_INT < 33 || ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
           when {
-            !wanted -> onSetReminders(false)
-            allowed -> onSetReminders(true)
+            !wanted -> {
+              refused = false
+              onSetReminders(false)
+            }
+            notificationsAllowed(context) -> onSetReminders(true)
             else -> askPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
           }
         }
@@ -187,12 +198,15 @@ private fun RemindersSetting(remindersOn: Boolean, onSetReminders: (Boolean) -> 
       Switch(checked = remindersOn, onCheckedChange = null)
     }
     Text(
-      stringResource(if (refused) R.string.reminder_permission_needed else R.string.reminder_setting_hint),
+      stringResource(if (refused || (remindersOn && !allowed)) R.string.reminder_permission_needed else R.string.reminder_setting_hint),
       style = MaterialTheme.typography.bodyMedium,
       color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
   }
 }
+
+private fun notificationsAllowed(context: Context) =
+  Build.VERSION.SDK_INT < 33 || ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
 
 @Preview(name = "Account, light", showBackground = true)
 @Preview(name = "Account, dark", showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES)
