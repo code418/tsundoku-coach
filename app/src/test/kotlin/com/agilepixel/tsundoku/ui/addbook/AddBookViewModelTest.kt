@@ -230,6 +230,18 @@ class AddBookViewModelTest {
   }
 
   @Test
+  fun `the last page is not a place to start from, since the book would already be read`() = runTest {
+    val vm = viewModel()
+    vm.onBarcode(MR_FOX.isbn13)
+    vm.onStartPageChange("96")
+
+    vm.onAddToShelf()
+
+    assertTrue(vm.found.startPageBeyondEnd)
+    assertTrue(library.saved.isEmpty())
+  }
+
+  @Test
   fun `the starting page does not carry over to a different book`() = runTest {
     val vm = viewModel()
     vm.onBarcode(JANE_EYRE.isbn13)

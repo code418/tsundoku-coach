@@ -166,6 +166,7 @@ class FirestoreLibraryRepository @Inject constructor(private val db: FirebaseFir
       pageCount = snapshot.getLong("pageCount")?.toInt(),
       chapters = snapshot.chapters(),
       status = statusOf(snapshot.getString("status")),
+      currentPage = snapshot.getLong("currentPage")?.toInt() ?: 0,
     )
   }
 

@@ -45,6 +45,8 @@ data class ShelfBookDetails(
   val pageCount: Int?,
   val chapters: List<Chapter>,
   val status: ShelfBook.Status = ShelfBook.Status.UpNext,
+  /** The page the reader has reached in this book. */
+  val currentPage: Int = 0,
 )
 
 /** The reader's edits to a book. */

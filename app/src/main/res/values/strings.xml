@@ -120,7 +120,8 @@
     <!-- Optional box on a found book, for a reader who has already read part of it. -->
     <string name="add_start_page_label">Already started? Page you\'re on</string>
     <string name="add_start_page_hint">Leave empty if you haven\'t begun.</string>
-    <string name="add_start_page_beyond_end">That\'s past the last page of this book.</string>
+    <!-- When the page typed is the book's last page or beyond it. A book at its last page is already read. -->
+    <string name="add_start_page_beyond_end">That page is the end of the book, or past it.</string>
     <!-- Button. Puts the book on the "Up next" shelf; use the same words as the shelf's name. -->
     <string name="add_to_up_next">Add to Up next</string>
     <!-- Button. The reader says the book shown is not the one they scanned. -->
@@ -207,6 +208,8 @@
     <string name="edit_could_not_load">This book couldn\'t be opened just now. Check your connection and try again.</string>
     <!-- Messages when something typed needs putting right. Say what to do, without blame. -->
     <string name="edit_problem_page_count">Pages needs to be a number from 1 to 20,000.</string>
+    <!-- When the page count typed is below the page the reader has already reached in this book. The placeholder is that page number. -->
+    <string name="edit_problem_page_count_before_place">You\'ve already reached page <xliff:g id="page" example="240">%1$d</xliff:g>, so the book has at least that many pages.</string>
     <string name="edit_problem_chapter_page">Each chapter needs the page it starts on, from 1 upwards.</string>
     <string name="edit_problem_chapter_order">Each chapter needs to start on a later page than the one before it.</string>
     <string name="edit_problem_chapter_beyond">A chapter starts after the last page. Check the page count or that chapter\'s page.</string>

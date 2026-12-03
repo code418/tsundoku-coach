@@ -268,7 +268,7 @@ private fun Form(
 
     state.problem?.let { problem ->
       Text(
-        stringResource(problem.textRes()),
+        if (problem == EditProblem.PageCountBeforePlace) stringResource(problem.textRes(), state.pageReached) else stringResource(problem.textRes()),
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSecondaryContainer,
         modifier =
@@ -342,6 +342,7 @@ private fun Saved(outcome: SaveOutcome, onDone: () -> Unit, modifier: Modifier =
 private fun EditProblem.textRes(): Int =
   when (this) {
     EditProblem.PageCountNotANumber -> R.string.edit_problem_page_count
+    EditProblem.PageCountBeforePlace -> R.string.edit_problem_page_count_before_place
     EditProblem.ChapterPageNotANumber -> R.string.edit_problem_chapter_page
     EditProblem.ChaptersOutOfOrder -> R.string.edit_problem_chapter_order
     EditProblem.ChapterAfterLastPage -> R.string.edit_problem_chapter_beyond

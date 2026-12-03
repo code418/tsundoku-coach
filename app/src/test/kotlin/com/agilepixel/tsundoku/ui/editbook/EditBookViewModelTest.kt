@@ -131,6 +131,35 @@ class EditBookViewModelTest {
   }
 
   @Test
+  fun `the page count cannot be below the page the reader has reached`() = runTest {
+    library.details[id] = library.details.getValue(id).copy(status = ShelfBook.Status.Reading, currentPage = 240)
+    val vm = loaded()
+    vm.onPageCountChange("200")
+
+    vm.onSave()
+
+    assertEquals(EditProblem.PageCountBeforePlace, vm.s.problem)
+    assertEquals(240, vm.s.pageReached)
+    assertTrue(library.edits.isEmpty())
+
+    vm.onPageCountChange("240")
+    vm.onSave()
+    assertNull("the book can end on the page reached", vm.s.problem)
+  }
+
+  @Test
+  fun `a finished book's page count can be corrected freely`() = runTest {
+    library.details[id] = library.details.getValue(id).copy(status = ShelfBook.Status.Finished, currentPage = 271)
+    val vm = loaded()
+    vm.onPageCountChange("250")
+
+    vm.onSave()
+
+    assertNull(vm.s.problem)
+    assertEquals(250, library.edits.single().second.pageCount)
+  }
+
+  @Test
   fun `chapters must be in page order`() = runTest {
     val vm = loaded()
     vm.onChapterPageChange(vm.s.chapters.last().key, "1")

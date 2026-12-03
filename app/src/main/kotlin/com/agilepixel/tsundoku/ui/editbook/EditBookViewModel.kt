@@ -31,6 +31,8 @@ data class ChapterRow(val key: Long, val startPage: String = "", val title: Stri
 /** Something the reader needs to put right, or to know, before the details can be saved. */
 enum class EditProblem {
   PageCountNotANumber,
+  /** The page count is below the page the reader has already reached. */
+  PageCountBeforePlace,
   ChapterPageNotANumber,
   ChaptersOutOfOrder,
   ChapterAfterLastPage,
@@ -55,6 +57,8 @@ data class EditBookUiState(
   /** What the shared record holds for this edition, so the reader can see where theirs differs. Null if unknown. */
   /** True while the reader is reading this book, which is when it can be set aside. */
   val beingRead: Boolean = false,
+  /** The page the reader has reached in a book not yet finished; the page count cannot go below it. */
+  val pageReached: Int = 0,
   /** Set once the book has been set aside or removed, so the screen can close. */
   val left: Boolean = false,
   val sharedPageCount: Int? = null,
@@ -125,6 +129,7 @@ constructor(
             pageCount = book.pageCount?.toString().orEmpty(),
             chapters = book.chapters.map { ChapterRow(nextKey++, it.startPage.toString(), it.title) },
             beingRead = book.status == ShelfBook.Status.Reading,
+            pageReached = book.currentPage.takeIf { book.status != ShelfBook.Status.Finished } ?: 0,
           )
         }
       // One extra read, so the reader can see what others currently see. Not worth failing over.
@@ -195,6 +200,8 @@ constructor(
     if (current.pageCount.isNotEmpty() && (pageCount == null || pageCount !in PAGE_COUNT_RANGE)) {
       return fail(EditProblem.PageCountNotANumber)
     }
+    // A book shorter than the reader's place would drop out of Today with no way to finish it.
+    if (pageCount != null && pageCount < current.pageReached) return fail(EditProblem.PageCountBeforePlace)
     // A row left completely empty is ignored; a row with a title but no page is a mistake.
     val rows = current.chapters.filterNot { it.startPage.isBlank() && it.title.isBlank() }
     val chapters = rows.map { Chapter(it.title, it.startPage.toIntOrNull() ?: return fail(EditProblem.ChapterPageNotANumber)) }

@@ -36,7 +36,7 @@ sealed interface AddBookPhase {
     val saving: Boolean = false,
     /** The last attempt to save did not go through; the reader can try again. */
     val saveFailed: Boolean = false,
-    /** The page typed as "already read up to" is past the end of the book. */
+    /** The page typed as "already read up to" is the end of the book or past it. */
     val startPageBeyondEnd: Boolean = false,
   ) : AddBookPhase
 
@@ -134,7 +134,8 @@ constructor(
     if (found.saving || found.alreadyOnShelf) return
     val startPage = _state.value.startPage.toIntOrNull() ?: 0
     val pageCount = found.book.details.pageCount
-    if (pageCount != null && startPage > pageCount) {
+    // At the last page the book is already read, and could never be started.
+    if (pageCount != null && startPage >= pageCount) {
       _state.update { it.copy(phase = found.copy(startPageBeyondEnd = true)) }
       return
     }
