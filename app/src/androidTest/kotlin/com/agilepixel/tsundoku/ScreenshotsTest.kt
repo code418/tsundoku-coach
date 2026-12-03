@@ -142,7 +142,7 @@ class ScreenshotsTest {
 
   @Test fun readingLog() = capture("log") { ReadingLogScreen(previewLogState, {}, {}) }
 
-  @Test fun plan() = capture("plan") { PlanScreen(previewPlanState, {}) }
+  @Test fun plan() = capture("plan") { PlanScreen(previewPlanState, {}, {}) }
 
   @Test fun finished() = capture("finished") { FinishedScreen(previewFinishedState, {}, {}, { _, _ -> }, {}) }
 

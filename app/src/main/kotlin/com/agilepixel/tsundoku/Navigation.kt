@@ -264,7 +264,7 @@ private fun MainNavigation(
           entry<Plan> {
             val viewModel: PlanViewModel = hiltViewModel()
             val planState by viewModel.state.collectAsStateWithLifecycle()
-            PlanScreen(state = planState, onChooseGoal = viewModel::onChooseGoal)
+            PlanScreen(state = planState, onChooseGoal = viewModel::onChooseGoal, onOpenBook = { backStack.add(EditBook(it)) })
           }
           entry<Finished> { key ->
             val viewModel: FinishedViewModel = hiltViewModel()

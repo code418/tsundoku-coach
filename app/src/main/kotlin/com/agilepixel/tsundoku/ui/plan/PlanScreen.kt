@@ -2,6 +2,7 @@ package com.agilepixel.tsundoku.ui.plan
 
 import android.content.res.Configuration
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
@@ -21,6 +22,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
@@ -34,7 +36,7 @@ import java.time.LocalDate
 /** The longer view: the pace the reader aspires to, where they are now, and the books ahead with dates. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun PlanScreen(state: PlanUiState, onChooseGoal: (Int) -> Unit, modifier: Modifier = Modifier) {
+fun PlanScreen(state: PlanUiState, onChooseGoal: (Int) -> Unit, onOpenBook: (String) -> Unit, modifier: Modifier = Modifier) {
   Surface(modifier = modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {
     Column(
       modifier = Modifier.fillMaxSize().safeDrawingPadding().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp, vertical = 20.dp),
@@ -80,9 +82,19 @@ fun PlanScreen(state: PlanUiState, onChooseGoal: (Int) -> Unit, modifier: Modifi
         Text(stringResource(R.string.plan_empty), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
       }
       state.books.forEach { book ->
-        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        // Opens the book's details, where a missing page count can be filled in.
+        val title = book.title.ifBlank { stringResource(R.string.shelf_unidentified, book.id) }
+        Column(
+          modifier =
+            Modifier.fillMaxWidth()
+              .clip(RoundedCornerShape(12.dp))
+              .clickable(onClickLabel = stringResource(R.string.shelf_open_details, book.title.ifBlank { book.id })) { onOpenBook(book.id) }
+              .heightIn(min = 48.dp)
+              .padding(vertical = 6.dp),
+          verticalArrangement = Arrangement.spacedBy(2.dp),
+        ) {
           if (book.reading) Text(stringResource(R.string.plan_reading_now), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
-          Text(book.title.ifBlank { stringResource(R.string.shelf_unidentified, book.id) }, style = MaterialTheme.typography.titleLarge)
+          Text(title, style = MaterialTheme.typography.titleLarge)
           Text(
             book.finishBy?.let { stringResource(R.string.plan_finish_by, formatLongDate(it)) } ?: stringResource(R.string.plan_needs_pages),
             style = MaterialTheme.typography.bodyMedium,
@@ -112,5 +124,5 @@ internal val previewPlanState =
 @Preview(name = "Plan, dark", showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES)
 @Composable
 private fun PlanPreview() {
-  TsundokuTheme { PlanScreen(previewPlanState, {}) }
+  TsundokuTheme { PlanScreen(previewPlanState, {}, {}) }
 }
