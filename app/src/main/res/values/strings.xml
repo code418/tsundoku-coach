@@ -355,7 +355,7 @@
         <item quantity="one"><xliff:g id="count" example="1">%1$d</xliff:g> second</item>
         <item quantity="other"><xliff:g id="count" example="30">%1$d</xliff:g> seconds</item>
     </plurals>
-    <!-- Question after reading, the box label, and an optional box for time spent. -->
+    <!-- Question after reading, the box label, and an optional box for time spent. After a timed session the time box is filled in from the timer and can be changed. -->
     <string name="session_log_heading">What page did you reach?</string>
     <string name="session_page_label">Page</string>
     <string name="session_minutes_label">Minutes read (optional)</string>
@@ -387,6 +387,8 @@
     <string name="session_summary_reached">You\'re on page <xliff:g id="page" example="184">%1$d</xliff:g>.</string>
     <!-- Shown when the reader stopped at the end of a chapter. The placeholder is its position. -->
     <string name="session_summary_chapter">Chapter <xliff:g id="number" example="14">%1$d</xliff:g> finished.</string>
+    <!-- The same, when the chapter has a title. The first placeholder is its position, the second its title. -->
+    <string name="session_summary_chapter_titled">Chapter <xliff:g id="number" example="14">%1$d</xliff:g> finished: <xliff:g id="title" example="The Red Room">%2$s</xliff:g></string>
     <!-- Shown when the reader got to the suggested stopping point or beyond. -->
     <string name="session_summary_target">You reached today\'s stopping point.</string>
     <string name="session_done">Done</string>

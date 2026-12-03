@@ -136,17 +136,15 @@ private fun Logging(state: SessionUiState, onReachedPageChange: (String) -> Unit
       keyboardOptions = digits,
       modifier = Modifier.fillMaxWidth(),
     )
-    // A timed session already knows how long it took.
-    if (state.elapsedSeconds == 0L) {
-      OutlinedTextField(
-        value = state.minutes,
-        onValueChange = onMinutesChange,
-        label = { Text(stringResource(R.string.session_minutes_label)) },
-        singleLine = true,
-        keyboardOptions = digits,
-        modifier = Modifier.fillMaxWidth(),
-      )
-    }
+    // After a timed session this holds the timer's minutes, so a forgotten timer can be put right.
+    OutlinedTextField(
+      value = state.minutes,
+      onValueChange = onMinutesChange,
+      label = { Text(stringResource(R.string.session_minutes_label)) },
+      singleLine = true,
+      keyboardOptions = digits,
+      modifier = Modifier.fillMaxWidth(),
+    )
     when (state.problem) {
       SessionUiState.Problem.PageNotForward -> GentleMessage(stringResource(R.string.session_problem_forward, state.fromPage))
       SessionUiState.Problem.PageBeyondEnd -> GentleMessage(stringResource(R.string.session_problem_beyond, state.pageCount))
@@ -179,8 +177,10 @@ private fun Summary(summary: SessionSummary, onDone: (Boolean) -> Unit, modifier
     }
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
       summary.chapterFinished?.let { number ->
-        val line = stringResource(R.string.session_summary_chapter, number)
-        Text(listOfNotNull(line, summary.chapterTitle).joinToString(" "), style = MaterialTheme.typography.bodyLarge)
+        val line =
+          summary.chapterTitle?.let { stringResource(R.string.session_summary_chapter_titled, number, it) }
+            ?: stringResource(R.string.session_summary_chapter, number)
+        Text(line, style = MaterialTheme.typography.bodyLarge)
       }
       if (summary.reachedTarget && !summary.finishedBook) Text(stringResource(R.string.session_summary_target), style = MaterialTheme.typography.bodyLarge)
       if (!summary.finishedBook) {

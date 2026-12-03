@@ -1,5 +1,6 @@
 package com.agilepixel.tsundoku.ui.session
 
+import androidx.lifecycle.SavedStateHandle
 import com.agilepixel.tsundoku.books.FakeAuth
 import com.agilepixel.tsundoku.books.FakeLibrary
 import com.agilepixel.tsundoku.books.FakeReading
@@ -36,13 +37,16 @@ class SessionViewModelTest {
   private var now = 0L
   private val clock = SessionClock { now }
 
-  private fun session() = SessionViewModel(FakeAuth(), library, reading, Today { today }, clock)
+  private fun session(saved: SavedStateHandle = SavedStateHandle()) = SessionViewModel(FakeAuth(), library, reading, Today { today }, clock, saved)
 
   /** An untimed session: straight to "what page did you reach?". */
   private fun logging() = session().apply { load("b", timed = false) }
 
   /** A timed session, with the timer running from the moment it opens. */
-  private fun timing() = session().apply { load("b", timed = true) }
+  private fun timing(saved: SavedStateHandle = SavedStateHandle()) = session(saved).apply { load("b", timed = true) }
+
+  /** What Android hands back after closing the app in the background: a copy of what was saved. */
+  private fun SavedStateHandle.afterTheAppIsClosed() = SavedStateHandle(keys().associateWith { get<Any?>(it) })
 
   private val SessionViewModel.s
     get() = state.value
@@ -207,11 +211,81 @@ class SessionViewModelTest {
   }
 
   @Test
-  fun `timed sessions round up to whole minutes and untimed ones use what was typed`() {
-    assertEquals(1, SessionViewModel.minutesFor(timed = true, elapsedSeconds = 5, typed = ""))
-    assertEquals(21, SessionViewModel.minutesFor(timed = true, elapsedSeconds = 20 * 60 + 1, typed = ""))
-    assertEquals(25, SessionViewModel.minutesFor(timed = false, elapsedSeconds = 0, typed = "25"))
-    assertNull(SessionViewModel.minutesFor(timed = false, elapsedSeconds = 0, typed = ""))
-    assertNull(SessionViewModel.minutesFor(timed = false, elapsedSeconds = 0, typed = "0"))
+  fun `the timed minutes are filled in and can be corrected before saving`() {
+    val vm = timing()
+    // The reader stopped after 35 minutes but forgot the timer for a while.
+    now = 50 * 60_000L + 1_000
+    vm.onFinishReading()
+    assertEquals("timed sessions round up to whole minutes", "51", vm.s.minutes)
+
+    vm.onMinutesChange("35")
+    vm.onSave()
+
+    assertEquals(35, reading.logged.single().first.minutes)
+  }
+
+  @Test
+  fun `clearing the timed minutes saves the session without a time`() {
+    val vm = timing()
+    now = 20 * 60_000L
+    vm.onFinishReading()
+
+    vm.onMinutesChange("")
+    vm.onSave()
+
+    assertNull(reading.logged.single().first.minutes)
+  }
+
+  @Test
+  fun `the timer carries on if Android closes the app while the reader reads`() {
+    val saved = SavedStateHandle()
+    timing(saved)
+    now = 10 * 60_000L
+
+    // Away in another app, Android closes this one. Twenty minutes later the reader comes back.
+    now += 20 * 60_000L
+    val vm = timing(saved.afterTheAppIsClosed())
+    tick()
+
+    assertTrue(vm.s.running)
+    assertEquals(30 * 60L, vm.s.elapsedSeconds)
+    vm.onPause()
+  }
+
+  @Test
+  fun `a paused timer is still paused when the app comes back`() {
+    val saved = SavedStateHandle()
+    val first = timing(saved)
+    now = 10 * 60_000L
+    first.onPause()
+
+    now += 60 * 60_000L
+    val vm = timing(saved.afterTheAppIsClosed())
+    tick()
+
+    assertFalse(vm.s.running)
+    assertEquals(10 * 60L, vm.s.elapsedSeconds)
+  }
+
+  @Test
+  fun `a finished timed session is still waiting for its page when the app comes back`() {
+    val saved = SavedStateHandle()
+    val first = timing(saved)
+    now = 25 * 60_000L
+    first.onFinishReading()
+    first.onMinutesChange("24")
+
+    val vm = timing(saved.afterTheAppIsClosed())
+
+    assertEquals(SessionUiState.Phase.Logging, vm.s.phase)
+    assertEquals("24", vm.s.minutes)
+  }
+
+  @Test
+  fun `minutes typed are kept only if they are a sensible length`() {
+    assertEquals(25, SessionViewModel.typedMinutes("25"))
+    assertNull(SessionViewModel.typedMinutes(""))
+    assertNull(SessionViewModel.typedMinutes("0"))
+    assertNull("longer than a day", SessionViewModel.typedMinutes("1441"))
   }
 }
