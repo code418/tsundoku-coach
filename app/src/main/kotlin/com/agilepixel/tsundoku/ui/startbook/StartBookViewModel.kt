@@ -110,8 +110,10 @@ constructor(
   fun onToggleReadingDay(day: DayOfWeek) =
     _state.update { state ->
       val days = if (day in state.readingDays) state.readingDays - day else state.readingDays + day
+      // With no days there is no date and the start button is off, so say why at once.
+      val problem = if (days.isEmpty()) StartBookUiState.Problem.NoReadingDays else null
       // A day that is no longer a reading day cannot be a longer one either.
-      state.copy(readingDays = days, longerDays = state.longerDays intersect days, problem = null).withSuggestion()
+      state.copy(readingDays = days, longerDays = state.longerDays intersect days, problem = problem).withSuggestion()
     }
 
   fun onToggleLongerDay(day: DayOfWeek) =
@@ -120,7 +122,11 @@ constructor(
       state.copy(longerDays = if (day in state.longerDays) state.longerDays - day else state.longerDays + day).withSuggestion()
     }
 
-  fun onCurrentPageChange(text: String) = _state.update { it.copy(currentPage = text.filter(Char::isDigit).take(5), problem = null).withSuggestion() }
+  fun onCurrentPageChange(text: String) =
+    _state.update {
+      val stillNoDays = if (it.readingDays.isEmpty()) StartBookUiState.Problem.NoReadingDays else null
+      it.copy(currentPage = text.filter(Char::isDigit).take(5), problem = stillNoDays).withSuggestion()
+    }
 
   /** The reader chose their own finish date. It is kept even if they then change their days. */
   fun onPickFinishDate(date: LocalDate) {

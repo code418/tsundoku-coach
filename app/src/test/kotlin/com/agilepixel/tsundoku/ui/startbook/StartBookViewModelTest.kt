@@ -157,6 +157,21 @@ class StartBookViewModelTest {
   }
 
   @Test
+  fun `with no reading days left the reader is told why straight away`() = runTest {
+    val vm = opened()
+
+    // With no days there is no date, so the start button cannot be pressed to find out.
+    DayOfWeek.entries.forEach(vm::onToggleReadingDay)
+    assertNull(vm.s.finishBy)
+    assertEquals(StartBookUiState.Problem.NoReadingDays, vm.s.problem)
+    vm.onCurrentPageChange("12")
+    assertEquals("typing elsewhere does not hide it", StartBookUiState.Problem.NoReadingDays, vm.s.problem)
+
+    vm.onToggleReadingDay(DayOfWeek.SUNDAY)
+    assertNull(vm.s.problem)
+  }
+
+  @Test
   fun `the page already reached cannot be the end of the book`() = runTest {
     val vm = opened()
     vm.onCurrentPageChange("100")
