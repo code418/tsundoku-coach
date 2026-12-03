@@ -42,7 +42,6 @@ object PlanModel {
     val days = reader.effectiveReadingDays
     val typicalBook = Progression.typicalBookPages(shelf.mapNotNull { it.pageCount })
     val current = Progression.currentDaysPerBook(ability, days, typicalBook)
-    val stretch = Progression.stretch(reader.goalDaysPerBook, current)
 
     val reading =
       shelf
@@ -52,18 +51,16 @@ object PlanModel {
 
     // Waiting books start the day after the last book before them is due to finish.
     var nextStart = reading.mapNotNull { it.finishBy }.maxOrNull()?.plusDays(1) ?: today
-    var pace = stretch
     val waiting = shelf.filter { it.status == ShelfBook.Status.UpNext }
+    val known = waiting.filter { it.pageCount != null }.sortedBy { it.pageCount }
+    val ramp = Progression.ramp(reader.goalDaysPerBook, current, known.size)
     val paced =
-      waiting
-        .filter { it.pageCount != null }
-        .sortedBy { it.pageCount }
-        .map { book ->
-          val finish = Pacing.suggestedFinishDate(nextStart, (book.pageCount!! - book.currentPage).coerceAtLeast(1), days, ability, pace)
-          nextStart = finish.plusDays(1)
-          pace *= stretch
-          PlanBook(book.id, book.title, reading = false, finishBy = finish)
-        }
+      known.zip(ramp) { book, pace ->
+        // Paced at the reader's ability today: a later start is not a break in reading.
+        val finish = Pacing.suggestedFinishDate(today, (book.pageCount!! - book.currentPage).coerceAtLeast(1), days, ability, pace, startingOn = nextStart)
+        nextStart = finish.plusDays(1)
+        PlanBook(book.id, book.title, reading = false, finishBy = finish)
+      }
     val unpaced = waiting.filter { it.pageCount == null }.map { PlanBook(it.id, if (it.isUnidentified) "" else it.title, reading = false, finishBy = null) }
 
     return PlanUiState(

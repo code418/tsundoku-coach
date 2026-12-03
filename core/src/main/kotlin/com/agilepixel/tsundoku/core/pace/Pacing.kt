@@ -131,9 +131,12 @@ object Pacing {
   /**
    * A finish date to suggest for a book, at the reader's usual pace times [stretch] (slightly above
    * 1 to nudge them on, 1 to keep it level). Before there is any log a gentle default is used.
+   *
+   * A book planned to begin later, on [startingOn], is still paced at the reader's ability as it is
+   * [today]: a future start is not a break in reading, so nothing is eased back for it.
    */
-  fun suggestedFinishDate(today: LocalDate, pagesLeft: Int, readingDays: Set<DayOfWeek>, profile: AbilityProfile, stretch: Double = 1.0): LocalDate =
-    earliestComfortableDate(today, pagesLeft, readingDays, profile, profile.comfortablePages(today) * stretch)
+  fun suggestedFinishDate(today: LocalDate, pagesLeft: Int, readingDays: Set<DayOfWeek>, profile: AbilityProfile, stretch: Double = 1.0, startingOn: LocalDate = today): LocalDate =
+    earliestComfortableDate(startingOn, pagesLeft, readingDays, profile, profile.comfortablePages(today) * stretch)
 
   private fun earliestComfortableDate(today: LocalDate, pagesLeft: Int, readingDays: Set<DayOfWeek>, profile: AbilityProfile, pagesPerSession: Double): LocalDate {
     if (readingDays.isEmpty() || pagesLeft <= 0) return today

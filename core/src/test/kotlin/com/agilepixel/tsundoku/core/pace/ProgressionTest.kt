@@ -45,6 +45,30 @@ class ProgressionTest {
   }
 
   @Test
+  fun `book after book the pace steps up 5 percent at a time`() {
+    val ramp = Progression.ramp(goalDaysPerBook = 7, currentDaysPerBook = 35.0, books = 3)
+    assertEquals(listOf(1.05, 1.1025, 1.157625), ramp.map(::sixPlaces))
+  }
+
+  private fun sixPlaces(x: Double) = Math.round(x * 1_000_000) / 1_000_000.0
+
+  @Test
+  fun `the step up stops at the goal and never runs past it`() {
+    // 16 days a book now, 14 wanted: 16/14 as fast again is the goal itself.
+    val ramp = Progression.ramp(goalDaysPerBook = 14, currentDaysPerBook = 16.0, books = 6)
+    val atGoal = sixPlaces(16.0 / 14)
+    assertEquals(listOf(1.05, 1.1025, atGoal, atGoal, atGoal, atGoal), ramp.map(::sixPlaces))
+  }
+
+  @Test
+  fun `with no goal, or the goal already met, every book is paced level`() {
+    assertEquals(List(3) { 1.0 }, Progression.ramp(goalDaysPerBook = null, currentDaysPerBook = 35.0, books = 3))
+    assertEquals(List(3) { 1.0 }, Progression.ramp(goalDaysPerBook = 14, currentDaysPerBook = 12.0, books = 3))
+    assertEquals(List(3) { 1.0 }, Progression.ramp(goalDaysPerBook = 14, currentDaysPerBook = null, books = 3))
+    assertEquals(emptyList(), Progression.ramp(goalDaysPerBook = 7, currentDaysPerBook = 35.0, books = 0))
+  }
+
+  @Test
   fun `the goal is reached when the usual pace meets it`() {
     assertTrue(Progression.goalReached(14, 14.0))
     assertFalse(Progression.goalReached(14, 20.0))

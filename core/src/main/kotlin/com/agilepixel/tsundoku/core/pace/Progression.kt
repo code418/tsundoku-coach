@@ -42,6 +42,21 @@ object Progression {
   fun stretch(goalDaysPerBook: Int?, currentDaysPerBook: Double?): Double =
     if (goalDaysPerBook != null && currentDaysPerBook != null && currentDaysPerBook > goalDaysPerBook) STEP_UP else 1.0
 
+  /**
+   * How much quicker than the reader's usual pace to plan each of the next [books], in order.
+   * While the reader is short of their goal, each book steps up by [STEP_UP] on the one before,
+   * until the plan reaches the goal's own pace; it never asks for more than that.
+   */
+  fun ramp(goalDaysPerBook: Int?, currentDaysPerBook: Double?, books: Int): List<Double> {
+    if (stretch(goalDaysPerBook, currentDaysPerBook) == 1.0) return List(books) { 1.0 }
+    val atGoal = currentDaysPerBook!! / goalDaysPerBook!!
+    var pace = 1.0
+    return List(books) {
+      pace = minOf(pace * STEP_UP, atGoal)
+      pace
+    }
+  }
+
   /** True once the reader's usual pace meets the pace they set out to reach. */
   fun goalReached(goalDaysPerBook: Int?, currentDaysPerBook: Double?): Boolean =
     goalDaysPerBook != null && currentDaysPerBook != null && currentDaysPerBook <= goalDaysPerBook

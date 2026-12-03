@@ -95,6 +95,29 @@ class PlanModelTest {
   }
 
   @Test
+  fun `books further down the queue are not slowed as if the reader had stopped`() {
+    val plan = build((1..4).map { book("b$it", ShelfBook.Status.UpNext, 300) })
+
+    // 20 pages a day: every 300-page book is 15 days, however far ahead it starts.
+    assertEquals(listOf(15L, 15L, 15L, 15L), daysEach(plan))
+  }
+
+  private fun daysEach(plan: PlanUiState): List<Long> {
+    val finishes = listOf(today.minusDays(1)) + plan.books.map { it.finishBy!! }
+    return finishes.zipWithNext { before, finish -> java.time.temporal.ChronoUnit.DAYS.between(before, finish) }
+  }
+
+  @Test
+  fun `however long the queue, no book is planned quicker than the goal`() {
+    // 20 pages a day makes a 300-page book 15 days; the goal is 14.
+    val shelf = (1..8).map { book("b$it", ShelfBook.Status.UpNext, 300) }
+    val plan = build(shelf, reader = ReaderProfile(goalDaysPerBook = 14))
+
+    val daysEach = daysEach(plan)
+    assertTrue("each book gets at least the goal's 14 days: $daysEach", daysEach.all { it >= 14 })
+  }
+
+  @Test
   fun `a goal already met is recognised and adds no pressure`() {
     val shelf = listOf(book("a", ShelfBook.Status.UpNext, 280))
     val plan = build(shelf, reader = ReaderProfile(goalDaysPerBook = 14))

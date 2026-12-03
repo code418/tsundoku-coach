@@ -250,4 +250,13 @@ class PacingTest {
     // Mon-Fri 50 pages, Sat 30, Sun 30 = 110 by the first Sunday.
     assertEquals(monday.plusDays(6), Pacing.suggestedFinishDate(monday, 110, everyDay, weekend))
   }
+
+  @Test
+  fun `a book that starts later is paced at the reader's pace today, not eased back as after a break`() {
+    val profile = Ability.profile(sessions(1 to 20, 2 to 20, 3 to 20))
+    val inAMonth = monday.plusDays(30)
+
+    // 300 pages at 20 a day is 15 days, whenever the book begins.
+    assertEquals(inAMonth.plusDays(14), Pacing.suggestedFinishDate(monday, 300, everyDay, profile, startingOn = inAMonth))
+  }
 }
