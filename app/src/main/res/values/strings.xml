@@ -349,6 +349,12 @@
     <string name="session_resume">Resume</string>
     <!-- Button the reader presses when they stop reading. -->
     <string name="session_finish">I\'ve stopped reading</string>
+    <!-- Asked when the reader goes back with time on the session timer. Says only what happens; never scolds. -->
+    <string name="session_leave_title">Leave this session?</string>
+    <string name="session_leave_body">The time on the timer is kept only when you save the page you reached.</string>
+    <!-- Buttons on that question: go back without saving, or stay on the session. -->
+    <string name="session_leave_confirm">Leave</string>
+    <string name="session_leave_stay">Stay</string>
     <!-- Spoken by screen readers for the timer, built from the two phrases below: "12 minutes 30 seconds". -->
     <string name="session_timer_description"><xliff:g id="minutes" example="12 minutes">%1$s</xliff:g> <xliff:g id="seconds" example="30 seconds">%2$s</xliff:g></string>
     <plurals name="duration_seconds">

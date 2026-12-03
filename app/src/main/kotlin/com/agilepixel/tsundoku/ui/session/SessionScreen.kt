@@ -1,6 +1,7 @@
 package com.agilepixel.tsundoku.ui.session
 
 import android.content.res.Configuration
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -19,6 +20,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -29,9 +31,14 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
@@ -62,6 +69,29 @@ fun SessionScreen(
   onDone: (finishedBook: Boolean) -> Unit,
   modifier: Modifier = Modifier,
 ) {
+  // Going back with time on the timer would lose it, so ask first. A slip of the back gesture is easy.
+  val timeAtStake = state.phase != SessionUiState.Phase.Summary && (state.running || state.elapsedSeconds > 0)
+  var confirmingLeave by rememberSaveable { mutableStateOf(false) }
+  BackHandler(enabled = timeAtStake) { confirmingLeave = true }
+  if (confirmingLeave) {
+    AlertDialog(
+      onDismissRequest = { confirmingLeave = false },
+      title = { Text(stringResource(R.string.session_leave_title)) },
+      text = { Text(stringResource(R.string.session_leave_body)) },
+      confirmButton = {
+        TextButton(
+          onClick = {
+            confirmingLeave = false
+            onBack()
+          }
+        ) {
+          Text(stringResource(R.string.session_leave_confirm))
+        }
+      },
+      dismissButton = { TextButton(onClick = { confirmingLeave = false }) { Text(stringResource(R.string.session_leave_stay)) } },
+    )
+  }
+
   Scaffold(
     modifier = modifier,
     containerColor = MaterialTheme.colorScheme.surface,
@@ -70,7 +100,9 @@ fun SessionScreen(
         title = { Text(state.bookTitle.ifBlank { stringResource(R.string.session_title) }, style = MaterialTheme.typography.headlineSmall, maxLines = 1) },
         navigationIcon = {
           if (state.phase != SessionUiState.Phase.Summary) {
-            IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.add_back)) }
+            IconButton(onClick = { if (timeAtStake) confirmingLeave = true else onBack() }) {
+              Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.add_back))
+            }
           }
         },
         colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.surface),
