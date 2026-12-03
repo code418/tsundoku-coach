@@ -43,6 +43,35 @@ class TodayModelTest {
   }
 
   @Test
+  fun `before any reading today, nothing is counted as read today`() {
+    val (state, _) = build(listOf(book(currentPage = 20)), listOf(session(1, 20)))
+
+    assertEquals(0, state.reading.single().pagesReadToday)
+  }
+
+  @Test
+  fun `once the book has been read today, the card looks ahead to the next session`() {
+    val readToday = listOf(ReadingSession("b", today, 20, 50))
+    val (tonight, _) = build(listOf(book(currentPage = 50)), readToday)
+
+    val reading = tonight.reading.single()
+    assertEquals(30, reading.pagesReadToday)
+    assertEquals(50, reading.target.fromPage)
+    // Today's reading is not asked for again: tonight shows what tomorrow morning will.
+    val (tomorrow, _) = TodayModel.build(today.plusDays(1), listOf(book(currentPage = 50)), readToday, reader)
+    assertEquals(tomorrow.reading.single().target, reading.target)
+    assertEquals("the week ahead plans the same", tomorrow.week[3].pagesPlanned, tonight.week[3].pagesPlanned)
+  }
+
+  @Test
+  fun `reading another book today does not count for this one`() {
+    val (state, _) = build(listOf(book("a", currentPage = 20), book("b", currentPage = 40)), listOf(ReadingSession("b", today, 30, 40)))
+
+    assertEquals(0, state.reading.first { it.id == "a" }.pagesReadToday)
+    assertEquals(10, state.reading.first { it.id == "b" }.pagesReadToday)
+  }
+
+  @Test
   fun `books that are waiting, finished or of unknown length have no target`() {
     val (state, _) = build(listOf(book("a", ShelfBook.Status.UpNext), book("b", ShelfBook.Status.Finished, currentPage = 100), book("c", pageCount = null)))
 

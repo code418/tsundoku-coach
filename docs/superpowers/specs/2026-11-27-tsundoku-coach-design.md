@@ -206,6 +206,7 @@ Decided with Richard: once a book has its page numbers, the app paces the reader
 - **Starting a book:** the reader picks reading days, optionally the days with more time, and a finish date. The app suggests the date; the reader can choose their own or return to the suggestion.
 - **Today:** one card per book being read, with the target page, the chapter it ends, pages and estimated minutes, a page-edge progress bar with a bookmark at the target, and a week chart (solid for read, outlined for planned, nothing for a day off).
 - **A session:** "Start session" runs a timer with pause; "Log pages" skips it. Either way the only required entry is the page reached, pre-filled with the target. A summary follows.
+- **After reading today** (3 December 2026): a book's card celebrates the pages read today and shows the next session's stopping point, planned from tomorrow, so today's reading is not asked for again and tonight's target is the one tomorrow morning shows. Reading more today is still welcome and counts.
 - **Everything is recalculated from where the reader is today**, so there is no stored notion of a missed session. A finish date that has passed, or that would need more than one and a half times the reader's usual amount, is moved and saved without comment.
 - **Targets are capped** at one and a half times what the reader usually manages on that weekday.
 - **Growth** ("You now average 24 pages a session, up from 15") is shown only after eight days of reading and only when the figure has gone up.

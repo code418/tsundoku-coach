@@ -121,14 +121,33 @@ private fun ReadingBook(book: TodayBook, onStartSession: () -> Unit, onLogPages:
           .padding(20.dp),
       verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
+      // Once the book has been read today, celebrate that and look ahead to the next session.
+      val readToday = book.pagesReadToday > 0
+      if (readToday) {
+        Text(
+          pluralStringResource(R.plurals.today_read_today, book.pagesReadToday, book.pagesReadToday),
+          style = MaterialTheme.typography.titleMedium,
+          color = MaterialTheme.colorScheme.primary,
+        )
+      }
       Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text(stringResource(R.string.today_target_label), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(
+          stringResource(if (readToday) R.string.today_next_target_label else R.string.today_target_label),
+          style = MaterialTheme.typography.labelMedium,
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
         Text(stringResource(R.string.today_target_page, book.target.toPage), style = MaterialTheme.typography.displayLarge, color = MaterialTheme.colorScheme.primary)
         Text(targetFacts(book.target), style = MaterialTheme.typography.bodyMedium)
       }
 
       Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        val description = stringResource(R.string.today_progress_description, book.currentPage, book.pageCount, book.target.toPage)
+        val description =
+          stringResource(
+            if (readToday) R.string.today_progress_description_next else R.string.today_progress_description,
+            book.currentPage,
+            book.pageCount,
+            book.target.toPage,
+          )
         PageEdgeProgress(
           read = book.currentPage / book.pageCount.toFloat(),
           target = book.target.toPage / book.pageCount.toFloat(),
@@ -358,6 +377,17 @@ internal val previewTodayState =
     typicalPagesAtStart = 15,
   )
 
+/** The same day after a session that reached the stopping point. */
+internal val previewReadTodayState =
+  previewTodayState.copy(
+    reading =
+      previewTodayState.reading.map {
+        it.copy(currentPage = 184, target = SessionTarget(fromPage = 184, toPage = 206, chapterNumber = 15, estimatedMinutes = 30), currentChapter = 15, pagesReadToday = 22)
+      },
+    week = previewTodayState.week.map { if (it.isToday) it.copy(pagesRead = 22, pagesPlanned = 0) else it },
+    pagesThisWeek = 48,
+  )
+
 internal val previewIdleState =
   TodayUiState(
     loading = false,
@@ -374,6 +404,13 @@ internal val previewIdleState =
 @Composable
 private fun TodayPreview() {
   TsundokuTheme { TodayScreen(previewTodayState, previewToday, {}, {}, {}, {}, {}, {}, {}, {}) }
+}
+
+@Preview(name = "Today, read today, light", showBackground = true)
+@Preview(name = "Today, read today, dark", showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun ReadTodayPreview() {
+  TsundokuTheme { TodayScreen(previewReadTodayState, previewToday, {}, {}, {}, {}, {}, {}, {}, {}) }
 }
 
 @Preview(name = "Today, nothing started", showBackground = true)

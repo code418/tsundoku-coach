@@ -28,6 +28,8 @@ data class TodayBook(
   /** The chapter the reader is in (1-based) and how many there are, when chapters are known. */
   val currentChapter: Int? = null,
   val chapterCount: Int? = null,
+  /** Pages of this book read today. When above 0, [target] is for the next session, not today's. */
+  val pagesReadToday: Int = 0,
 )
 
 /** One day of the current week: what was read, and what is planned for days still to come. */
@@ -64,16 +66,19 @@ object TodayModel {
     val ability = Ability.profile(sessions, reader.longerDays)
     val readingDays = reader.effectiveReadingDays
     val moved = mutableListOf<MovedFinishDate>()
+    val readToday = sessions.filter { it.day == today }.groupBy { it.bookId }.mapValues { (_, s) -> s.sumOf { it.pages } }
 
     val reading =
       shelf
         .filter { it.status == ShelfBook.Status.Reading && it.pageCount != null && it.currentPage < it.pageCount }
         .mapNotNull { book ->
+          val pagesReadToday = readToday[book.id] ?: 0
+          val from = planFrom(today, pagesReadToday)
           val progress = BookProgress(book.pageCount!!, book.currentPage, book.chapters)
-          val asked = ReadingSchedule(book.finishBy ?: Pacing.suggestedFinishDate(today, progress.pagesLeft, readingDays, ability), readingDays)
-          val finishBy = Pacing.adjustedFinishDate(today, progress, asked, ability)
+          val asked = ReadingSchedule(book.finishBy ?: Pacing.suggestedFinishDate(from, progress.pagesLeft, readingDays, ability), readingDays)
+          val finishBy = Pacing.adjustedFinishDate(from, progress, asked, ability)
           if (finishBy != book.finishBy) moved += MovedFinishDate(book.id, finishBy)
-          val target = Pacing.target(today, progress, asked.copy(finishBy = finishBy), ability) ?: return@mapNotNull null
+          val target = Pacing.target(from, progress, asked.copy(finishBy = finishBy), ability) ?: return@mapNotNull null
           val spans = if (book.chapters.isNotEmpty() && Chapters.problemWith(book.chapters, book.pageCount) == null) Chapters.spans(book.chapters, book.pageCount) else emptyList()
           TodayBook(
             id = book.id,
@@ -86,6 +91,7 @@ object TodayModel {
             finishBy = finishBy,
             currentChapter = spans.indexOfFirst { book.currentPage + 1 in it.startPage..it.endPage }.takeIf { it >= 0 }?.plus(1),
             chapterCount = spans.size.takeIf { it > 0 },
+            pagesReadToday = pagesReadToday,
           )
         }
 
@@ -95,10 +101,13 @@ object TodayModel {
     val plannedByDay = mutableMapOf<LocalDate, Int>()
     reading.forEach { book ->
       val progress = BookProgress(book.pageCount, book.currentPage)
-      Pacing.plannedPages(today, progress, ReadingSchedule(book.finishBy, readingDays), ability).forEach { (day, pages) -> plannedByDay.merge(day, pages, Int::plus) }
+      Pacing.plannedPages(planFrom(today, book.pagesReadToday), progress, ReadingSchedule(book.finishBy, readingDays), ability).forEach { (day, pages) ->
+        plannedByDay.merge(day, pages, Int::plus)
+      }
     }
     // Today's bar shows the targets the reader actually sees, chapter snapping included.
-    if (today.dayOfWeek in readingDays && reading.isNotEmpty()) plannedByDay[today] = reading.sumOf { it.target.pages }
+    val notYetReadToday = reading.filter { it.pagesReadToday == 0 }
+    if (today.dayOfWeek in readingDays && notYetReadToday.isNotEmpty()) plannedByDay[today] = notYetReadToday.sumOf { it.target.pages }
     val week =
       (0L..6L).map { offset ->
         val day = monday.plusDays(offset)
@@ -126,4 +135,11 @@ object TodayModel {
       )
     return state to moved
   }
+
+  /**
+   * The day a book's plan starts from. Once it has been read today, today's reading is done: the
+   * plan starts tomorrow, so the target shown tonight is the next session's, the same one tomorrow
+   * morning shows, rather than more reading asked of today.
+   */
+  private fun planFrom(today: LocalDate, pagesReadToday: Int): LocalDate = if (pagesReadToday > 0) today.plusDays(1) else today
 }

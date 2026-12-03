@@ -248,6 +248,13 @@
     <string name="today_title">Today</string>
     <!-- Small label above the big page number. Together they read "This session, read up to page 184". -->
     <string name="today_target_label">This session, read up to</string>
+    <!-- The same label once the book has been read today: the big number is where the next session stops. -->
+    <string name="today_next_target_label">Next session, read up to</string>
+    <!-- At the top of a book's card once it has been read today. Celebrates what was done. -->
+    <plurals name="today_read_today">
+        <item quantity="one"><xliff:g id="count" example="1">%1$d</xliff:g> page read today</item>
+        <item quantity="other"><xliff:g id="count" example="22">%1$d</xliff:g> pages read today</item>
+    </plurals>
     <!-- The big number on the target card. Lower-case "page" because it follows the label above. -->
     <string name="today_target_page">page <xliff:g id="page" example="184">%1$d</xliff:g></string>
     <!-- Where the target stops, when that is the last page of a chapter. The placeholder is the chapter's position. -->
@@ -260,6 +267,8 @@
     <string name="today_chapter_of" tools:ignore="PluralsCandidate">Chapter <xliff:g id="number" example="14">%1$d</xliff:g> of <xliff:g id="total" example="38">%2$d</xliff:g></string>
     <!-- Spoken by screen readers for the progress bar. -->
     <string name="today_progress_description">Page <xliff:g id="page" example="162">%1$d</xliff:g> of <xliff:g id="total" example="532">%2$d</xliff:g>. Today\'s stopping point is page <xliff:g id="target" example="184">%3$d</xliff:g>.</string>
+    <!-- The same, once the book has been read today. -->
+    <string name="today_progress_description_next">Page <xliff:g id="page" example="184">%1$d</xliff:g> of <xliff:g id="total" example="532">%2$d</xliff:g>. The next stopping point is page <xliff:g id="target" example="206">%3$d</xliff:g>.</string>
     <!-- Button. Starts a timed reading session. -->
     <string name="today_start_session">Start session</string>
     <!-- Button. Records pages read without using the timer. -->

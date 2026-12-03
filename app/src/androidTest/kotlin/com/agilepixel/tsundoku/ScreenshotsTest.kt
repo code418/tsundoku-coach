@@ -42,6 +42,7 @@ import com.agilepixel.tsundoku.ui.startbook.StartBookScreen
 import com.agilepixel.tsundoku.ui.startbook.previewStartState
 import com.agilepixel.tsundoku.ui.today.TodayScreen
 import com.agilepixel.tsundoku.ui.today.previewIdleState
+import com.agilepixel.tsundoku.ui.today.previewReadTodayState
 import com.agilepixel.tsundoku.ui.today.previewToday
 import com.agilepixel.tsundoku.ui.today.previewTodayState
 import com.agilepixel.tsundoku.ui.theme.TsundokuTheme
@@ -124,6 +125,8 @@ class ScreenshotsTest {
   }
 
   @Test fun today() = capture("today") { TodayScreen(previewTodayState, previewToday, {}, {}, {}, {}, {}, {}, {}, {}) }
+
+  @Test fun todayReadToday() = capture("today_read_today") { TodayScreen(previewReadTodayState, previewToday, {}, {}, {}, {}, {}, {}, {}, {}) }
 
   @Test fun todayIdle() = capture("today_idle") { TodayScreen(previewIdleState, previewToday, {}, {}, {}, {}, {}, {}, {}, {}) }
 
